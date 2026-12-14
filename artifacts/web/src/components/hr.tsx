@@ -1,0 +1,359 @@
+import { useEffect, useId, useState, type ReactNode, type HTMLAttributes } from "react";
+import { motion } from "framer-motion";
+import { AlertTriangle, Check, Copy, RotateCw, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { bucketMeta, scoreTone } from "@/lib/format";
+
+/** Hirely mark: a lowercase "h" on a blue tile, with a green "match found" dot. */
+export function LogoMark({ size = 28, className }: { size?: number; className?: string }) {
+  // Unique per instance: a shared id resolves to the first copy, which may sit in a hidden subtree.
+  const gid = `hirely-g-${useId().replace(/:/g, "")}`;
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" className={cn("shrink-0", className)} role="img" aria-label="Hirely">
+      <defs>
+        <linearGradient id={gid} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stopColor="#4A6CFF" />
+          <stop offset="1" stopColor="#1F3FC4" />
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" rx="18" fill={`url(#${gid})`} />
+      <path d="M22 15v34M22 34c0-6 4.2-10 10-10s10 4 10 10v15" stroke="#fff" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="46.5" cy="17.5" r="5" fill="#34D399" />
+    </svg>
+  );
+}
+
+/** Mark + "Hirely" lettering. `size` is roughly the cap height in px. */
+export function Wordmark({ className, size = 22 }: { className?: string; size?: number }) {
+  return (
+    <span className={cn("inline-flex shrink-0 select-none items-center", className)} style={{ gap: Math.round(size * 0.4) }}>
+      <LogoMark size={Math.round(size * 1.35)} />
+      <span className="font-semibold tracking-[-0.035em] text-[#0F172A]" style={{ fontSize: Math.round(size * 1.05), lineHeight: 1 }}>
+        Hirely
+      </span>
+    </span>
+  );
+}
+
+export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("hr-card", className)} {...rest}>
+      {children}
+    </div>
+  );
+}
+
+/** Large soft-gray container that holds white cards. */
+export function Shell({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
+  return (
+    <div className={cn("hr-shell", className)} {...rest}>
+      {children}
+    </div>
+  );
+}
+
+export function SectionLabel({ children, right, className }: { children: ReactNode; right?: ReactNode; className?: string }) {
+  return (
+    <div className={cn("mb-3 flex items-center justify-between gap-3 px-1", className)}>
+      <span className="eyebrow">{children}</span>
+      {right}
+    </div>
+  );
+}
+
+export function PageHeader({ eyebrow, title, sub, actions }: { eyebrow?: string; title: ReactNode; sub?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-4 pb-6 pt-1 md:flex-row md:items-end md:justify-between md:gap-5 md:pb-8 md:pt-2 hr-rise">
+      <div className="min-w-0">
+        {eyebrow && <div className="eyebrow mb-3 hidden lg:block">{eyebrow}</div>}
+        <h1 className="text-[24px] leading-[1.2] text-text md:text-[30px] md:leading-[1.15]">{title}</h1>
+        {sub && <p className="mt-2 max-w-xl text-[13.5px] text-dim md:mt-3 md:text-[14px]">{sub}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2 max-md:[&>*]:flex-1">{actions}</div>}
+    </div>
+  );
+}
+
+export function ScoreRing({ score, size = 52, stroke = 4, color }: { score: number; size?: number; stroke?: number; color?: string }) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const tone = color ?? scoreTone(score);
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }} data-testid="score-ring">
+      <svg width={size} height={size} className="-rotate-90">
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#EEF2F6" strokeWidth={stroke} fill="none" />
+        <motion.circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke={tone}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          fill="none"
+          strokeDasharray={c}
+          initial={{ strokeDashoffset: c }}
+          animate={{ strokeDashoffset: c * (1 - Math.max(0, Math.min(100, score)) / 100) }}
+          transition={{ type: "spring", stiffness: 140, damping: 22 }}
+        />
+      </svg>
+      <span className="mono absolute inset-0 grid place-items-center font-medium" style={{ color: tone, fontSize: size * 0.3 }}>
+        {Math.round(score)}
+      </span>
+    </div>
+  );
+}
+
+export function RunRing({ size = 44, label }: { size?: number; label?: ReactNode }) {
+  const r = size / 2 - 3;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="absolute inset-0 hr-spin">
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#EEF2F6" strokeWidth={3} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="#2B50E8" strokeWidth={3} strokeLinecap="round" fill="none" strokeDasharray={`${c * 0.3} ${c}`} />
+      </svg>
+      {label}
+    </div>
+  );
+}
+
+export function CheckBurst({ size = 44 }: { size?: number }) {
+  return (
+    <motion.div
+      initial={{ scale: 0.5, opacity: 0, rotate: -20 }}
+      animate={{ scale: 1, opacity: 1, rotate: 0 }}
+      transition={{ type: "spring", stiffness: 420, damping: 20 }}
+      className="grid place-items-center rounded-full bg-mint-soft text-mint"
+      style={{ width: size, height: size }}
+    >
+      <Check size={size * 0.48} strokeWidth={2.4} />
+    </motion.div>
+  );
+}
+
+export function Chip({ children, tone, bg, className, testId }: { children: ReactNode; tone?: string; bg?: string; className?: string; testId?: string }) {
+  return (
+    <span className={cn("hr-chip", className)} style={tone || bg ? { color: tone, background: bg ?? (tone ? tone + "18" : undefined) } : undefined} data-testid={testId}>
+      {children}
+    </span>
+  );
+}
+
+export function BucketBadge({ bucket, className }: { bucket: string; className?: string }) {
+  const b = bucketMeta[bucket] ?? bucketMeta.skip;
+  return (
+    <span className={cn("hr-chip", className)} style={{ background: b.bg, color: b.fg }} data-testid={`badge-bucket-${bucket}`}>
+      {b.label}
+    </span>
+  );
+}
+
+export function Empty({ title, body, action, icon }: { title: string; body?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
+  return (
+    <div className="hr-shell hr-rise" data-testid="empty-state">
+      <div className="hr-card flex flex-col items-center px-6 py-16 text-center">
+        {icon && <div className="mb-6 grid h-14 w-14 place-items-center rounded-full bg-pink-soft text-pink-deep">{icon}</div>}
+        <div className="font-display text-[22px] leading-tight md:text-[26px]">{title}</div>
+        {body && <p className="mt-3 max-w-md text-[13.5px] text-dim">{body}</p>}
+        {action && <div className="mt-7">{action}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function ErrorState({ onRetry, message }: { onRetry?: () => void; message?: string }) {
+  return (
+    <div className="hr-card flex flex-col items-center gap-3 px-6 py-12 text-center" data-testid="error-state">
+      <span className="grid h-11 w-11 place-items-center rounded-full bg-[#FEF3C7] text-amber"><AlertTriangle size={20} /></span>
+      <div className="text-[15px] font-medium">That did not load.</div>
+      <p className="max-w-sm text-[13px] text-dim">{message ?? "Your agent is fine; this view could not reach it. Try again in a moment."}</p>
+      {onRetry && (
+        <button className="hr-btn hr-btn-sm mt-2" onClick={onRetry} data-testid="button-retry">
+          <RotateCw size={13} /> Retry
+        </button>
+      )}
+    </div>
+  );
+}
+
+export function Skel({ className }: { className?: string }) {
+  return <div className={cn("hr-skel", className)} />;
+}
+
+export function SkelCards({ n = 3, h = "h-40" }: { n?: number; h?: string }) {
+  return (
+    <div className="grid gap-3">
+      {Array.from({ length: n }).map((_, i) => (
+        <div key={i} className={cn("hr-card p-6", h)}>
+          <Skel className="h-4 w-1/3" />
+          <Skel className="mt-4 h-3 w-2/3" />
+          <Skel className="mt-2 h-3 w-1/2" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function Field({ label, hint, children, className }: { label: string; hint?: ReactNode; children: ReactNode; className?: string }) {
+  return (
+    <label className={cn("block", className)}>
+      <span className="eyebrow mb-2 block !text-[10.5px] !text-[#334155]">{label}</span>
+      {children}
+      {hint && <span className="mt-1.5 block text-[12px] text-dim">{hint}</span>}
+    </label>
+  );
+}
+
+export function TagInput({ value, onChange, placeholder, suggestions, testId }: { value: string[]; onChange: (v: string[]) => void; placeholder?: string; suggestions?: string[]; testId?: string }) {
+  const [draft, setDraft] = useState("");
+  const add = (t: string) => {
+    const v = t.trim();
+    if (!v || value.some((x) => x.toLowerCase() === v.toLowerCase())) return;
+    onChange([...value, v]);
+  };
+  const rest = (suggestions ?? []).filter((s) => !value.includes(s));
+  return (
+    <div>
+      <div className="hr-input flex min-h-[44px] flex-wrap items-center gap-1.5 !py-2">
+        {value.map((t) => (
+          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-pink-soft py-0.5 pl-2.5 pr-1 text-[12.5px] text-[#1E2F7A]">
+            {t}
+            <button type="button" aria-label={`Remove ${t}`} className="grid h-4 w-4 place-items-center rounded-full hover:bg-[#D6E0FF]" onClick={() => onChange(value.filter((x) => x !== t))}>
+              <X size={10} />
+            </button>
+          </span>
+        ))}
+        <input
+          data-testid={testId}
+          className="min-w-[120px] flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#94A3B8]"
+          value={draft}
+          placeholder={value.length ? "" : placeholder}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === ",") {
+              e.preventDefault();
+              add(draft);
+              setDraft("");
+            } else if (e.key === "Backspace" && !draft && value.length) {
+              onChange(value.slice(0, -1));
+            }
+          }}
+          onBlur={() => {
+            if (draft.trim()) {
+              add(draft);
+              setDraft("");
+            }
+          }}
+        />
+      </div>
+      {rest.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {rest.map((s) => (
+            <button type="button" key={s} onClick={() => add(s)} className="rounded-full border border-dashed border-[#CBD5E1] px-2.5 py-0.5 text-[12px] text-dim transition-colors hover:border-pink-deep hover:text-pink-deep">
+              + {s}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function Segmented<T extends string>({ options, value, onChange, testId }: { options: { value: NoInfer<T>; label: ReactNode }[]; value: T; onChange: (v: NoInfer<T>) => void; testId?: string }) {
+  return (
+    <div className="inline-flex flex-wrap gap-1 rounded-full bg-[#EEF2F6] p-1" data-testid={testId}>
+      {options.map((o) => (
+        <button
+          type="button"
+          key={o.value}
+          onClick={() => onChange(o.value)}
+          data-testid={`${testId ?? "seg"}-${o.value}`}
+          className={cn("relative rounded-full px-3.5 py-1.5 text-[11px] transition-colors", value === o.value ? "text-text" : "text-dim hover:text-text")}
+        >
+          {value === o.value && (
+            <motion.span layoutId={`seg-${testId ?? "x"}`} className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(15,23,42,.12)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />
+          )}
+          <span className="relative flex items-center gap-1.5">{o.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function useNow(intervalMs = 1000) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), intervalMs);
+    return () => clearInterval(id);
+  }, [intervalMs]);
+  return now;
+}
+
+/** Seconds elapsed while `active` is true. Resets when it turns false. */
+export function useElapsed(active: boolean) {
+  const [s, setS] = useState(0);
+  useEffect(() => {
+    if (!active) { setS(0); return; }
+    const t = setInterval(() => setS((x) => x + 1), 1000);
+    return () => clearInterval(t);
+  }, [active]);
+  return s;
+}
+
+/** Honest, step-by-step progress for slow AI actions. */
+export function AiProgress({ steps, elapsed, typical = "10 to 40 seconds", testId }: { steps: string[]; elapsed: number; typical?: string; testId?: string }) {
+  const idx = Math.min(steps.length - 1, Math.floor(elapsed / 4));
+  return (
+    <div className="rounded-[16px] bg-[#F8FAFC] p-5" data-testid={testId ?? "ai-progress"}>
+      <div className="h-1 overflow-hidden rounded-full bg-[#EEF2F6]"><div className="hr-indet h-full w-full rounded-full bg-pink-deep" /></div>
+      <div className="mt-5 grid gap-2.5">
+        {steps.map((t, i) => (
+          <div key={t} className={cn("flex items-center gap-2.5 text-[13px] transition-opacity duration-300", i <= idx ? "opacity-100" : "opacity-35")}>
+            {i < idx ? <Check size={14} className="text-mint" /> : i === idx ? <span className="h-2 w-2 rounded-full bg-pink-deep hr-pulse" /> : <span className="h-2 w-2 rounded-full bg-[#E2E8F0]" />}
+            {t}
+          </div>
+        ))}
+      </div>
+      <p className="mt-5 text-[11px] text-dim">{elapsed}s elapsed · usually {typical} · please keep this tab open</p>
+    </div>
+  );
+}
+
+export function CopyButton({ text, label = "Copy", testId, onCopied }: { text: string; label?: string; testId?: string; onCopied?: () => void }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      className="hr-btn hr-btn-sm hr-btn-ghost"
+      data-testid={testId}
+      onClick={() =>
+        navigator.clipboard?.writeText(text).then(() => {
+          setDone(true);
+          onCopied?.();
+          setTimeout(() => setDone(false), 1400);
+        })
+      }
+    >
+      {done ? <Check size={12} className="text-mint" /> : <Copy size={12} />} {done ? "Copied" : label}
+    </button>
+  );
+}
+
+export function CompanyBadge({ name, size = 40 }: { name: string; size?: number }) {
+  const palette = [
+    ["#EAF0FF", "#1E2F7A"],
+    ["#E3F7EE", "#047857"],
+    ["#EEF2F6", "#1E293B"],
+    ["#FEF3C7", "#92400E"],
+    ["#EAF0FF", "#1E2F7A"],
+  ];
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const [bg, fg] = palette[h % palette.length];
+  const ini = name.replace(/[^\p{L}\p{N}& ]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "·";
+  return (
+    <div className="mono grid shrink-0 place-items-center rounded-full font-semibold" style={{ width: size, height: size, background: bg, color: fg, fontSize: size * 0.3 }}>
+      {ini}
+    </div>
+  );
+}
