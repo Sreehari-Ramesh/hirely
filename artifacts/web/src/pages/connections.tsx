@@ -14,7 +14,7 @@ export default function Connections() {
   const employers = [...(e.data ?? [])].sort((a, b) => b.uaeOpenings - a.uaeOpenings);
   return (
     <div>
-      <PageHeader eyebrow="Connections" title={<>Your channels, <span className="serif text-sand">in stages</span>.</>} sub="Company career sites are scanned today. Gmail and Outlook save drafts only after you connect them and approve an application. Portals stay on the plan you already have: AED 50 or AED 100." />
+      <PageHeader eyebrow="Connections" title={<>Your channels, <span className="serif text-sand">in stages</span>.</>} sub="Company career sites are scanned today. Gmail and Outlook save drafts only after you connect them and approve an application. Job portals appear here as each one becomes available." />
       <MailboxPanel />
       {c.isLoading ? <SkelCards n={2} /> : c.isError ? <ErrorState onRetry={() => c.refetch()} /> : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
