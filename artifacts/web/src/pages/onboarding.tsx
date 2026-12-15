@@ -100,7 +100,7 @@ export default function Onboarding() {
         <ol className="flex items-center gap-2 md:gap-3" data-testid="onboarding-steps">
           {STEPS.map((s, i) => (
             <li key={s} className="flex flex-1 items-center gap-2 md:gap-3">
-              <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[12px] font-semibold transition-colors", i < step ? "border-[#2B50E8] bg-[#2B50E8] text-white" : i === step ? "border-[#2B50E8] bg-white text-[#2B50E8] shadow-[0_0_0_4px_rgba(43,80,232,.12)]" : "border-[#E2E8F0] bg-white text-[#94A3B8]")}>
+              <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[12px] font-semibold transition-colors", i < step ? "border-[#2B50E8] bg-[#2B50E8] text-white" : i === step ? "border-[#2B50E8] bg-white text-[#2B50E8] shadow-[0_0_0_4px_rgba(43,80,232,.12)]" : "border-[#E2E8F0] bg-white text-[#64748B]")}>
                 {i < step ? <Check size={13} strokeWidth={2.5} /> : i + 1}
               </span>
               <span className={cn("hidden whitespace-nowrap text-[13px] sm:inline", i <= step ? "font-medium text-text" : "text-dim")}>{s}</span>
@@ -128,7 +128,7 @@ export default function Onboarding() {
               )}
               {step === 1 && (
                 <>
-                  <Intro title="Upload your CV" sub="PDF or Word. You can add up to three versions (say, finance and strategy) and Hirely picks the best fit for each role." />
+                  <Intro title="Upload your CV" sub="PDF or Word. You can add up to three versions (say, finance and strategy) and Hirely picks the best fit for each role. Your CV is only used to score and tailor your applications." />
                   <CvManager compact />
                   <Footer>
                     <button className="hr-btn hr-btn-ghost" onClick={() => setStep(0)}><ArrowLeft size={14} /> Back</button>
@@ -147,11 +147,11 @@ export default function Onboarding() {
                       return (
                         <div key={s.q} className="hr-card p-5">
                           <div className="flex items-center justify-between gap-3">
-                            <span className="text-[14px] font-medium">{s.q}</span>
+                            <label htmlFor={`starter-${i}`} className="text-[14px] font-medium">{s.q}</label>
                             {saved && <span className="flex items-center gap-1 text-[11.5px] text-mint"><Check size={12} /> Saved</span>}
                           </div>
                           {!saved && (
-                            <input className="hr-input mt-3" data-testid={`input-starter-${i}`} value={answers[s.q] ?? ""} onChange={(e) => setAnswers({ ...answers, [s.q]: e.target.value })} placeholder={s.ph} />
+                            <input id={`starter-${i}`} className="hr-input mt-3" data-testid={`input-starter-${i}`} value={answers[s.q] ?? ""} onChange={(e) => setAnswers({ ...answers, [s.q]: e.target.value })} placeholder={s.ph} />
                           )}
                         </div>
                       );

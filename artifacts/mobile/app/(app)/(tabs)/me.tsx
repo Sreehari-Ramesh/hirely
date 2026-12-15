@@ -120,7 +120,6 @@ export default function MeScreen() {
             {p?.email ?? user?.primaryEmailAddress?.emailAddress ?? ''}
           </T>
         </View>
-        {p && <Chip label={p.plan === 'all' ? 'All portals' : 'One portal'} tone="violet" />}
       </Card>
 
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 12 }}>

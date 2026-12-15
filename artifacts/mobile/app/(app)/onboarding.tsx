@@ -47,7 +47,7 @@ export default function OnboardingScreen() {
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: 24, gap: 14 }}>
       <T weight="semibold" size={28} style={{ fontFamily: fonts.display }}>Set up Hirely</T>
       <T size={14} color={colors.mutedForeground}>
-        One portal is AED 50 a month. All four portals are AED 100 a month. Payments are not collected in this build. Nothing is submitted without you.
+        Hirely is free and open source. Add your CV and target role, and nothing is ever submitted without you.
       </T>
       {notice && <Banner text={notice} />}
       <Card style={{ gap: 10 }}>

@@ -1,7 +1,8 @@
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, CircleHelp, FileCheck2, GraduationCap, IdCard, Megaphone, ScanSearch, ShieldCheck, Sparkles, X } from "lucide-react";
-import { LogoMark, ScoreRing, Wordmark } from "@/components/hr";
+import { ArrowRight, Check, CircleHelp, Code2, FileCheck2, GraduationCap, HardDrive, IdCard, KeyRound, Megaphone, Scale, ScanSearch, ShieldCheck, Sparkles, X } from "lucide-react";
+import { GithubIcon, LogoMark, ScoreRing, Wordmark } from "@/components/hr";
+import { REPO_URL } from "@/lib/site";
 
 const rise = { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { type: "spring" as const, stiffness: 260, damping: 30 } };
 
@@ -10,14 +11,15 @@ function Nav() {
     <header className="hr-glass hr-safe-top fixed inset-x-0 top-0 z-40 border-b border-[#E2E8F0]/80">
       <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-5 md:h-16 md:px-8">
         <Link href="/" aria-label="Hirely home"><Wordmark size={19} /></Link>
-        <nav className="hidden items-center gap-8 text-[13.5px] text-[#475569] md:flex">
+        <nav className="hidden items-center gap-7 whitespace-nowrap text-[13.5px] text-[#475569] lg:flex">
           <a href="#how" className="transition-colors hover:text-text">How it works</a>
           <a href="#evidence" className="transition-colors hover:text-text">Why it's different</a>
           <a href="#features" className="transition-colors hover:text-text">Features</a>
-          <a href="#pricing" className="transition-colors hover:text-text">Pricing</a>
+          <a href="#open-source" className="transition-colors hover:text-text">Open source</a>
           <a href="#faq" className="transition-colors hover:text-text">FAQ</a>
         </nav>
         <div className="flex items-center gap-2">
+          <a href={REPO_URL} target="_blank" rel="noreferrer" className="hr-btn hr-btn-ghost hr-btn-sm max-sm:!px-2" aria-label="Hirely on GitHub" data-testid="link-github"><GithubIcon size={16} /><span className="max-sm:hidden">GitHub</span></a>
           <Link href="/sign-in" className="hr-btn hr-btn-ghost hr-btn-sm" data-testid="link-sign-in">Sign in</Link>
           <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-sm max-md:!hidden" data-testid="link-sign-up">Get started</Link>
         </div>
@@ -31,7 +33,7 @@ function MobileCta() {
     <div className="hr-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-[#E2E8F0] md:hidden" data-testid="mobile-cta-bar">
       <div className="flex items-center gap-2 px-4 py-3">
         <Link href="/sign-in" className="hr-btn hr-tap shrink-0" data-testid="link-mobile-sign-in">Sign in</Link>
-        <Link href="/sign-up" className="hr-btn hr-btn-primary hr-tap flex-1" data-testid="link-mobile-sign-up">Get started free <ArrowRight size={15} /></Link>
+        <Link href="/sign-up" className="hr-btn hr-btn-primary hr-tap flex-1" data-testid="link-mobile-sign-up">Get started <ArrowRight size={15} /></Link>
       </div>
     </div>
   );
@@ -50,7 +52,7 @@ function HeroPreview() {
       <div className="overflow-hidden rounded-[18px] border border-[#E2E8F0] bg-white shadow-[0_30px_80px_-30px_rgba(15,23,42,.35),0_1px_2px_rgba(15,23,42,.06)]">
         <div className="flex items-center gap-1.5 border-b border-[#EEF2F6] bg-[#F8FAFC] px-4 py-2.5">
           <span className="h-2.5 w-2.5 rounded-full bg-[#E2E8F0]" /><span className="h-2.5 w-2.5 rounded-full bg-[#E2E8F0]" /><span className="h-2.5 w-2.5 rounded-full bg-[#E2E8F0]" />
-          <span className="ml-3 text-[11px] text-[#94A3B8]">Illustrative preview · not live data</span>
+          <span className="ml-3 text-[11px] text-[#64748B]">Illustrative preview · not live data</span>
         </div>
         <div className="p-5 md:p-6">
           <div className="flex items-center justify-between">
@@ -109,7 +111,8 @@ const faqs = [
   ["Will it ever make things up?", "No. Every line in a tailored CV, cover letter or form answer traces back to your CV, your profile or an answer you gave. When it does not know, the answer is marked No info and you fill it in."],
   ["Does it apply for me?", "It prepares everything and keeps a tracker, and you press send. Unattended email is available, but it is off by default and only runs if you switch it on."],
   ["Which cities and portals?", "Dubai, Abu Dhabi, Sharjah and the other emirates you choose. Company career sites are live today. LinkedIn, Indeed, Bayt and Naukrigulf show their real status in Connections as each one opens."],
-  ["What counts as an application?", "Each prepared application or outreach email counts toward the 20-a-day limit on your plan. Scanning and scoring do not."],
+  ["Is it really free?", "Yes. Hirely is open source under the MIT license, with no plans, trials or paywalls. If you run it yourself, the only cost is your own AI provider usage, usually a few cents per scan."],
+  ["Where does my data live?", "On whichever server runs Hirely. Self-host it and your CV, answers and applications never leave your own database."],
   ["Can I use more than one CV?", "Yes. Upload a CV per direction, say finance and operations, and Hirely picks the best one for each role."],
 ];
 
@@ -126,7 +129,7 @@ export default function Landing() {
         <div className="relative mx-auto grid max-w-[1200px] items-center gap-12 px-5 pb-16 pt-28 md:px-8 md:pb-24 md:pt-40 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
           <div>
             <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#E2E8F0] bg-white px-3 py-1 text-[12.5px] text-[#475569] shadow-[0_1px_2px_rgba(15,23,42,.05)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" /> Built for job seekers in the UAE
+              <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" /> Free and open source · Built for the UAE
             </motion.div>
             <motion.h1 initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05, type: "spring", stiffness: 220, damping: 28 }} className="text-[42px] leading-[1.05] tracking-[-0.035em] md:text-[58px] xl:text-[64px]">
               Your job search, <span className="bg-[linear-gradient(90deg,#2B50E8,#5B7BFF)] bg-clip-text text-transparent">on autopilot.</span>
@@ -138,12 +141,12 @@ export default function Landing() {
               Hirely finds openings on employers' career sites, scores each one against your real CV, and prepares a tailored application you can send in one click. It never invents experience.
             </motion.p>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-lg max-sm:w-full" data-testid="link-hero-sign-up">Get started free <ArrowRight size={16} /></Link>
-              <Link href="/sign-in" className="hr-btn hr-btn-lg max-sm:w-full" data-testid="link-hero-sign-in">Sign in</Link>
+              <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-lg max-sm:w-full" data-testid="link-hero-sign-up">Get started <ArrowRight size={16} /></Link>
+              <a href={REPO_URL} target="_blank" rel="noreferrer" className="hr-btn hr-btn-lg max-sm:w-full" data-testid="link-hero-github"><GithubIcon size={17} /> View on GitHub</a>
             </motion.div>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px] text-[#64748B]">
               <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-[#059669]" /> No invented experience</span>
-              <span className="flex items-center gap-1.5"><Check size={14} className="text-[#2B50E8]" /> Set up in about 5 minutes</span>
+              <span className="flex items-center gap-1.5"><Check size={14} className="text-[#2B50E8]" /> MIT licensed, no fees</span>
               <span className="flex items-center gap-1.5"><Check size={14} className="text-[#2B50E8]" /> Auto-send off by default</span>
             </div>
           </div>
@@ -163,7 +166,7 @@ export default function Landing() {
               <motion.div key={s.h} {...rise} transition={{ ...rise.transition, delay: i * 0.06 }} className="hr-card relative p-6">
                 <div className="flex items-center justify-between">
                   <span className="grid h-10 w-10 place-items-center rounded-[10px] bg-[#EAF0FF] text-[#2B50E8]"><s.icon size={18} /></span>
-                  <span className="mono text-[12px] text-[#94A3B8]">0{i + 1}</span>
+                  <span className="mono text-[12px] text-[#64748B]">0{i + 1}</span>
                 </div>
                 <h3 className="mt-6 text-[17px] font-semibold tracking-[-0.01em]">{s.h}</h3>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-[#475569]">{s.b}</p>
@@ -232,29 +235,46 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* PRICING */}
-      <section id="pricing" className="border-y border-[#EEF2F6] bg-[#F8FAFC]">
-        <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-24">
-          <motion.div {...rise} className="mx-auto max-w-2xl text-center">
-            <div className="eyebrow !text-[#2B50E8]">Pricing</div>
-            <h2 className="mt-3 text-[32px] leading-[1.15] md:text-[42px]">Two plans. Plain AED.</h2>
-            <p className="mt-4 text-[14px] text-dim">Employer discovery and preparation are available now. Portal plans are not active yet, and this page does not take payment.</p>
+      {/* OPEN SOURCE */}
+      <section id="open-source" className="border-y border-[#EEF2F6] bg-[#F8FAFC]">
+        <div className="mx-auto grid max-w-[1200px] items-center gap-12 px-5 py-20 md:px-8 md:py-24 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
+          <motion.div {...rise}>
+            <div className="eyebrow !text-[#2B50E8]">Open source</div>
+            <h2 className="mt-3 text-[32px] leading-[1.15] md:text-[42px]">Free to use. Yours to run.</h2>
+            <p className="mt-4 max-w-md text-[15.5px] leading-relaxed text-[#475569]">No plans, no paywall, no lock-in. Read every line of the code, run it on your own machine, and change anything you like.</p>
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+              {[
+                { icon: Scale, h: "MIT licensed", b: "Use it, fork it, ship it." },
+                { icon: HardDrive, h: "Your data stays put", b: "Self-hosted on your own Postgres." },
+                { icon: KeyRound, h: "Bring your own AI key", b: "Pay your provider directly, at cost." },
+                { icon: Code2, h: "Built in the open", b: "Issues and pull requests welcome." },
+              ].map((x) => (
+                <li key={x.h} className="flex gap-3">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-white text-[#2B50E8] shadow-[0_1px_2px_rgba(15,23,42,.06)] ring-1 ring-[#E2E8F0]"><x.icon size={17} aria-hidden="true" /></span>
+                  <div><div className="text-[14px] font-semibold">{x.h}</div><div className="mt-0.5 text-[13px] text-[#64748B]">{x.b}</div></div>
+                </li>
+              ))}
+            </ul>
+            <a href={REPO_URL} target="_blank" rel="noreferrer" className="hr-btn hr-btn-primary hr-btn-lg mt-9 max-sm:w-full" data-testid="link-oss-github"><GithubIcon size={17} /> Get the code</a>
           </motion.div>
-          <div className="mx-auto mt-12 grid max-w-[860px] gap-4 md:grid-cols-2">
-            {[
-              { name: "One portal", price: 50, b: "Pick LinkedIn, Indeed, Bayt or Naukrigulf.", f: ["20 applications a day, emails included", "Scans at 09:00 and 18:00 GST", "Tailored CV, kit and interview prep", "Outreach and CV check"], hi: false },
-              { name: "All four", price: 100, b: "LinkedIn, Indeed, Bayt and Naukrigulf together.", f: ["20 applications a day on each portal", "Scans at 09:00 and 18:00 GST", "Tailored CV, kit and interview prep", "Outreach and CV check"], hi: true },
-            ].map((p) => (
-              <motion.div key={p.name} {...rise} className={p.hi ? "relative rounded-[16px] border-2 border-[#2B50E8] bg-white p-8 shadow-[0_24px_60px_-30px_rgba(43,80,232,.45)]" : "hr-card p-8"}>
-                {p.hi && <span className="absolute -top-3 left-8 rounded-full bg-[#2B50E8] px-2.5 py-0.5 text-[11px] font-medium text-white">Best value</span>}
-                <div className="text-[14px] font-semibold">{p.name}</div>
-                <div className="mt-4 flex items-baseline gap-1.5"><span className="text-[40px] font-semibold leading-none tracking-[-0.03em]">AED {p.price}</span><span className="text-[13px] text-dim">/ month</span></div>
-                <p className="mt-3 text-[13.5px] text-[#475569]">{p.b}</p>
-                <ul className="mt-6 grid gap-2.5 text-[13.5px]">{p.f.map((x) => <li key={x} className="flex gap-2.5"><Check size={15} className="mt-0.5 shrink-0 text-[#2B50E8]" />{x}</li>)}</ul>
-                <Link href="/sign-up" className={p.hi ? "hr-btn hr-btn-primary mt-8 w-full" : "hr-btn mt-8 w-full"} data-testid={`link-pricing-${p.price}`}>Start free setup</Link>
-              </motion.div>
-            ))}
-          </div>
+          <motion.div {...rise} className="overflow-hidden rounded-[16px] bg-[#0F172A] text-[13px] shadow-[0_30px_80px_-30px_rgba(15,23,42,.5)]">
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
+              <span className="text-[12px] text-[#94A3B8]">Run it locally in a few minutes</span>
+              <span className="mono text-[11px] text-[#64748B]">bash</span>
+            </div>
+            <pre className="mono overflow-x-auto p-5 leading-[1.9] text-[#E2E8F0]"><code>{[
+              ["# 1. Get the code", true],
+              ["git clone " + REPO_URL + ".git", false],
+              ["cd hirely && pnpm install", false],
+              ["", true],
+              ["# 2. Add your keys (Clerk, OpenAI, Postgres)", true],
+              ["cp .env.example .env", false],
+              ["", true],
+              ["# 3. Start it", true],
+              ["pnpm --filter @workspace/api-server run dev", false],
+              ["pnpm --filter @workspace/web run dev", false],
+            ].map(([l, c], i) => <span key={i} className={c ? "block text-[#64748B]" : "block"}>{c || !l ? l : <><span className="select-none text-[#5B7BFF]">$ </span>{l}</>}{"\n"}</span>)}</code></pre>
+          </motion.div>
         </div>
       </section>
 
@@ -279,13 +299,13 @@ export default function Landing() {
             <LogoMark size={48} />
             <h2 className="mt-7 max-w-xl text-[32px] leading-[1.15] md:text-[44px]">Find your next role, honestly.</h2>
             <p className="mt-4 max-w-md text-[14.5px] text-[#CBD5E1]">Upload your CV, choose your cities, and your first shortlist arrives at the next scan.</p>
-            <Link href="/sign-up" className="hr-btn hr-btn-lg mt-8 !border-white !bg-white !text-[#0F172A] hover:!bg-[#F1F5F9]" data-testid="link-footer-sign-up">Get started free <ArrowRight size={15} /></Link>
+            <Link href="/sign-up" className="hr-btn hr-btn-lg mt-8 !border-white !bg-white !text-[#0F172A] hover:!bg-[#F1F5F9]" data-testid="link-footer-sign-up">Get started <ArrowRight size={15} /></Link>
           </div>
         </motion.div>
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 text-[12px] text-dim">
           <Wordmark size={16} />
           <span className="flex items-center gap-1.5"><ShieldCheck size={13} className="text-[#059669]" /> Never invents experience</span>
-          <span className="flex items-center gap-5"><Link href="/privacy" className="hover:text-text" data-testid="link-landing-privacy">Privacy</Link><Link href="/terms" className="hover:text-text" data-testid="link-landing-terms">Terms</Link><span>Made for the UAE · GST UTC+4</span></span>
+          <span className="flex items-center gap-5"><Link href="/privacy" className="hover:text-text" data-testid="link-landing-privacy">Privacy</Link><Link href="/terms" className="hover:text-text" data-testid="link-landing-terms">Terms</Link><a href={REPO_URL} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-text" data-testid="link-footer-github"><GithubIcon size={13} /> Source on GitHub</a><span>MIT license</span></span>
         </footer>
       </section>
     </div>

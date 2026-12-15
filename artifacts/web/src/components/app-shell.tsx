@@ -7,7 +7,7 @@ import { BarChart3, GraduationCap, IdCard, BriefcaseBusiness, CheckCheck, Chevro
 import { useGetDashboardSummary, useGetProfile, useUpdateProfile, getGetDashboardSummaryQueryKey } from "@workspace/api-client-react";
 import { LogoMark, Wordmark } from "@/components/hr";
 import { cn } from "@/lib/utils";
-import { initials, portalLabel } from "@/lib/format";
+import { initials } from "@/lib/format";
 import { useRefresh, errMsg } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 
@@ -172,11 +172,12 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
       },
     );
   const out = onSignOut ?? (() => undefined);
-  const planLine = profile ? (profile.plan === "all" ? "All portals · AED 100/mo" : `${profile.selectedPortal ? portalLabel[profile.selectedPortal] : "One portal"} · AED 50/mo`) : "";
+  const subLine = profile?.email ?? "";
   const onSheetDrag = (_: unknown, info: PanInfo) => { if (info.offset.y > 90 || info.velocity.y > 600) setSheet(false); };
 
   return (
     <div className="min-h-[100dvh]">
+      <a href="#main" className="hr-skip">Skip to content</a>
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-[#E2E8F0] bg-white lg:flex" aria-label="Main">
         <div className="flex h-16 items-center px-5">
@@ -185,14 +186,14 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
         <nav className="flex-1 overflow-y-auto px-3 pb-4">
           {groups.map((g) => (
             <div key={g.title} className="mt-4 first:mt-1">
-              <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#94A3B8]">{g.title}</div>
+              <div className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">{g.title}</div>
               {g.items.map(({ href, label, exact, icon: Icon, count: c }) => {
                 const active = isActive(href, exact);
                 const n = count(c);
                 return (
                   <Link key={href} href={href} data-testid={`link-nav-${tid(label)}`} aria-current={active ? "page" : undefined} className={cn("group relative flex items-center gap-2.5 rounded-[9px] px-3 py-[7px] text-[13.5px] transition-colors", active ? "bg-[#EEF3FF] font-medium text-[#1E2F7A]" : "text-[#475569] hover:bg-[#F6F8FB] hover:text-text")}>
                     {active && <motion.span layoutId="nav-rail" className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#2B50E8]" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-                    <Icon size={16} strokeWidth={active ? 2 : 1.7} className={active ? "text-[#2B50E8]" : "text-[#94A3B8] group-hover:text-[#475569]"} />
+                    <Icon size={16} strokeWidth={active ? 2 : 1.7} className={active ? "text-[#2B50E8]" : "text-[#64748B] group-hover:text-[#475569]"} />
                     <span className="flex-1 truncate">{label}</span>
                     {n > 0 && <span className={cn("mono rounded-full px-1.5 text-[10.5px] font-semibold leading-[18px]", c === "q" ? "bg-[#FEF3C7] text-[#92400E]" : "bg-[#2B50E8] text-white")}>{n > 99 ? "99+" : n}</span>}
                   </Link>
@@ -216,7 +217,7 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
             <div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#EAF0FF] text-[11.5px] font-semibold text-[#1E2F7A]" data-testid="text-user-name">{initials(name)}</div>
             <div className="min-w-0 flex-1">
               <div className="truncate text-[13px] font-medium">{name}</div>
-              {planLine && <div className="truncate text-[11.5px] text-dim">{planLine}</div>}
+              {subLine && <div className="truncate text-[11.5px] text-dim">{subLine}</div>}
             </div>
             {onSignOut && (
               <button className="hr-btn hr-btn-sm hr-btn-ghost !px-2" onClick={out} aria-label="Sign out" title="Sign out" data-testid="button-sign-out">
@@ -262,6 +263,8 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
       </div>
 
       <motion.main
+        id="main"
+        tabIndex={-1}
         initial={{ opacity: 0, x: screen.back ? 28 : 0, y: screen.back ? 0 : 8 }}
         animate={{ opacity: 1, x: 0, y: 0 }}
         transition={{ type: "spring", stiffness: 380, damping: 36 }}
@@ -272,7 +275,7 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
 
       <footer className="mx-auto hidden max-w-[1180px] items-center justify-between px-8 pb-10 text-[12px] text-dim lg:ml-[248px] lg:flex xl:px-12">
         <span className="flex items-center gap-2"><ShieldCheck size={14} className="text-mint" /> Never invented. Every line is grounded in your CV or confirmed by you.</span>
-        <span className="flex items-center gap-4"><Link href="/privacy" className="hover:text-text" data-testid="link-footer-privacy">Privacy</Link><Link href="/terms" className="hover:text-text" data-testid="link-footer-terms">Terms</Link><span>{planLine} · GST UTC+4</span></span>
+        <span className="flex items-center gap-4"><Link href="/privacy" className="hover:text-text" data-testid="link-footer-privacy">Privacy</Link><Link href="/terms" className="hover:text-text" data-testid="link-footer-terms">Terms</Link><span>Times in Gulf time (UTC+4)</span></span>
       </footer>
 
       {/* Mobile tab bar */}
@@ -325,7 +328,7 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
                 <span className="mono grid h-12 w-12 shrink-0 place-items-center rounded-full bg-pink-soft text-[14px] font-semibold text-[#1E2F7A]">{initials(name)}</span>
                 <div className="min-w-0">
                   <div className="truncate text-[16px] font-medium">{name}</div>
-                  <div className="text-[12px] text-dim">{planLine}</div>
+                  <div className="truncate text-[12px] text-dim">{subLine}</div>
                 </div>
               </div>
 
@@ -351,7 +354,7 @@ function AppShellFrame({ children, clerkName, onSignOut }: { children: ReactNode
                       <span className={cn("grid h-8 w-8 place-items-center rounded-[9px]", active ? "bg-indigo text-white" : "bg-pink-soft text-pink-deep")}><Icon size={16} strokeWidth={1.8} /></span>
                       <span className={cn("flex-1 text-[15px]", active && "font-medium")}>{label}</span>
                       {n > 0 && <span className="mono rounded-full bg-mint-soft px-2 py-0.5 text-[10.5px] font-semibold text-[#047857]">{n}</span>}
-                      <ChevronRight size={17} className="text-[#94A3B8]" />
+                      <ChevronRight size={17} className="text-[#64748B]" />
                     </Link>
                   );
                 })}

@@ -133,7 +133,7 @@ export default function Today() {
                     <>
                       <span className={cn("grid h-5 w-5 shrink-0 place-items-center rounded-full border", c.done ? "border-[#059669] bg-[#059669] text-white" : "border-[#CBD5E1] bg-white")}>{c.done && <Check size={11} strokeWidth={3} />}</span>
                       <span className={cn("flex-1", c.done && "text-dim line-through decoration-[#CBD5E1]")}>{c.label}</span>
-                      {!c.done && <ChevronRight size={15} className="text-[#94A3B8]" />}
+                      {!c.done && <ChevronRight size={15} className="text-[#64748B]" />}
                     </>
                   );
                   const cls = cn("flex items-center gap-3 rounded-[10px] border px-3.5 py-3 text-left text-[13px] transition-colors", c.done ? "border-[#EEF2F6] bg-[#F8FAFC]" : "border-[#E2E8F0] bg-white hover:border-[#2B50E8] hover:bg-[#F5F8FF]");
@@ -159,7 +159,7 @@ export default function Today() {
                 <ErrorState onRetry={() => activityQ.refetch()} />
               ) : !activityQ.data?.length ? (
                 <div className="flex flex-col items-center py-12 text-center">
-                  <span className="grid h-11 w-11 place-items-center rounded-full bg-[#F1F5F9] text-[#94A3B8]"><Activity size={18} /></span>
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-[#F1F5F9] text-[#64748B]"><Activity size={18} /></span>
                   <p className="mt-3 text-[14px] font-medium">Nothing here yet</p>
                   <p className="mt-1 text-[12.5px] text-dim">Your first scan will fill this in.</p>
                 </div>
@@ -171,7 +171,7 @@ export default function Today() {
                       <motion.div key={a.id} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.02 }} className="flex items-start gap-3 border-t border-[#F1F5F9] py-3 first:border-t-0" data-testid={`row-activity-${a.id}`}>
                         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full" style={{ background: kindTone[a.kind] + "14", color: kindTone[a.kind] }}><Icon size={14} /></span>
                         <p className="flex-1 pt-1.5 text-[13px] text-[#334155]">{a.message}</p>
-                        <time className="whitespace-nowrap pt-1.5 text-[11.5px] text-[#94A3B8]" title={gulfDateTime(a.createdAt)}>{gulfTime(a.createdAt)}</time>
+                        <time className="whitespace-nowrap pt-1.5 text-[11.5px] text-[#64748B]" title={gulfDateTime(a.createdAt)}>{gulfTime(a.createdAt)}</time>
                       </motion.div>
                     );
                   })}
@@ -229,7 +229,7 @@ export default function Today() {
                   <div className="text-[13px] font-medium">{s.cvCount} CV{s.cvCount === 1 ? "" : "s"} · {s.employersTracked} employers</div>
                   <div className="text-[12px] text-dim">Channels and tracked employers</div>
                 </div>
-                <ChevronRight size={16} className="text-[#94A3B8]" />
+                <ChevronRight size={16} className="text-[#64748B]" />
               </Link>
             </div>
           </div>

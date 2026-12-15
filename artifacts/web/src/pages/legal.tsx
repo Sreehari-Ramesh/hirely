@@ -85,7 +85,7 @@ export function PrivacyPage() {
 }
 
 export function TermsPage() {
-  usePageMeta("Terms · Hirely", "The terms for using Hirely, including plans, AI limitations, your responsibilities and public portfolios.");
+  usePageMeta("Terms · Hirely", "The terms for using Hirely, including open-source use, AI limitations, your responsibilities and public portfolios.");
   return (
     <LegalFrame title="Terms of service" updated={UPDATED} other={{ href: "/privacy", label: "Privacy notice" }} intro="These terms cover your use of Hirely. By creating an account you agree to them. If you do not agree, do not use the service.">
       <S h="What Hirely does">
@@ -105,8 +105,8 @@ export function TermsPage() {
           <li>Keep your sign-in secure.</li>
         </ul>
       </S>
-      <S h="Plans">
-        <p>Plans are shown in the app in AED per month (currently AED 50 for one portal, AED 100 for all portals). Features labeled as coming soon are not part of the current service.</p>
+      <S h="Free and open source">
+        <p>Hirely is free software released under the MIT license. There are no paid plans. If you run your own copy, you are responsible for its hosting and for any costs from the AI and email providers you connect. Features labeled as coming soon are not part of the current service.</p>
       </S>
       <S h="Public portfolios">
         <p>You choose whether to publish. You can unpublish or delete at any time. We may remove a public page that is unlawful, misleading or infringes someone else's rights.</p>
