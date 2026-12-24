@@ -17,4 +17,5 @@ export const JobSource = {
   indeed: 'indeed',
   naukrigulf: 'naukrigulf',
   bayt: 'bayt',
+  manual: 'manual',
 } as const;

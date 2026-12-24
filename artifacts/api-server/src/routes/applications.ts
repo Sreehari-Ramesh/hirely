@@ -9,6 +9,7 @@ import {
 } from "@workspace/api-zod";
 import { serializeApplication } from "../lib/serialize";
 import { logActivity } from "../lib/activity";
+import { nextFollowUpAt, nextSubmittedAt } from "../lib/followUp";
 
 const router: IRouter = Router();
 
@@ -49,19 +50,20 @@ router.patch("/applications/:id", async (req, res) => {
     res.status(404).json({ error: "Application not found" });
     return;
   }
-  const { status, notes } = parsed.data;
-  const submittedAt =
-    status && status !== "ready" && !existing.submittedAt
-      ? new Date()
-      : status === "ready"
-        ? null
-        : existing.submittedAt;
+  const { status, notes, followUpAt } = parsed.data;
+  const submittedAt = nextSubmittedAt(existing.submittedAt, status);
   const [a] = await db
     .update(applicationsTable)
     .set({
       ...(status ? { status } : {}),
       ...(notes !== undefined ? { notes } : {}),
       submittedAt,
+      followUpAt: nextFollowUpAt({
+        previousStatus: existing.status,
+        previousFollowUpAt: existing.followUpAt,
+        status,
+        followUpAt,
+      }),
       updatedAt: new Date(),
     })
     .where(eq(applicationsTable.id, id))

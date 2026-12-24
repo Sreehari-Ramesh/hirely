@@ -25,6 +25,11 @@ export interface Application {
   notes: string | null;
   /** @nullable */
   submittedAt: Date | null;
+  /**
+     * When to nudge the employer
+     * @nullable
+     */
+  followUpAt: Date | null;
   updatedAt: Date;
   createdAt: Date;
 }

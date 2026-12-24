@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { ArrowLeft } from "lucide-react";
 import { Wordmark } from "@/components/hr";
+import { Button } from "@/components/ui/button";
 
 export default function NotFound() {
   return (
@@ -8,7 +9,7 @@ export default function NotFound() {
       <Wordmark />
       <div className="serif text-[64px] leading-none text-sand md:text-[88px]">Not on the map.</div>
       <p className="max-w-sm text-[13.5px] text-dim">This page does not exist. Your agent is still out there finding the ones that do.</p>
-      <Link href="/" className="hr-btn" data-testid="link-back-home"><ArrowLeft size={14} /> Back home</Link>
+      <Button asChild variant="outline"><Link href="/" data-testid="link-back-home"><ArrowLeft size={14} /> Back home</Link></Button>
     </div>
   );
 }

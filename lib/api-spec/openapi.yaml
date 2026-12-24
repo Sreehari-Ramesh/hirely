@@ -540,6 +540,93 @@ paths:
               schema:
                 $ref: "#/components/schemas/PendingQuestion"
 
+  /jobs:
+    get:
+      operationId: listJobs
+      tags: [jobs]
+      summary: Browse open jobs from employer boards plus the user's own
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: company, in: query, schema: { type: string, maxLength: 120 } }
+        - { name: city, in: query, schema: { type: string, maxLength: 60 } }
+        - { name: workMode, in: query, schema: { $ref: "#/components/schemas/WorkMode" } }
+        - { name: view, in: query, schema: { type: string, enum: [all, untracked, mine] } }
+        - { name: sort, in: query, schema: { type: string, enum: [fit, newest] } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0 } }
+      responses:
+        "200":
+          description: One page of jobs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobPage"
+    post:
+      operationId: createJob
+      tags: [jobs]
+      summary: Add a job found elsewhere. Private to this user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JobInput"
+      responses:
+        "201":
+          description: Saved job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobListing"
+  /jobs/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    get:
+      operationId: getJob
+      tags: [jobs]
+      summary: One job with its description
+      responses:
+        "200":
+          description: Job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobDetail"
+    delete:
+      operationId: deleteJob
+      tags: [jobs]
+      summary: Delete a job this user added, with its match and application
+      responses:
+        "204":
+          description: Deleted
+  /jobs/{id}/track:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: trackJob
+      tags: [jobs]
+      summary: Put a job on the applications board without scoring it
+      responses:
+        "200":
+          description: Application
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+  /jobs/{id}/score:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    post:
+      operationId: scoreJob
+      tags: [jobs]
+      summary: Score one job against the user's CVs now
+      responses:
+        "200":
+          description: Match
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
   /applications:
     get:
       operationId: listApplications
@@ -1329,7 +1416,7 @@ components:
 
     JobSource:
       type: string
-      enum: [greenhouse, lever, ashby, linkedin, indeed, naukrigulf, bayt]
+      enum: [greenhouse, lever, ashby, linkedin, indeed, naukrigulf, bayt, manual]
     Job:
       type: object
       properties:
@@ -1343,6 +1430,45 @@ components:
         url: { type: string }
         postedAt: { type: [string, "null"], format: date-time }
       required: [id, source, company, title, location, department, workMode, url, postedAt]
+
+    JobFit:
+      type: string
+      enum: [strong, possible]
+      description: Free, instant estimate from titles, city and work mode. Not a score.
+    JobListing:
+      type: object
+      properties:
+        job: { $ref: "#/components/schemas/Job" }
+        fit: { oneOf: [{ $ref: "#/components/schemas/JobFit" }, { type: "null" }] }
+        mine: { type: boolean, description: Added by this user and visible only to them }
+        matchId: { type: [integer, "null"] }
+        score: { type: [integer, "null"] }
+        applicationStatus: { oneOf: [{ $ref: "#/components/schemas/ApplicationStatus" }, { type: "null" }] }
+        firstSeenAt: { type: string, format: date-time }
+      required: [job, fit, mine, matchId, score, applicationStatus, firstSeenAt]
+    JobPage:
+      type: object
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/JobListing" } }
+        total: { type: integer }
+        companies: { type: array, items: { type: string }, description: Every company with an open job, for the filter }
+      required: [items, total, companies]
+    JobDetail:
+      type: object
+      properties:
+        listing: { $ref: "#/components/schemas/JobListing" }
+        description: { type: string }
+      required: [listing, description]
+    JobInput:
+      type: object
+      properties:
+        company: { type: string, minLength: 1, maxLength: 120 }
+        title: { type: string, minLength: 2, maxLength: 160 }
+        location: { type: string, maxLength: 120 }
+        workMode: { oneOf: [{ $ref: "#/components/schemas/WorkMode" }, { type: "null" }] }
+        url: { type: string, maxLength: 2000 }
+        description: { type: string, maxLength: 20000 }
+      required: [company, title]
 
     MatchStatus:
       type: string
@@ -1359,7 +1485,7 @@ components:
         status: { $ref: "#/components/schemas/MatchStatus" }
         cvId: { type: [integer, "null"] }
         cvLabel: { type: [string, "null"] }
-        scoredBy: { type: string, enum: [ai, keywords] }
+        scoredBy: { type: string, enum: [ai, keywords, none], description: none means the user tracked this job without scoring it }
         bucket: { $ref: "#/components/schemas/MatchBucket" }
         mustHavesMet: { type: integer }
         mustHavesTotal: { type: integer }
@@ -1510,14 +1636,16 @@ components:
         channel: { type: string, enum: [company_site, email, indeed, naukrigulf, bayt, linkedin] }
         notes: { type: [string, "null"] }
         submittedAt: { type: [string, "null"], format: date-time }
+        followUpAt: { type: [string, "null"], format: date-time, description: When to nudge the employer }
         updatedAt: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
-      required: [id, matchId, job, score, cvLabel, status, channel, notes, submittedAt, updatedAt, createdAt]
+      required: [id, matchId, job, score, cvLabel, status, channel, notes, submittedAt, followUpAt, updatedAt, createdAt]
     ApplicationUpdate:
       type: object
       properties:
         status: { $ref: "#/components/schemas/ApplicationStatus" }
         notes: { type: [string, "null"] }
+        followUpAt: { type: [string, "null"], format: date-time }
 
     OutreachKind:
       type: string
@@ -1731,7 +1859,7 @@ components:
         key: { type: string, enum: [company_sites, gmail, outlook, indeed, naukrigulf, bayt, linkedin, whatsapp] }
         name: { type: string }
         description: { type: string }
-        state: { type: string, enum: [active, available_soon, not_in_plan, connected, disconnected, needs_reauth, not_configured, error] }
+        state: { type: string, enum: [active, available_soon, connected, disconnected, needs_reauth, not_configured, error] }
         stage: { type: integer, description: Release stage where this becomes available (1, 2 or 3) }
         mode: { type: string, enum: [discover, auto, approve, assist, alerts] }
         usedToday: { type: integer }
@@ -1757,6 +1885,7 @@ components:
         needsAnswer: { type: integer }
         readyToSubmit: { type: integer }
         submittedThisWeek: { type: integer }
+        followUpsDue: { type: integer }
         interviews: { type: integer }
         totalApplications: { type: integer }
         averageScore: { type: [integer, "null"] }
@@ -1794,6 +1923,7 @@ components:
         - needsAnswer
         - readyToSubmit
         - submittedThisWeek
+        - followUpsDue
         - interviews
         - totalApplications
         - averageScore

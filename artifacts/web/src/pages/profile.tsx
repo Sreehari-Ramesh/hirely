@@ -1,3 +1,4 @@
+import { DeleteAccount } from "@/components/delete-account";
 import { useEffect, useRef, useState } from "react";
 import { Check, Pause, Play } from "lucide-react";
 import { useGetProfile, useUpdateProfile } from "@workspace/api-client-react";
@@ -8,6 +9,7 @@ import { Card, ErrorState, PageHeader, Segmented, SkelCards } from "@/components
 import { useRefresh, errMsg } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 type Tab = "profile" | "cvs" | "answers" | "agent";
 
@@ -43,7 +45,7 @@ export default function ProfilePage() {
     <div>
       <PageHeader eyebrow="Profile" title={<>The facts the agent <span className="serif text-sand">works from</span>.</>} sub={p?.email ? `Signed in as ${p.email}` : undefined} />
       <div className="mb-6 overflow-x-auto">
-        <Segmented testId="tabs-profile" value={tab} onChange={setTab} options={[{ value: "profile", label: "Profile & targets" }, { value: "cvs", label: "CVs" }, { value: "answers", label: "Answers bank" }, { value: "agent", label: "Agent" }]} />
+        <Segmented testId="tabs-profile" value={tab} onChange={setTab} options={[{ value: "profile", label: "Profile & targets" }, { value: "cvs", label: "CVs" }, { value: "answers", label: "Answers bank" }, { value: "agent", label: "Agent & account" }]} />
       </div>
       {q.isLoading ? <SkelCards n={2} h="h-64" /> : q.isError || !p ? <ErrorState onRetry={() => q.refetch()} /> : (
         <div key={tab} className="hr-rise">
@@ -53,8 +55,8 @@ export default function ProfilePage() {
               <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+72px)] z-10 mt-4 flex items-center justify-between gap-3 rounded-[16px] border border-line bg-white px-4 py-3 shadow-[0_12px_32px_-14px_rgba(15,23,42,.3)] lg:bottom-4">
                 <span className="text-[12.5px] text-dim">{savedFlash ? <span className="flex items-center gap-1.5 text-mint"><Check size={14} /> Saved</span> : dirty ? "You have unsaved changes." : "All changes saved."}</span>
                 <div className="flex gap-2">
-                  <button className="hr-btn hr-btn-sm hr-btn-ghost" disabled={!dirty} onClick={() => setDraft(toDraft(p))} data-testid="button-reset-profile">Reset</button>
-                  <button className="hr-btn hr-btn-sm hr-btn-primary" disabled={!dirty || update.isPending} onClick={saveProfile} data-testid="button-save-profile">{update.isPending ? "Saving..." : "Save changes"}</button>
+                  <Button variant="ghost" size="sm" disabled={!dirty} onClick={() => setDraft(toDraft(p))} data-testid="button-reset-profile">Reset</Button>
+                  <Button size="sm" disabled={!dirty || update.isPending} onClick={saveProfile} data-testid="button-save-profile">{update.isPending ? "Saving..." : "Save changes"}</Button>
                 </div>
               </div>
             </>
@@ -70,10 +72,11 @@ export default function ProfilePage() {
                   <span className={cn("h-2 w-2 rounded-full", p.agentPaused ? "bg-amber" : "bg-mint hr-pulse")} />
                   <span className="text-[13px]" data-testid="text-agent-state">{p.agentPaused ? "Paused. No scans are running." : "On. Scanning at 09:00 and 18:00 Gulf time."}</span>
                 </div>
-                <button className={cn("hr-btn mt-auto", p.agentPaused ? "hr-btn-mint" : "")} style={{ marginTop: 20 }} disabled={update.isPending} onClick={() => patch({ agentPaused: !p.agentPaused }, p.agentPaused ? "Agent resumed" : "Agent paused")} data-testid="button-pause-agent">
+                <Button variant={p.agentPaused ? "success" : "outline"} className="mt-5" disabled={update.isPending} onClick={() => patch({ agentPaused: !p.agentPaused }, p.agentPaused ? "Agent resumed" : "Agent paused")} data-testid="button-pause-agent">
                   {p.agentPaused ? <><Play size={14} /> Resume agent</> : <><Pause size={14} /> Pause agent</>}
-                </button>
+                </Button>
               </Card>
+              <DeleteAccount />
             </div>
           )}
         </div>

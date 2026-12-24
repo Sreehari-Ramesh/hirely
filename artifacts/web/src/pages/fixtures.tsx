@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Wordmark } from "@/components/hr";
+import { Button } from "@/components/ui/button";
 
 type PublicStatus = {
   customerAuth?: string;
@@ -68,8 +69,8 @@ export default function FixturesPage() {
         ))}
       </div>
       <div className="mt-6 flex flex-wrap gap-2">
-        <button className="hr-btn hr-btn-primary" type="button" onClick={openFixture}>Open labeled test fixture</button>
-        <Link href="/" className="hr-btn">Back to the public page</Link>
+        <Button onClick={openFixture}>Open labeled test fixture</Button>
+        <Button asChild variant="outline"><Link href="/">Back to the public page</Link></Button>
       </div>
       {fixtureUser && <p className="mt-3 text-[13px]">{fixtureUser}</p>}
       {error && <p className="mt-3 text-[13px] text-[#9A3412]">{error}</p>}

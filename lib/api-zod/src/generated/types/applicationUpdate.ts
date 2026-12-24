@@ -11,4 +11,6 @@ export interface ApplicationUpdate {
   status?: ApplicationStatus;
   /** @nullable */
   notes?: string | null;
+  /** @nullable */
+  followUpAt?: Date | null;
 }

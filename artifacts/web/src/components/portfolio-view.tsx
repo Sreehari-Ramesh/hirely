@@ -5,6 +5,7 @@ import type { PortfolioContent } from "@workspace/api-client-react";
 import { initials } from "@/lib/format";
 import { downloadVCard } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 type SectionKey = "summary" | "skills" | "achievements" | "projects" | "experience" | "education" | "certifications";
 
@@ -101,12 +102,12 @@ export function PortfolioView({ content: c, publishedAt, preview = false }: { co
         )}
         <div className="no-print relative mt-6 flex flex-wrap items-center gap-2">
           {present.length > 0 && (
-            <button type="button" className="hr-btn hr-btn-sm" onClick={() => setAll(!allOpen)} data-testid="button-expand-all">
+            <Button variant="outline" size="sm" onClick={() => setAll(!allOpen)} data-testid="button-expand-all">
               <ChevronDown size={13} className={cn("transition-transform", allOpen && "rotate-180")} /> {allOpen ? "Collapse all" : "Expand all"}
-            </button>
+            </Button>
           )}
-          <button type="button" className="hr-btn hr-btn-sm" onClick={print} data-testid="button-print-portfolio"><Printer size={13} /> Print or save PDF</button>
-          <button type="button" className="hr-btn hr-btn-sm" onClick={() => downloadVCard(c)} disabled={!c.fullName} data-testid="button-save-contact"><ContactRound size={13} /> Save contact</button>
+          <Button variant="outline" size="sm" onClick={print} data-testid="button-print-portfolio"><Printer size={13} /> Print or save PDF</Button>
+          <Button variant="outline" size="sm" onClick={() => downloadVCard(c)} disabled={!c.fullName} data-testid="button-save-contact"><ContactRound size={13} /> Save contact</Button>
         </div>
       </header>
 
@@ -143,7 +144,7 @@ export function PortfolioView({ content: c, publishedAt, preview = false }: { co
                       <div className="text-[15px] font-medium">{p.name}</div>
                       {p.role && <div className="text-[12.5px] text-dim">{p.role}</div>}
                     </div>
-                    {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer" className="hr-btn hr-btn-sm hr-btn-ghost !px-2" aria-label={`Open ${p.name}`} data-testid={`link-project-${i}`}><ExternalLink size={14} /></a>}
+                    {p.url && <Button asChild variant="ghost" size="sm" className="!px-2"><a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${p.name}`} data-testid={`link-project-${i}`}><ExternalLink size={14} /></a></Button>}
                   </div>
                   {p.description && <p className="mt-2 text-[13.5px] leading-6 text-[#334155]">{p.description}</p>}
                   {p.outcome && <p className="mt-2 rounded-[10px] bg-mint-soft px-3 py-2 text-[12.5px] text-[#065F46]"><span className="font-medium">Outcome · </span>{p.outcome}</p>}

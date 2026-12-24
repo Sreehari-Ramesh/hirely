@@ -4,6 +4,8 @@ import { BarChart3, ScanSearch } from "lucide-react";
 import { useGetInsights } from "@workspace/api-client-react";
 import { Card, Empty, ErrorState, PageHeader, ScoreRing, Skel } from "@/components/hr";
 import { bucketMeta } from "@/lib/format";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 const statusMeta = {
   met: { label: "On your CV", bg: "#E3F7EE", fg: "#047857" },
@@ -17,13 +19,13 @@ export default function InsightsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Insights" title={<>What the market <span className="serif">keeps asking for</span>.</>} sub="Built from every job Hirely has scored for you. Use it to sharpen your CV, never to pad it." actions={<Link href="/app/profile" className="hr-btn hr-btn-primary" data-testid="link-check-cv"><ScanSearch size={14} /> Check CV</Link>} />
+      <PageHeader eyebrow="Insights" title={<>What the market <span className="serif">keeps asking for</span>.</>} sub="Built from every job Hirely has scored for you. Use it to sharpen your CV, never to pad it." actions={<Button asChild><Link href="/app/profile" data-testid="link-check-cv"><ScanSearch size={14} /> Check CV</Link></Button>} />
       {q.isLoading ? (
         <div className="grid gap-4"><Skel className="h-28 rounded-[24px]" /><Skel className="h-96 rounded-[24px]" /></div>
       ) : q.isError || !d ? (
         <ErrorState onRetry={() => q.refetch()} />
       ) : d.jobsAnalyzed === 0 ? (
-        <Empty icon={<BarChart3 size={22} />} title="No data yet." body="Insights appear after your first scan has scored some jobs. Scans run at 09:00 and 18:00 Gulf time." action={<Link href="/app" className="hr-btn">Back to Home</Link>} />
+        <Empty icon={<BarChart3 size={22} />} title="No data yet." body="Insights appear after your first scan has scored some jobs. Scans run at 09:00 and 18:00 Gulf time." action={<Button asChild variant="outline"><Link href="/app">Back to Home</Link></Button>} />
       ) : (
         <div className="grid gap-6">
           <div className="hr-shell">
@@ -41,7 +43,7 @@ export default function InsightsPage() {
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {d.buckets.map((b) => (
-                    <span key={b.bucket} className="hr-chip" style={{ background: bucketMeta[b.bucket]?.bg, color: bucketMeta[b.bucket]?.fg }} data-testid={`chip-insight-bucket-${b.bucket}`}>{bucketMeta[b.bucket]?.label} · {b.count}</span>
+                    <Badge key={b.bucket} style={{ background: bucketMeta[b.bucket]?.bg, color: bucketMeta[b.bucket]?.fg }} data-testid={`chip-insight-bucket-${b.bucket}`}>{bucketMeta[b.bucket]?.label} · {b.count}</Badge>
                   ))}
                 </div>
               </Card>
@@ -63,8 +65,8 @@ export default function InsightsPage() {
                         <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: s.demand / max }} transition={{ delay: i * 0.03, duration: 0.6 }} className="h-full origin-left rounded-full" style={{ background: m.fg }} />
                       </div>
                       <span className="flex items-center gap-2">
-                        <span className="mono text-[11px] text-dim">{s.demand} jobs · {s.mustHave} must</span>
-                        <span className="hr-chip" style={{ background: m.bg, color: m.fg }}>{m.label}</span>
+                        <span className="mono text-[11px] text-dim">{s.demand} {s.demand === 1 ? "job" : "jobs"} · {s.mustHave} must</span>
+                        <Badge style={{ background: m.bg, color: m.fg }}>{m.label}</Badge>
                       </span>
                     </div>
                   );

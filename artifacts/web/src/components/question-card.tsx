@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/ui/checkbox";
 import { useState } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
@@ -7,6 +8,8 @@ import { CheckBurst, CompanyBadge } from "@/components/hr";
 import { useRefresh, errMsg } from "@/lib/api";
 import { ago } from "@/lib/format";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
 export function QuestionCard({ q, showJob = true }: { q: PendingQuestion; showJob?: boolean }) {
   const [answer, setAnswer] = useState("");
@@ -38,9 +41,9 @@ export function QuestionCard({ q, showJob = true }: { q: PendingQuestion; showJo
             <div className="truncate text-[13px] font-medium">{q.company}</div>
             <div className="truncate text-[11.5px] text-dim">{q.jobTitle}</div>
           </div>
-          <Link href={`/app/matches/${q.matchId}`} className="hr-btn hr-btn-sm hr-btn-ghost" data-testid={`link-question-match-${q.id}`}>
+          <Button asChild variant="ghost" size="sm"><Link href={`/app/matches/${q.matchId}`} data-testid={`link-question-match-${q.id}`}>
             Role <ArrowUpRight size={13} />
-          </Link>
+          </Link></Button>
         </div>
       )}
       <div className="mt-5 flex gap-2.5">
@@ -57,17 +60,17 @@ export function QuestionCard({ q, showJob = true }: { q: PendingQuestion; showJo
         <div className="mt-6 flex items-center gap-3 text-[13px] text-mint"><CheckBurst size={34} /> Thanks. The agent will carry on with this role.</div>
       ) : (
         <>
-          <textarea className="hr-input mt-5" rows={3} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Answer in your own words. Only what is true." data-testid={`input-question-answer-${q.id}`} />
+          <Textarea className="mt-5" rows={3} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Answer in your own words. Only what is true." data-testid={`input-question-answer-${q.id}`} />
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
             <label className="flex cursor-pointer items-center gap-2 text-[12px] text-dim">
-              <input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} className="h-4 w-4 accent-[#059669]" data-testid={`checkbox-save-bank-${q.id}`} />
+              <Checkbox checked={save} onCheckedChange={(v) => setSave(v === true)} data-testid={`checkbox-save-bank-${q.id}`} />
               Save to answers bank for next time
             </label>
             <div className="flex items-center gap-3">
               <span className="text-[11px] text-dim">asked {ago(q.createdAt)}</span>
-              <button className="hr-btn hr-btn-mint hr-btn-sm" disabled={!answer.trim() || mut.isPending} onClick={submit} data-testid={`button-submit-answer-${q.id}`}>
+              <Button variant="success" size="sm" disabled={!answer.trim() || mut.isPending} onClick={submit} data-testid={`button-submit-answer-${q.id}`}>
                 {mut.isPending ? "Saving..." : "Answer"}
-              </button>
+              </Button>
             </div>
           </div>
         </>

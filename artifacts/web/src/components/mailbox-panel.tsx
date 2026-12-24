@@ -1,7 +1,9 @@
+import { ago } from "@/lib/format";
 import { useEffect, useState } from "react";
 import { Mail } from "lucide-react";
 import {
   useDisconnectMailbox,
+  useListMailboxAudit,
   useListMailboxes,
   useStartMailboxConnect,
   type MailboxConnection,
@@ -9,6 +11,8 @@ import {
 import { Chip } from "@/components/hr";
 import { errMsg } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 function tone(row: MailboxConnection) {
   if (!row.configured) return "Not configured";
@@ -21,6 +25,7 @@ function tone(row: MailboxConnection) {
 
 export function MailboxPanel() {
   const q = useListMailboxes();
+  const audit = useListMailboxAudit();
   const start = useStartMailboxConnect();
   const disconnect = useDisconnectMailbox();
   const { toast } = useToast();
@@ -56,8 +61,8 @@ export function MailboxPanel() {
         </p>
       </div>
       {banner && <div className="mb-3 rounded-[12px] border border-line bg-white px-4 py-3 text-[13px]" role="status">{banner}</div>}
-      {q.isLoading ? <div className="hr-card h-28 animate-pulse" /> : q.isError ? (
-        <div className="hr-card p-5 text-[13px] text-dim">Mailbox status could not be loaded.</div>
+      {q.isLoading ? <Card className="h-28 animate-pulse" /> : q.isError ? (
+        <Card className="p-5 text-[13px] text-dim">Mailbox status could not be loaded.</Card>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {q.data?.map((row) => (
@@ -75,17 +80,30 @@ export function MailboxPanel() {
               )}
               <div className="mt-auto flex gap-2 pt-5">
                 {row.status === "connected" || row.status === "needs_reauth" ? (
-                  <button className="hr-btn hr-btn-sm" disabled={disconnect.isPending} onClick={() => disconnect.mutate({ provider: row.provider }, { onSuccess: () => q.refetch(), onError: (e) => toast({ title: "Could not disconnect", description: errMsg(e) }) })} data-testid={`button-disconnect-${row.provider}`}>
+                  <Button variant="outline" size="sm" disabled={disconnect.isPending} onClick={() => disconnect.mutate({ provider: row.provider }, { onSuccess: () => { q.refetch(); audit.refetch(); }, onError: (e) => toast({ title: "Could not disconnect", description: errMsg(e) }) })} data-testid={`button-disconnect-${row.provider}`}>
                     Disconnect
-                  </button>
+                  </Button>
                 ) : null}
-                <button className="hr-btn hr-btn-sm hr-btn-primary" disabled={!row.configured || start.isPending} onClick={() => connect(row.provider)} data-testid={`button-connect-${row.provider}`}>
+                <Button size="sm" disabled={!row.configured || start.isPending} onClick={() => connect(row.provider)} data-testid={`button-connect-${row.provider}`}>
                   {row.status === "connected" ? "Reconnect" : "Connect"}
-                </button>
+                </Button>
               </div>
             </article>
           ))}
         </div>
+      )}
+      {!!audit.data?.length && (
+        <Card className="mt-4 p-5" data-testid="card-mailbox-audit">
+          <h3 className="text-[13.5px] font-medium">Recent mailbox activity</h3>
+          <ul className="mt-2 divide-y divide-line">
+            {audit.data.slice(0, 8).map((a) => (
+              <li key={a.id} className="flex items-start justify-between gap-4 py-2 text-[12.5px]">
+                <span className="text-[#334155]">{a.detail}</span>
+                <time className="shrink-0 text-dim" dateTime={a.createdAt}>{ago(a.createdAt)}</time>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
     </section>
   );

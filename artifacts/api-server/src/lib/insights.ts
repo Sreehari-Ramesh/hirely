@@ -1,5 +1,5 @@
 import { db, applicationsTable, cvsTable, matchesTable } from "@workspace/db";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, ne } from "drizzle-orm";
 import { bucketFor, type Bucket } from "./ai";
 
 type Status = "met" | "partial" | "gap";
@@ -11,7 +11,8 @@ export async function computeInsights(userId: number) {
   const matches = await db
     .select({ id: matchesTable.id, score: matchesTable.score, cvId: matchesTable.cvId, requirements: matchesTable.requirements })
     .from(matchesTable)
-    .where(eq(matchesTable.userId, userId));
+    // Tracked but unscored jobs would drag every average to zero.
+    .where(and(eq(matchesTable.userId, userId), ne(matchesTable.scoredBy, "none")));
   const cvs = await db
     .select({ id: cvsTable.id, label: cvsTable.label })
     .from(cvsTable)

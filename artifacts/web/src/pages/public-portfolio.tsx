@@ -5,6 +5,8 @@ import { Skel, Wordmark } from "@/components/hr";
 import { PortfolioView } from "@/components/portfolio-view";
 import { errStatus } from "@/lib/api";
 import { usePageMeta } from "@/lib/portfolio";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -24,22 +26,22 @@ export default function PublicPortfolio() {
       </div>
       <main className="mx-auto max-w-[960px]">
         {q.isLoading ? (
-          <div className="hr-card p-8" data-testid="loading-public-portfolio">
+          <Card className="p-8" data-testid="loading-public-portfolio">
             <div className="flex items-center gap-5"><Skel className="h-24 w-24 !rounded-[22px]" /><div className="flex-1"><Skel className="h-8 w-1/2" /><Skel className="mt-3 h-4 w-2/3" /></div></div>
             <Skel className="mt-8 h-4 w-full" /><Skel className="mt-2 h-4 w-5/6" /><Skel className="mt-2 h-4 w-3/4" />
-          </div>
+          </Card>
         ) : notFound || (!q.isError && !q.data) ? (
-          <div className="hr-card flex flex-col items-center px-6 py-16 text-center" data-testid="state-portfolio-unavailable">
+          <Card className="flex flex-col items-center px-6 py-16 text-center" data-testid="state-portfolio-unavailable">
             <span className="mb-5 grid h-14 w-14 place-items-center rounded-full bg-pink-soft text-pink-deep"><Link2Off size={22} /></span>
             <h1 className="text-[26px]">This portfolio is not available</h1>
             <p className="mt-3 max-w-md text-[14px] text-dim">The link may be mistyped, or the owner has unpublished or deleted it. Only the owner can make it public again.</p>
-          </div>
+          </Card>
         ) : q.isError ? (
-          <div className="hr-card flex flex-col items-center px-6 py-16 text-center" data-testid="state-portfolio-error">
+          <Card className="flex flex-col items-center px-6 py-16 text-center" data-testid="state-portfolio-error">
             <h1 className="text-[22px]">This page could not load</h1>
             <p className="mt-2 text-[14px] text-dim">Check your connection and try again.</p>
-            <button className="hr-btn mt-5" onClick={() => q.refetch()} data-testid="button-retry-public"><RotateCw size={14} /> Retry</button>
-          </div>
+            <Button variant="outline" className="mt-5" onClick={() => q.refetch()} data-testid="button-retry-public"><RotateCw size={14} /> Retry</Button>
+          </Card>
         ) : q.data ? (
           <PortfolioView content={q.data.content} publishedAt={q.data.publishedAt} />
         ) : null}

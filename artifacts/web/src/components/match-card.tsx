@@ -9,6 +9,7 @@ import { ago, workModeLabel } from "@/lib/format";
 import { useRefresh, errMsg } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 export function MustHaves({ met, total }: { met: number; total: number }) {
   if (!total) return null;
@@ -103,7 +104,7 @@ export function MatchCard({ m, index = 0 }: { m: Match; index?: number }) {
         <ScoreRing score={m.score} size={54} />
       </div>
       <p className="mt-4 text-[13.5px] leading-relaxed text-[#334155]">{m.verdict}</p>
-      <LowFitNote score={m.score} pending={busy} onApply={onTailorApply} />
+      {m.scoredBy !== "none" && <LowFitNote score={m.score} pending={busy} onApply={onTailorApply} />}
       {(m.strengths.length > 0 || m.gaps.length > 0) && (
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {m.strengths.length > 0 && (
@@ -116,22 +117,22 @@ export function MatchCard({ m, index = 0 }: { m: Match; index?: number }) {
       )}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Link href={`/app/matches/${m.id}`} className="hr-btn hr-btn-sm hr-btn-ghost" data-testid={`link-details-${m.id}`}>Evidence <ArrowUpRight size={13} /></Link>
-          <a href={m.job.url} target="_blank" rel="noreferrer" className="hr-btn hr-btn-sm hr-btn-ghost" data-testid={`link-posting-${m.id}`}>Posting <ExternalLink size={12} /></a>
+          <Button asChild variant="ghost" size="sm"><Link href={`/app/matches/${m.id}`} data-testid={`link-details-${m.id}`}>Evidence <ArrowUpRight size={13} /></Link></Button>
+          {m.job.url && <Button asChild variant="ghost" size="sm"><a href={m.job.url} target="_blank" rel="noreferrer" data-testid={`link-posting-${m.id}`}>Posting <ExternalLink /></a></Button>}
           <PrepFlags m={m} />
         </div>
         {actionable ? (
           <div className="flex gap-2">
             {m.status === "needs_answer" && (
-              <Link href={`/app/matches/${m.id}`} className="hr-btn hr-btn-sm hr-btn-mint" data-testid={`link-answer-${m.id}`}><CircleHelp size={13} /> Answer</Link>
+              <Button asChild variant="success" size="sm"><Link href={`/app/matches/${m.id}`} data-testid={`link-answer-${m.id}`}><CircleHelp size={13} /> Answer</Link></Button>
             )}
-            <button className="hr-btn hr-btn-sm" onClick={onSkip} disabled={busy} data-testid={`button-skip-${m.id}`}><X size={13} /> Skip</button>
-            <button className="hr-btn hr-btn-sm hr-btn-primary" onClick={onApprove} disabled={busy} data-testid={`button-approve-${m.id}`}><Check size={13} /> {approve.isPending ? "Approving" : "Approve"}</button>
+            <Button variant="outline" size="sm" onClick={onSkip} disabled={busy} data-testid={`button-skip-${m.id}`}><X size={13} /> Skip</Button>
+            <Button size="sm" onClick={onApprove} disabled={busy} data-testid={`button-approve-${m.id}`}><Check size={13} /> {approve.isPending ? "Approving" : "Approve"}</Button>
           </div>
         ) : m.status === "approved" ? (
           <Chip bg="#E3F7EE" tone="#047857"><Check size={11} /> Approved</Chip>
         ) : (
-          <button className="hr-btn hr-btn-sm" onClick={onApprove} disabled={busy} data-testid={`button-reconsider-${m.id}`}><Check size={13} /> Approve after all</button>
+          <Button variant="outline" size="sm" onClick={onApprove} disabled={busy} data-testid={`button-reconsider-${m.id}`}><Check size={13} /> Approve after all</Button>
         )}
       </div>
     </motion.article>

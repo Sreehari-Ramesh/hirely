@@ -1510,7 +1510,7 @@ export const ListMatchesResponseItem = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -1526,7 +1526,7 @@ export const ListMatchesResponseItem = zod.object({
   "status": zod.enum(['new', 'approved', 'skipped', 'needs_answer']),
   "cvId": zod.int().nullable(),
   "cvLabel": zod.string().nullable(),
-  "scoredBy": zod.enum(['ai', 'keywords']),
+  "scoredBy": zod.enum(['ai', 'keywords', 'none']).describe('none means the user tracked this job without scoring it'),
   "bucket": zod.enum(['apply_now', 'tailor', 'stretch', 'skip']).describe('80+ apply now, 65-79 apply with tailoring, 50-64 stretch, under 50 skip'),
   "mustHavesMet": zod.int(),
   "mustHavesTotal": zod.int(),
@@ -1550,7 +1550,7 @@ export const GetMatchResponse = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -1566,7 +1566,7 @@ export const GetMatchResponse = zod.object({
   "status": zod.enum(['new', 'approved', 'skipped', 'needs_answer']),
   "cvId": zod.int().nullable(),
   "cvLabel": zod.string().nullable(),
-  "scoredBy": zod.enum(['ai', 'keywords']),
+  "scoredBy": zod.enum(['ai', 'keywords', 'none']).describe('none means the user tracked this job without scoring it'),
   "bucket": zod.enum(['apply_now', 'tailor', 'stretch', 'skip']).describe('80+ apply now, 65-79 apply with tailoring, 50-64 stretch, under 50 skip'),
   "mustHavesMet": zod.int(),
   "mustHavesTotal": zod.int(),
@@ -1658,7 +1658,7 @@ export const TailorMatchResponse = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -1674,7 +1674,7 @@ export const TailorMatchResponse = zod.object({
   "status": zod.enum(['new', 'approved', 'skipped', 'needs_answer']),
   "cvId": zod.int().nullable(),
   "cvLabel": zod.string().nullable(),
-  "scoredBy": zod.enum(['ai', 'keywords']),
+  "scoredBy": zod.enum(['ai', 'keywords', 'none']).describe('none means the user tracked this job without scoring it'),
   "bucket": zod.enum(['apply_now', 'tailor', 'stretch', 'skip']).describe('80+ apply now, 65-79 apply with tailoring, 50-64 stretch, under 50 skip'),
   "mustHavesMet": zod.int(),
   "mustHavesTotal": zod.int(),
@@ -1766,7 +1766,7 @@ export const BuildApplicationKitResponse = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -1782,7 +1782,7 @@ export const BuildApplicationKitResponse = zod.object({
   "status": zod.enum(['new', 'approved', 'skipped', 'needs_answer']),
   "cvId": zod.int().nullable(),
   "cvLabel": zod.string().nullable(),
-  "scoredBy": zod.enum(['ai', 'keywords']),
+  "scoredBy": zod.enum(['ai', 'keywords', 'none']).describe('none means the user tracked this job without scoring it'),
   "bucket": zod.enum(['apply_now', 'tailor', 'stretch', 'skip']).describe('80+ apply now, 65-79 apply with tailoring, 50-64 stretch, under 50 skip'),
   "mustHavesMet": zod.int(),
   "mustHavesTotal": zod.int(),
@@ -1874,7 +1874,7 @@ export const PrepareInterviewResponse = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -1890,7 +1890,7 @@ export const PrepareInterviewResponse = zod.object({
   "status": zod.enum(['new', 'approved', 'skipped', 'needs_answer']),
   "cvId": zod.int().nullable(),
   "cvLabel": zod.string().nullable(),
-  "scoredBy": zod.enum(['ai', 'keywords']),
+  "scoredBy": zod.enum(['ai', 'keywords', 'none']).describe('none means the user tracked this job without scoring it'),
   "bucket": zod.enum(['apply_now', 'tailor', 'stretch', 'skip']).describe('80+ apply now, 65-79 apply with tailoring, 50-64 stretch, under 50 skip'),
   "mustHavesMet": zod.int(),
   "mustHavesTotal": zod.int(),
@@ -1983,7 +1983,7 @@ export const ApproveMatchResponse = zod.object({
   "matchId": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -1998,6 +1998,7 @@ export const ApproveMatchResponse = zod.object({
   "channel": zod.enum(['company_site', 'email', 'indeed', 'naukrigulf', 'bayt', 'linkedin']),
   "notes": zod.string().nullable(),
   "submittedAt": zod.coerce.date().nullable(),
+  "followUpAt": zod.coerce.date().nullable().describe('When to nudge the employer'),
   "updatedAt": zod.coerce.date(),
   "createdAt": zod.coerce.date()
 })
@@ -2018,7 +2019,7 @@ export const SkipMatchResponse = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -2034,7 +2035,7 @@ export const SkipMatchResponse = zod.object({
   "status": zod.enum(['new', 'approved', 'skipped', 'needs_answer']),
   "cvId": zod.int().nullable(),
   "cvLabel": zod.string().nullable(),
-  "scoredBy": zod.enum(['ai', 'keywords']),
+  "scoredBy": zod.enum(['ai', 'keywords', 'none']).describe('none means the user tracked this job without scoring it'),
   "bucket": zod.enum(['apply_now', 'tailor', 'stretch', 'skip']).describe('80+ apply now, 65-79 apply with tailoring, 50-64 stretch, under 50 skip'),
   "mustHavesMet": zod.int(),
   "mustHavesTotal": zod.int(),
@@ -2096,14 +2097,156 @@ export const AnswerQuestionResponse = zod.object({
 
 
 /**
- * @summary List applications
+ * @summary Browse open jobs from employer boards plus the user's own
  */
-export const ListApplicationsResponseItem = zod.object({
+export const listJobsQueryQMax = 120;
+
+export const listJobsQueryCompanyMax = 120;
+
+export const listJobsQueryCityMax = 60;
+
+export const listJobsQueryLimitMax = 100;
+
+export const listJobsQueryOffsetMin = 0;
+
+
+
+export const ListJobsQueryParams = zod.object({
+  "q": zod.coerce.string().max(listJobsQueryQMax).optional(),
+  "company": zod.coerce.string().max(listJobsQueryCompanyMax).optional(),
+  "city": zod.coerce.string().max(listJobsQueryCityMax).optional(),
+  "workMode": zod.enum(['onsite', 'hybrid', 'remote']).optional(),
+  "view": zod.enum(['all', 'untracked', 'mine']).optional(),
+  "sort": zod.enum(['fit', 'newest']).optional(),
+  "limit": zod.coerce.number().int().min(1).max(listJobsQueryLimitMax).optional(),
+  "offset": zod.coerce.number().int().min(listJobsQueryOffsetMin).optional()
+})
+
+export const ListJobsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "job": zod.object({
+  "id": zod.int(),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "company": zod.string(),
+  "title": zod.string(),
+  "location": zod.string(),
+  "department": zod.string().nullable(),
+  "workMode": zod.union([zod.enum(['onsite', 'hybrid', 'remote']),zod.null()]),
+  "url": zod.string(),
+  "postedAt": zod.coerce.date().nullable()
+}),
+  "fit": zod.union([zod.enum(['strong', 'possible']).describe('Free, instant estimate from titles, city and work mode. Not a score.'),zod.null()]),
+  "mine": zod.boolean().describe('Added by this user and visible only to them'),
+  "matchId": zod.int().nullable(),
+  "score": zod.int().nullable(),
+  "applicationStatus": zod.union([zod.enum(['ready', 'submitted', 'interview', 'offer', 'rejected', 'withdrawn']),zod.null()]),
+  "firstSeenAt": zod.coerce.date()
+})),
+  "total": zod.int(),
+  "companies": zod.array(zod.string()).describe('Every company with an open job')
+})
+
+
+/**
+ * @summary Add a job found elsewhere. Private to this user.
+ */
+export const createJobBodyCompanyMax = 120;
+
+export const createJobBodyTitleMin = 2;
+export const createJobBodyTitleMax = 160;
+
+export const createJobBodyLocationMax = 120;
+
+export const createJobBodyUrlMax = 2000;
+
+export const createJobBodyDescriptionMax = 20000;
+
+
+
+export const CreateJobBody = zod.object({
+  "company": zod.string().min(1).max(createJobBodyCompanyMax),
+  "title": zod.string().min(createJobBodyTitleMin).max(createJobBodyTitleMax),
+  "location": zod.string().max(createJobBodyLocationMax).optional(),
+  "workMode": zod.union([zod.enum(['onsite', 'hybrid', 'remote']),zod.null()]).optional(),
+  "url": zod.string().max(createJobBodyUrlMax).optional(),
+  "description": zod.string().max(createJobBodyDescriptionMax).optional()
+})
+
+export const CreateJobResponse = zod.object({
+  "job": zod.object({
+  "id": zod.int(),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "company": zod.string(),
+  "title": zod.string(),
+  "location": zod.string(),
+  "department": zod.string().nullable(),
+  "workMode": zod.union([zod.enum(['onsite', 'hybrid', 'remote']),zod.null()]),
+  "url": zod.string(),
+  "postedAt": zod.coerce.date().nullable()
+}),
+  "fit": zod.union([zod.enum(['strong', 'possible']).describe('Free, instant estimate from titles, city and work mode. Not a score.'),zod.null()]),
+  "mine": zod.boolean().describe('Added by this user and visible only to them'),
+  "matchId": zod.int().nullable(),
+  "score": zod.int().nullable(),
+  "applicationStatus": zod.union([zod.enum(['ready', 'submitted', 'interview', 'offer', 'rejected', 'withdrawn']),zod.null()]),
+  "firstSeenAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary One job with its description
+ */
+export const GetJobParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const GetJobResponse = zod.object({
+  "listing": zod.object({
+  "job": zod.object({
+  "id": zod.int(),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "company": zod.string(),
+  "title": zod.string(),
+  "location": zod.string(),
+  "department": zod.string().nullable(),
+  "workMode": zod.union([zod.enum(['onsite', 'hybrid', 'remote']),zod.null()]),
+  "url": zod.string(),
+  "postedAt": zod.coerce.date().nullable()
+}),
+  "fit": zod.union([zod.enum(['strong', 'possible']).describe('Free, instant estimate from titles, city and work mode. Not a score.'),zod.null()]),
+  "mine": zod.boolean().describe('Added by this user and visible only to them'),
+  "matchId": zod.int().nullable(),
+  "score": zod.int().nullable(),
+  "applicationStatus": zod.union([zod.enum(['ready', 'submitted', 'interview', 'offer', 'rejected', 'withdrawn']),zod.null()]),
+  "firstSeenAt": zod.coerce.date()
+}),
+  "description": zod.string()
+})
+
+
+/**
+ * @summary Delete a job this user added, with its match and application
+ */
+export const DeleteJobParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeleteJobResponse = zod.void()
+
+
+/**
+ * @summary Put a job on the applications board without scoring it
+ */
+export const TrackJobParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const TrackJobResponse = zod.object({
   "id": zod.int(),
   "matchId": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -2118,6 +2261,75 @@ export const ListApplicationsResponseItem = zod.object({
   "channel": zod.enum(['company_site', 'email', 'indeed', 'naukrigulf', 'bayt', 'linkedin']),
   "notes": zod.string().nullable(),
   "submittedAt": zod.coerce.date().nullable(),
+  "followUpAt": zod.coerce.date().nullable().describe('When to nudge the employer'),
+  "updatedAt": zod.coerce.date(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Score one job against the user's CVs now
+ */
+export const ScoreJobParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const ScoreJobResponse = zod.object({
+  "id": zod.int(),
+  "job": zod.object({
+  "id": zod.int(),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "company": zod.string(),
+  "title": zod.string(),
+  "location": zod.string(),
+  "department": zod.string().nullable(),
+  "workMode": zod.union([zod.enum(['onsite', 'hybrid', 'remote']),zod.null()]),
+  "url": zod.string(),
+  "postedAt": zod.coerce.date().nullable()
+}),
+  "score": zod.int().describe('0-100'),
+  "verdict": zod.string().describe('One-line reason for the score'),
+  "strengths": zod.array(zod.string()),
+  "gaps": zod.array(zod.string()),
+  "status": zod.enum(['new', 'approved', 'skipped', 'needs_answer']),
+  "cvId": zod.int().nullable(),
+  "cvLabel": zod.string().nullable(),
+  "scoredBy": zod.enum(['ai', 'keywords', 'none']).describe('none means the user tracked this job without scoring it'),
+  "bucket": zod.enum(['apply_now', 'tailor', 'stretch', 'skip']).describe('80+ apply now, 65-79 apply with tailoring, 50-64 stretch, under 50 skip'),
+  "mustHavesMet": zod.int(),
+  "mustHavesTotal": zod.int(),
+  "hasTailoring": zod.boolean(),
+  "hasKit": zod.boolean(),
+  "hasInterviewPrep": zod.boolean(),
+  "autoPrepared": zod.boolean(),
+  "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List applications
+ */
+export const ListApplicationsResponseItem = zod.object({
+  "id": zod.int(),
+  "matchId": zod.int(),
+  "job": zod.object({
+  "id": zod.int(),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "company": zod.string(),
+  "title": zod.string(),
+  "location": zod.string(),
+  "department": zod.string().nullable(),
+  "workMode": zod.union([zod.enum(['onsite', 'hybrid', 'remote']),zod.null()]),
+  "url": zod.string(),
+  "postedAt": zod.coerce.date().nullable()
+}),
+  "score": zod.int(),
+  "cvLabel": zod.string().nullable().describe('CV version used'),
+  "status": zod.enum(['ready', 'submitted', 'interview', 'offer', 'rejected', 'withdrawn']),
+  "channel": zod.enum(['company_site', 'email', 'indeed', 'naukrigulf', 'bayt', 'linkedin']),
+  "notes": zod.string().nullable(),
+  "submittedAt": zod.coerce.date().nullable(),
+  "followUpAt": zod.coerce.date().nullable().describe('When to nudge the employer'),
   "updatedAt": zod.coerce.date(),
   "createdAt": zod.coerce.date()
 })
@@ -2133,7 +2345,8 @@ export const UpdateApplicationParams = zod.object({
 
 export const UpdateApplicationBody = zod.object({
   "status": zod.enum(['ready', 'submitted', 'interview', 'offer', 'rejected', 'withdrawn']).optional(),
-  "notes": zod.string().nullish()
+  "notes": zod.string().nullish(),
+  "followUpAt": zod.coerce.date().nullish()
 })
 
 export const UpdateApplicationResponse = zod.object({
@@ -2141,7 +2354,7 @@ export const UpdateApplicationResponse = zod.object({
   "matchId": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -2156,6 +2369,7 @@ export const UpdateApplicationResponse = zod.object({
   "channel": zod.enum(['company_site', 'email', 'indeed', 'naukrigulf', 'bayt', 'linkedin']),
   "notes": zod.string().nullable(),
   "submittedAt": zod.coerce.date().nullable(),
+  "followUpAt": zod.coerce.date().nullable().describe('When to nudge the employer'),
   "updatedAt": zod.coerce.date(),
   "createdAt": zod.coerce.date()
 })
@@ -2856,7 +3070,7 @@ export const ListConnectionsResponseItem = zod.object({
   "key": zod.enum(['company_sites', 'gmail', 'outlook', 'indeed', 'naukrigulf', 'bayt', 'linkedin', 'whatsapp']),
   "name": zod.string(),
   "description": zod.string(),
-  "state": zod.enum(['active', 'available_soon', 'not_in_plan', 'connected', 'disconnected', 'needs_reauth', 'not_configured', 'error']),
+  "state": zod.enum(['active', 'available_soon', 'connected', 'disconnected', 'needs_reauth', 'not_configured', 'error']),
   "stage": zod.int().describe('Release stage where this becomes available (1'),
   "mode": zod.enum(['discover', 'auto', 'approve', 'assist', 'alerts']),
   "usedToday": zod.int(),
@@ -2871,7 +3085,7 @@ export const ListConnectionsResponse = zod.array(ListConnectionsResponseItem)
 export const ListEmployersResponseItem = zod.object({
   "id": zod.int(),
   "name": zod.string(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "careersUrl": zod.string(),
   "uaeOpenings": zod.int(),
   "lastScannedAt": zod.coerce.date().nullable()
@@ -2888,6 +3102,7 @@ export const GetDashboardSummaryResponse = zod.object({
   "needsAnswer": zod.int(),
   "readyToSubmit": zod.int(),
   "submittedThisWeek": zod.int(),
+  "followUpsDue": zod.int(),
   "interviews": zod.int(),
   "totalApplications": zod.int(),
   "averageScore": zod.int().nullable(),

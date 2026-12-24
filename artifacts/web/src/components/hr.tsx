@@ -1,8 +1,18 @@
-import { useEffect, useId, useState, type ReactNode, type HTMLAttributes } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode, type HTMLAttributes } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, Check, Copy, RotateCw, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { bucketMeta, scoreTone } from "@/lib/format";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Empty as EmptyRoot, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+
+export { Card };
 
 /** Hirely mark: a lowercase "h" on a blue tile, with a green "match found" dot. */
 export function LogoMark({ size = 28, className }: { size?: number; className?: string }) {
@@ -23,7 +33,6 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
   );
 }
 
-/** Mark + "Hirely" lettering. `size` is roughly the cap height in px. */
 /** GitHub mark (lucide no longer ships brand icons). Decorative: label the control instead. */
 export function GithubIcon({ size = 16, className }: { size?: number; className?: string }) {
   return (
@@ -33,6 +42,7 @@ export function GithubIcon({ size = 16, className }: { size?: number; className?
   );
 }
 
+/** Mark + "Hirely" lettering. `size` is roughly the cap height in px. */
 export function Wordmark({ className, size = 22 }: { className?: string; size?: number }) {
   return (
     <span className={cn("inline-flex shrink-0 select-none items-center", className)} style={{ gap: Math.round(size * 0.4) }}>
@@ -41,14 +51,6 @@ export function Wordmark({ className, size = 22 }: { className?: string; size?: 
         Hirely
       </span>
     </span>
-  );
-}
-
-export function Card({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return (
-    <div className={cn("hr-card", className)} {...rest}>
-      {children}
-    </div>
   );
 }
 
@@ -106,7 +108,7 @@ export function ScoreRing({ score, size = 52, stroke = 4, color }: { score: numb
         />
       </svg>
       <span className="mono absolute inset-0 grid place-items-center font-medium" style={{ color: tone, fontSize: size * 0.3 }}>
-        {Math.round(score)}
+        {score > 0 ? Math.round(score) : <span aria-label="Not scored yet">–</span>}
       </span>
     </div>
   );
@@ -142,74 +144,110 @@ export function CheckBurst({ size = 44 }: { size?: number }) {
 
 export function Chip({ children, tone, bg, className, testId }: { children: ReactNode; tone?: string; bg?: string; className?: string; testId?: string }) {
   return (
-    <span className={cn("hr-chip", className)} style={tone || bg ? { color: tone, background: bg ?? (tone ? tone + "18" : undefined) } : undefined} data-testid={testId}>
+    <Badge className={className} style={tone || bg ? { color: tone, background: bg ?? (tone ? tone + "18" : undefined) } : undefined} data-testid={testId}>
       {children}
-    </span>
+    </Badge>
   );
 }
 
 export function BucketBadge({ bucket, className }: { bucket: string; className?: string }) {
   const b = bucketMeta[bucket] ?? bucketMeta.skip;
   return (
-    <span className={cn("hr-chip", className)} style={{ background: b.bg, color: b.fg }} data-testid={`badge-bucket-${bucket}`}>
+    <Badge className={className} style={{ background: b.bg, color: b.fg }} data-testid={`badge-bucket-${bucket}`}>
       {b.label}
-    </span>
+    </Badge>
   );
 }
 
 export function Empty({ title, body, action, icon }: { title: string; body?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
   return (
-    <div className="hr-shell hr-rise" data-testid="empty-state">
-      <div className="hr-card flex flex-col items-center px-6 py-16 text-center">
-        {icon && <div className="mb-6 grid h-14 w-14 place-items-center rounded-full bg-pink-soft text-pink-deep">{icon}</div>}
-        <div className="font-display text-[22px] leading-tight md:text-[26px]">{title}</div>
-        {body && <p className="mt-3 max-w-md text-[13.5px] text-dim">{body}</p>}
-        {action && <div className="mt-7">{action}</div>}
-      </div>
-    </div>
+    <Card className="hr-rise" data-testid="empty-state">
+      <EmptyRoot className="gap-5 py-14">
+        <EmptyHeader className="max-w-md">
+          {icon && <EmptyMedia className="grid size-14 place-items-center rounded-2xl bg-pink-soft text-pink-deep">{icon}</EmptyMedia>}
+          <EmptyTitle className="text-[20px] font-semibold leading-tight md:text-[22px]">{title}</EmptyTitle>
+          {body && <EmptyDescription className="text-[13.5px]">{body}</EmptyDescription>}
+        </EmptyHeader>
+        {action && <EmptyContent>{action}</EmptyContent>}
+      </EmptyRoot>
+    </Card>
   );
 }
 
 export function ErrorState({ onRetry, message }: { onRetry?: () => void; message?: string }) {
   return (
-    <div className="hr-card flex flex-col items-center gap-3 px-6 py-12 text-center" data-testid="error-state">
+    <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center" role="alert" data-testid="error-state">
       <span className="grid h-11 w-11 place-items-center rounded-full bg-[#FEF3C7] text-amber"><AlertTriangle size={20} /></span>
       <div className="text-[15px] font-medium">That did not load.</div>
       <p className="max-w-sm text-[13px] text-dim">{message ?? "Your agent is fine; this view could not reach it. Try again in a moment."}</p>
       {onRetry && (
-        <button className="hr-btn hr-btn-sm mt-2" onClick={onRetry} data-testid="button-retry">
-          <RotateCw size={13} /> Retry
-        </button>
+        <Button variant="outline" size="sm" className="mt-2" onClick={onRetry} data-testid="button-retry">
+          <RotateCw /> Retry
+        </Button>
       )}
-    </div>
+    </Card>
   );
 }
 
 export function Skel({ className }: { className?: string }) {
-  return <div className={cn("hr-skel", className)} />;
+  return <Skeleton className={className} />;
 }
 
 export function SkelCards({ n = 3, h = "h-40" }: { n?: number; h?: string }) {
   return (
     <div className="grid gap-3">
       {Array.from({ length: n }).map((_, i) => (
-        <div key={i} className={cn("hr-card p-6", h)}>
+        <Card key={i} className={cn("p-6", h)}>
           <Skel className="h-4 w-1/3" />
           <Skel className="mt-4 h-3 w-2/3" />
           <Skel className="mt-2 h-3 w-1/2" />
-        </div>
+        </Card>
       ))}
     </div>
   );
 }
 
-export function Field({ label, hint, children, className }: { label: string; hint?: ReactNode; children: ReactNode; className?: string }) {
+/** Label, control and hint. Set `group` when the control holds several buttons or inputs:
+ * a <label> would forward clicks on its text to the first button inside. */
+export function Field({ label, hint, children, className, group }: { label: string; hint?: ReactNode; children: ReactNode; className?: string; group?: boolean }) {
+  const Wrap = group ? "div" : Label;
   return (
-    <label className={cn("block", className)}>
-      <span className="eyebrow mb-2 block !text-[10.5px] !text-[#334155]">{label}</span>
+    <Wrap className={cn("block font-normal", className)} {...(group && { role: "group", "aria-label": label })}>
+      <span className="mb-2 block text-[13px] font-medium leading-none text-foreground">{label}</span>
       {children}
-      {hint && <span className="mt-1.5 block text-[12px] text-dim">{hint}</span>}
-    </label>
+      {hint && <span className="mt-2 block text-[12px] leading-snug text-dim">{hint}</span>}
+    </Wrap>
+  );
+}
+
+/** Radix reserves the empty string, so "no choice" options travel under this value. */
+const NONE = "__none__";
+
+/** One-line shadcn Select for a flat list of options. */
+export function OptionSelect<T extends string>({ value, onChange, options, placeholder, label, disabled, className, style, testId }: {
+  value: T;
+  onChange: (v: T) => void;
+  options: { value: NoInfer<T>; label: string }[];
+  placeholder?: string;
+  /** Accessible name, for selects outside a Field. */
+  label?: string;
+  disabled?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  testId?: string;
+}) {
+  const known = options.some((o) => o.value === value);
+  return (
+    <Select value={value ? value : known ? NONE : ""} onValueChange={(v) => onChange((v === NONE ? "" : v) as T)} disabled={disabled}>
+      <SelectTrigger className={className} style={style} aria-label={label} data-testid={testId}>
+        <SelectValue placeholder={placeholder} />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((o) => (
+          <SelectItem key={o.value || NONE} value={o.value || NONE}>{o.label}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }
 
@@ -223,17 +261,18 @@ export function TagInput({ value, onChange, placeholder, suggestions, testId }: 
   const rest = (suggestions ?? []).filter((s) => !value.includes(s));
   return (
     <div>
-      <div className="hr-input flex min-h-[44px] flex-wrap items-center gap-1.5 !py-2">
+      <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg border border-input bg-card px-3 py-2 shadow-xs transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/12">
         {value.map((t) => (
           <span key={t} className="inline-flex items-center gap-1 rounded-full bg-pink-soft py-0.5 pl-2.5 pr-1 text-[12.5px] text-[#1E2F7A]">
             {t}
-            <button type="button" aria-label={`Remove ${t}`} className="grid h-4 w-4 place-items-center rounded-full hover:bg-[#D6E0FF]" onClick={() => onChange(value.filter((x) => x !== t))}>
+            <button type="button" aria-label={`Remove ${t}`} className="grid size-5 place-items-center rounded-full hover:bg-[#D6E0FF]" onClick={() => onChange(value.filter((x) => x !== t))}>
               <X size={10} />
             </button>
           </span>
         ))}
         <input
           data-testid={testId}
+          aria-label={placeholder ?? "Add an item"}
           className="min-w-[120px] flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#94A3B8]"
           value={draft}
           placeholder={value.length ? "" : placeholder}
@@ -270,22 +309,21 @@ export function TagInput({ value, onChange, placeholder, suggestions, testId }: 
 
 export function Segmented<T extends string>({ options, value, onChange, testId }: { options: { value: NoInfer<T>; label: ReactNode }[]; value: T; onChange: (v: NoInfer<T>) => void; testId?: string }) {
   return (
-    <div className="inline-flex flex-wrap gap-1 rounded-full bg-[#EEF2F6] p-1" data-testid={testId}>
+    <ToggleGroup type="single" value={value} onValueChange={(v) => v && onChange(v as T)} className="inline-flex flex-wrap justify-start gap-1 rounded-lg bg-well p-1" data-testid={testId}>
       {options.map((o) => (
-        <button
-          type="button"
+        <ToggleGroupItem
           key={o.value}
-          onClick={() => onChange(o.value)}
+          value={o.value}
           data-testid={`${testId ?? "seg"}-${o.value}`}
-          className={cn("relative rounded-full px-3.5 py-1.5 text-[11px] transition-colors", value === o.value ? "text-text" : "text-dim hover:text-text")}
+          className={cn("relative h-8 min-w-0 rounded-md bg-transparent px-3 text-[12.5px] font-medium shadow-none transition-colors hover:bg-transparent data-[state=on]:bg-transparent max-lg:h-9", value === o.value ? "text-text" : "text-dim hover:text-text")}
         >
           {value === o.value && (
-            <motion.span layoutId={`seg-${testId ?? "x"}`} className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(15,23,42,.12)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />
+            <motion.span layoutId={`seg-${testId ?? "x"}`} className="absolute inset-0 rounded-md bg-white shadow-[0_1px_3px_rgba(15,23,42,.12)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />
           )}
           <span className="relative flex items-center gap-1.5">{o.label}</span>
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }
 
@@ -331,9 +369,9 @@ export function AiProgress({ steps, elapsed, typical = "10 to 40 seconds", testI
 export function CopyButton({ text, label = "Copy", testId, onCopied }: { text: string; label?: string; testId?: string; onCopied?: () => void }) {
   const [done, setDone] = useState(false);
   return (
-    <button
-      type="button"
-      className="hr-btn hr-btn-sm hr-btn-ghost"
+    <Button
+      variant="ghost"
+      size="sm"
       data-testid={testId}
       onClick={() =>
         navigator.clipboard?.writeText(text).then(() => {
@@ -344,7 +382,7 @@ export function CopyButton({ text, label = "Copy", testId, onCopied }: { text: s
       }
     >
       {done ? <Check size={12} className="text-mint" /> : <Copy size={12} />} {done ? "Copied" : label}
-    </button>
+    </Button>
   );
 }
 

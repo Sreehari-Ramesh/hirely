@@ -1,3 +1,4 @@
+import { EmailDraftButton } from "@/components/email-draft-button";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle, Check, ExternalLink, Mail, MessageCircle, Paperclip, Save, Send, Trash2, X } from "lucide-react";
@@ -11,6 +12,10 @@ import { ago } from "@/lib/format";
 import { isLowFitOutreach, LOW_FIT_NOTE } from "@/lib/fit";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 export function OutreachScore({ o, size = 64 }: { o: Outreach; size?: number }) {
   if (o.scoreScale === 100) return <ScoreRing score={o.score} size={size} stroke={5} />;
@@ -62,7 +67,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
 
   return (
     <motion.div key={o.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="grid gap-4" data-testid={`detail-outreach-${o.id}`}>
-      <div className="hr-card p-5 md:p-6">
+      <Card className="p-5 md:p-6">
         <div className="flex items-start gap-4">
           <OutreachScore o={o} />
           <div className="min-w-0 flex-1">
@@ -91,19 +96,19 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
             <ul className="grid gap-1 text-[12.5px] text-[#78350F]">{o.flags.map((f) => <li key={f}>· {f}</li>)}</ul>
           </div>
         )}
-      </div>
+      </Card>
 
       {hasDraft ? (
-        <div className="hr-card p-5 md:p-6" data-testid="card-outreach-draft">
+        <Card className="p-5 md:p-6" data-testid="card-outreach-draft">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 font-display text-[15px]"><span className="grid h-7 w-7 place-items-center rounded-full bg-pink-soft text-pink-deep"><ChannelIcon size={14} /></span>{o.channel === "email" ? "Email draft" : o.channel === "dm" ? "Direct message draft" : "Proposal draft"}</div>
             <span className="text-[10.5px] text-dim">{message.trim().split(/\s+/).filter(Boolean).length} words</span>
           </div>
           <div className="grid gap-3">
             {(o.channel === "email" || subject) && (
-              <Field label="Subject"><input className="hr-input" value={subject} onChange={(e) => setSubject(e.target.value)} data-testid="input-outreach-subject" /></Field>
+              <Field label="Subject"><Input value={subject} onChange={(e) => setSubject(e.target.value)} data-testid="input-outreach-subject" /></Field>
             )}
-            <Field label="Message"><textarea className="hr-input" rows={10} value={message} onChange={(e) => setMessage(e.target.value)} data-testid="input-outreach-message" /></Field>
+            <Field label="Message"><Textarea rows={10} value={message} onChange={(e) => setMessage(e.target.value)} data-testid="input-outreach-message" /></Field>
           </div>
           {o.channel === "email" && (
             <div className="mt-3 flex items-start gap-2 rounded-[12px] bg-mint-soft/60 p-3 text-[12.5px] text-[#047857]" data-testid="text-attach-reminder">
@@ -111,29 +116,30 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
             </div>
           )}
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            {mailto && <a href={mailto} className="hr-btn hr-btn-primary" data-testid="link-outreach-mailto"><Mail size={13} /> Open in email app</a>}
+            {mailto && <Button asChild><a href={mailto} data-testid="link-outreach-mailto"><Mail size={13} /> Open in email app</a></Button>}
+            {o.channel === "email" && <EmailDraftButton outreachId={o.id} defaultTo={o.contactEmail ?? ""} company={o.company ?? "this company"} />}
             <CopyButton text={o.channel === "email" && subject ? `Subject: ${subject}\n\n${message}` : message} label="Copy message" testId="button-copy-outreach" />
-            <button className="hr-btn hr-btn-sm hr-btn-outline" disabled={!dirty || update.isPending} onClick={() => patch({ subject: subject || null, message: message || null }, "Draft saved")} data-testid="button-save-outreach"><Save size={12} /> Save edits</button>
+            <Button variant="outline" size="sm" disabled={!dirty || update.isPending} onClick={() => patch({ subject: subject || null, message: message || null }, "Draft saved")} data-testid="button-save-outreach"><Save size={12} /> Save edits</Button>
           </div>
-        </div>
+        </Card>
       ) : (
         <p className="text-[12.5px] leading-relaxed text-dim" data-testid="text-outreach-no-draft">No message was written for this one.</p>
       )}
 
       {o.prep && (
-        <div className="hr-card p-5 md:p-6">
+        <Card className="p-5 md:p-6">
           <div className="mb-4 font-display text-[15px]">{isFreelance ? "Client call prep" : "Conversation prep"}</div>
           <InterviewPrepView prep={o.prep} idPrefix={`outreach-prep-${o.id}`} />
-        </div>
+        </Card>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-2 px-1">
         <div className="flex flex-wrap gap-2">
-          {o.status !== "sent" && <button className="hr-btn hr-btn-sm hr-btn-mint" disabled={update.isPending} onClick={() => patch({ status: "sent" }, "Marked as sent")} data-testid="button-outreach-sent"><Send size={12} /> Mark sent</button>}
-          {o.status !== "skipped" && <button className="hr-btn hr-btn-sm" disabled={update.isPending} onClick={() => patch({ status: "skipped" }, "Skipped")} data-testid="button-outreach-skip"><X size={12} /> Skip</button>}
-          {o.status !== "draft" && <button className="hr-btn hr-btn-sm hr-btn-ghost" disabled={update.isPending} onClick={() => patch({ status: "draft" }, "Back to draft")} data-testid="button-outreach-draft">Back to draft</button>}
+          {o.status !== "sent" && <Button variant="success" size="sm" disabled={update.isPending} onClick={() => patch({ status: "sent" }, "Marked as sent")} data-testid="button-outreach-sent"><Send size={12} /> Mark sent</Button>}
+          {o.status !== "skipped" && <Button variant="outline" size="sm" disabled={update.isPending} onClick={() => patch({ status: "skipped" }, "Skipped")} data-testid="button-outreach-skip"><X size={12} /> Skip</Button>}
+          {o.status !== "draft" && <Button variant="ghost" size="sm" disabled={update.isPending} onClick={() => patch({ status: "draft" }, "Back to draft")} data-testid="button-outreach-draft">Back to draft</Button>}
         </div>
-        <button className={cn("hr-btn hr-btn-sm hr-btn-ghost hover:!text-rose")} onClick={() => setConfirm(true)} data-testid="button-outreach-delete"><Trash2 size={13} /> Delete</button>
+        <Button variant="ghost" size="sm" className="hover:text-rose" onClick={() => setConfirm(true)} data-testid="button-outreach-delete"><Trash2 size={13} /> Delete</Button>
       </div>
 
       <AlertDialog open={confirm} onOpenChange={setConfirm}>

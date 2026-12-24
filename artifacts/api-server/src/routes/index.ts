@@ -3,6 +3,7 @@ import healthRouter from "./health";
 import profileRouter from "./profile";
 import cvsRouter from "./cvs";
 import answersRouter from "./answers";
+import jobsRouter from "./jobs";
 import matchesRouter from "./matches";
 import applicationsRouter from "./applications";
 import overviewRouter from "./overview";
@@ -29,12 +30,13 @@ router.use((_req, res, next) => {
 });
 // Per-user ceiling on the endpoints that call the AI model.
 router.post(
-  ["/cvs", "/cvs/:id/review", "/matches/:id/tailor", "/matches/:id/kit", "/matches/:id/interview-prep", "/outreach", "/runs", "/emails", "/interview-coach", "/portfolio/generate"],
+  ["/cvs", "/cvs/:id/review", "/jobs/:id/score", "/matches/:id/tailor", "/matches/:id/kit", "/matches/:id/interview-prep", "/outreach", "/runs", "/emails", "/interview-coach", "/portfolio/generate"],
   aiLimiter,
 );
 router.use(profileRouter);
 router.use(cvsRouter);
 router.use(answersRouter);
+router.use(jobsRouter);
 router.use(matchesRouter);
 router.use(applicationsRouter);
 router.use(historyRouter);

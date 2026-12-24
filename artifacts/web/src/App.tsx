@@ -17,6 +17,7 @@ import Approvals from "@/pages/approvals";
 import MatchDetailPage from "@/pages/match-detail";
 import Pending from "@/pages/pending";
 import Applications from "@/pages/applications";
+import JobsPage from "@/pages/jobs";
 import Connections from "@/pages/connections";
 import ProfilePage from "@/pages/profile";
 import Outreach from "@/pages/outreach";
@@ -27,6 +28,7 @@ import InterviewCoach from "@/pages/interview-coach";
 import PortfolioVitae from "@/pages/portfolio-vitae";
 import PublicPortfolio from "@/pages/public-portfolio";
 import { PrivacyPage, TermsPage } from "@/pages/legal";
+import { Button } from "@/components/ui/button";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: true } } });
 
@@ -175,9 +177,9 @@ function ClerkStatusScreen({
       <h1 className="text-[22px] text-text">{title}</h1>
       <p className="max-w-sm text-[14px] leading-6 text-dim">{detail}</p>
       {reload ? (
-        <button type="button" className="hr-btn hr-btn-dark" onClick={() => window.location.reload()}>
+        <Button variant="dark" onClick={() => window.location.reload()}>
           Reload
-        </button>
+        </Button>
       ) : null}
       {children}
     </div>
@@ -211,7 +213,7 @@ function SignInUnavailable() {
       detail="This build has no Clerk publishable key, so sign-in cannot start. The labeled fixture is separate and is not a customer session."
       testId="clerk-missing-key"
     >
-      <a href="/fixtures" className="hr-btn hr-btn-primary">Open the labeled test fixture</a>
+      <Button asChild><a href="/fixtures">Open the labeled test fixture</a></Button>
     </ClerkStatusScreen>
   );
 }
@@ -280,6 +282,7 @@ const TodayRoute = protect(Today);
 const ApprovalsRoute = protect(Approvals);
 const MatchRoute = protect(MatchDetailPage);
 const PendingRoute = protect(Pending);
+const JobsRoute = protect(JobsPage);
 const ApplicationsRoute = protect(Applications);
 const ConnectionsRoute = protect(Connections);
 const ProfileRoute = protect(ProfilePage);
@@ -347,6 +350,7 @@ function ClerkProviderWithRoutes({ publishableKey }: { publishableKey: string })
                 <Route path="/sign-up/*?" component={SignUpPage} />
                 <Route path="/onboarding" component={OnboardingGate} />
                 <Route path="/app" component={TodayRoute} />
+                <Route path="/app/jobs" component={JobsRoute} />
                 <Route path="/app/approvals" component={ApprovalsRoute} />
                 <Route path="/app/matches/:id" component={MatchRoute} />
                 <Route path="/app/pending" component={PendingRoute} />
@@ -382,6 +386,7 @@ function LocalPreviewRoutes() {
           <Switch>
             <Route path="/" component={SignedInHome} />
             <Route path="/app" component={() => <LocalPage page={Today} />} />
+            <Route path="/app/jobs" component={() => <LocalPage page={JobsPage} />} />
             <Route path="/app/approvals" component={() => <LocalPage page={Approvals} />} />
             <Route path="/app/matches/:id" component={() => <LocalPage page={MatchDetailPage} />} />
             <Route path="/app/pending" component={() => <LocalPage page={Pending} />} />

@@ -14,9 +14,12 @@ import {
   getGetInsightsQueryKey,
 } from "@workspace/api-client-react";
 
-export type Area = "matches" | "summary" | "activity" | "applications" | "questions" | "answers" | "cvs" | "profile" | "runs" | "outreach" | "insights" | "match";
+export type Area = "matches" | "summary" | "activity" | "applications" | "questions" | "answers" | "cvs" | "profile" | "runs" | "outreach" | "insights" | "match" | "jobs" | "emails";
 
-const keyFor: Record<Exclude<Area, "match">, () => QueryKey> = {
+/** Areas made of several queries, matched by URL prefix. */
+const prefixFor = { match: "/api/matches/", jobs: "/api/jobs", emails: "/api/emails" } as const;
+
+const keyFor: Record<Exclude<Area, keyof typeof prefixFor>, () => QueryKey> = {
   matches: () => getListMatchesQueryKey(),
   summary: () => getGetDashboardSummaryQueryKey(),
   activity: () => getListActivityQueryKey(),
@@ -37,9 +40,9 @@ export function useRefresh() {
     (...areas: Area[]) =>
       Promise.all(
         areas.map((a) =>
-          a === "match"
-            ? qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === "string" && (q.queryKey[0] as string).startsWith("/api/matches/") })
-            : qc.invalidateQueries({ queryKey: keyFor[a]() }),
+          a in prefixFor
+            ? qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === "string" && q.queryKey[0].startsWith(prefixFor[a as keyof typeof prefixFor]) })
+            : qc.invalidateQueries({ queryKey: keyFor[a as keyof typeof keyFor]() }),
         ),
       ),
     [qc],

@@ -1,8 +1,12 @@
+import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import type { ReactNode } from "react";
 import type { Profile, ProfileInput, Seniority, VisaStatus, WorkMode } from "@workspace/api-client-react";
-import { Field, Segmented, TagInput } from "@/components/hr";
+import { Field, Segmented, TagInput, OptionSelect } from "@/components/hr";
 import { cn } from "@/lib/utils";
 import { seniorityLabel, visaLabel, workModeLabel } from "@/lib/format";
+import { Input } from "@/components/ui/input";
 
 export type ProfileDraft = {
   fullName: string;
@@ -96,87 +100,62 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
     <div>
       <Section title="About you" sub="Used to fill application forms. Only facts you give us.">
         <Field label="Full name">
-          <input className="hr-input" data-testid="input-fullName" value={d.fullName} onChange={(e) => set("fullName", e.target.value)} placeholder="Name as on your passport" />
+          <Input data-testid="input-fullName" value={d.fullName} onChange={(e) => set("fullName", e.target.value)} placeholder="Name as on your passport" />
         </Field>
         <Field label="Phone">
-          <input className="hr-input" data-testid="input-phone" value={d.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+971 5x xxx xxxx" />
+          <Input data-testid="input-phone" value={d.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+971 5x xxx xxxx" />
         </Field>
         <Field label="City">
-          <select className="hr-input" data-testid="select-city" value={d.city} onChange={(e) => set("city", e.target.value)}>
-            <option value="">Choose a city</option>
-            {["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah", "Al Ain", "Outside the UAE"].map((c) => (
-              <option key={c} value={c}>{c}</option>
-            ))}
-          </select>
+          <OptionSelect testId="select-city" value={d.city} onChange={(v) => set("city", v)} placeholder="Choose a city" options={["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah", "Al Ain", "Outside the UAE"].map((c) => ({ value: c, label: c }))} />
         </Field>
         <Field label="Nationality">
-          <input className="hr-input" data-testid="input-nationality" value={d.nationality} onChange={(e) => set("nationality", e.target.value)} placeholder="e.g. Indian, British, Egyptian" />
+          <Input data-testid="input-nationality" value={d.nationality} onChange={(e) => set("nationality", e.target.value)} placeholder="e.g. Indian, British, Egyptian" />
         </Field>
         <Field label="Headline" className="sm:col-span-2" hint="One line, in your own words. The agent will not embellish it.">
-          <input className="hr-input" data-testid="input-headline" value={d.headline} onChange={(e) => set("headline", e.target.value)} placeholder="e.g. Finance manager, 9 years in FMCG across the GCC" />
+          <Input data-testid="input-headline" value={d.headline} onChange={(e) => set("headline", e.target.value)} placeholder="e.g. Finance manager, 9 years in FMCG across the GCC" />
         </Field>
       </Section>
 
       <Section title="What you are after" sub="The agent only surfaces roles that fit these.">
-        <Field label="Target job titles" className="sm:col-span-2" hint="Press Enter after each title.">
+        <Field group label="Target job titles" className="sm:col-span-2" hint="Press Enter after each title.">
           <TagInput testId="input-targetTitles" value={d.targetTitles} onChange={(v) => set("targetTitles", v)} placeholder="e.g. Product Manager" />
         </Field>
-        <Field label="Locations" className="sm:col-span-2">
+        <Field group label="Locations" className="sm:col-span-2">
           <TagInput testId="input-targetLocations" value={d.targetLocations} onChange={(v) => set("targetLocations", v)} placeholder="Add a city" suggestions={["Dubai", "Abu Dhabi", "Sharjah"]} />
         </Field>
-        <Field label="Work mode">
+        <Field group label="Work mode">
           <div className="flex flex-wrap gap-2">
             {(["onsite", "hybrid", "remote"] as WorkMode[]).map((m) => (
-              <button
-                type="button"
+              <Button
                 key={m}
                 data-testid={`toggle-workmode-${m}`}
                 onClick={() => toggleMode(m)}
-                className={cn("hr-btn hr-btn-sm hr-btn-outline", d.workModes.includes(m) && "!border-transparent !bg-indigo !text-white")}
+                size="sm" variant={d.workModes.includes(m) ? "default" : "outline"} aria-pressed={d.workModes.includes(m)}
               >
                 {workModeLabel[m]}
-              </button>
+              </Button>
             ))}
           </div>
         </Field>
         <Field label="Seniority">
-          <select className="hr-input" data-testid="select-seniority" value={d.seniority} onChange={(e) => set("seniority", e.target.value as Seniority | "")}>
-            <option value="">Any</option>
-            {Object.entries(seniorityLabel).map(([k, v]) => (
-              <option key={k} value={k}>{v}</option>
-            ))}
-          </select>
+          <OptionSelect<Seniority | ""> testId="select-seniority" value={d.seniority} onChange={(v) => set("seniority", v)} options={[{ value: "", label: "Any" }, ...Object.entries(seniorityLabel).map(([k, v]) => ({ value: k as Seniority, label: v }))]} />
         </Field>
         <Field label="Minimum monthly salary (AED)" hint="Roles that clearly pay less are hidden.">
-          <input className="hr-input mono" inputMode="numeric" data-testid="input-minSalary" value={d.minSalaryAed} onChange={(e) => set("minSalaryAed", e.target.value.replace(/[^0-9]/g, ""))} placeholder="25000" />
+          <Input className="mono" inputMode="numeric" data-testid="input-minSalary" value={d.minSalaryAed} onChange={(e) => set("minSalaryAed", e.target.value.replace(/[^0-9]/g, ""))} placeholder="25000" />
         </Field>
         <Field label="Visa status">
-          <select className="hr-input" data-testid="select-visa" value={d.visaStatus} onChange={(e) => set("visaStatus", e.target.value as VisaStatus | "")}>
-            <option value="">Choose</option>
-            {Object.entries(visaLabel).map(([k, v]) => (
-              <option key={k} value={k}>{v}</option>
-            ))}
-          </select>
+          <OptionSelect<VisaStatus | ""> testId="select-visa" value={d.visaStatus} onChange={(v) => set("visaStatus", v)} placeholder="Choose" options={Object.entries(visaLabel).map(([k, v]) => ({ value: k as VisaStatus, label: v }))} />
         </Field>
         <Field label="Notice period (days)">
-          <input className="hr-input mono" inputMode="numeric" data-testid="input-notice" value={d.noticePeriodDays} onChange={(e) => set("noticePeriodDays", e.target.value.replace(/[^0-9]/g, ""))} placeholder="30" />
+          <Input className="mono" inputMode="numeric" data-testid="input-notice" value={d.noticePeriodDays} onChange={(e) => set("noticePeriodDays", e.target.value.replace(/[^0-9]/g, ""))} placeholder="30" />
         </Field>
-        <Field label="Never apply to" hint="Current employer, places you have left, anyone you would rather avoid.">
+        <Field group label="Never apply to" hint="Current employer, places you have left, anyone you would rather avoid.">
           <TagInput testId="input-excluded" value={d.excludedCompanies} onChange={(v) => set("excludedCompanies", v)} placeholder="Company name" />
         </Field>
         <Field label={`Minimum match score · ${d.minMatchScore}`} className="sm:col-span-2" hint="Jobs below this still show in your list, with a short note. You decide whether to tailor and apply.">
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            data-testid="input-minMatchScore"
-            value={d.minMatchScore}
-            onChange={(e) => set("minMatchScore", Number(e.target.value))}
-            className="w-full accent-[#2B50E8]"
-          />
+          <Slider aria-label="Minimum match score" min={0} max={100} step={1} data-testid="input-minMatchScore" value={[d.minMatchScore]} onValueChange={([v]) => set("minMatchScore", v)} className="py-2" />
         </Field>
-        <Field label="Never match these titles" className="sm:col-span-2" hint="Whole titles or single words, e.g. Intern, Sales Executive, Night shift.">
+        <Field group label="Never match these titles" className="sm:col-span-2" hint="Whole titles or single words, e.g. Intern, Sales Executive, Night shift.">
           <TagInput testId="input-excludedTitles" value={d.excludedTitles} onChange={(v) => set("excludedTitles", v)} placeholder="Job title or word" />
         </Field>
       </Section>
@@ -187,12 +166,12 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
             <span className="text-[13.5px]" data-testid="text-autoprepare">
               {d.autoPrepareScore == null ? "Off. Nothing is prepared until you ask." : <>Matches scoring <span className="mono font-medium">{d.autoPrepareScore}+</span> get a tailored CV, cover letter and form answers, queued as ready to apply.</>}
             </span>
-            <button type="button" className={cn("hr-btn hr-btn-sm", d.autoPrepareScore == null ? "hr-btn-mint" : "hr-btn-outline")} onClick={() => set("autoPrepareScore", d.autoPrepareScore == null ? 80 : null)} data-testid="button-toggle-autoprepare">
+            <Button size="sm" variant={d.autoPrepareScore == null ? "success" : "outline"} onClick={() => set("autoPrepareScore", d.autoPrepareScore == null ? 80 : null)} data-testid="button-toggle-autoprepare">
               {d.autoPrepareScore == null ? "Turn on" : "Turn off"}
-            </button>
+            </Button>
           </div>
           {d.autoPrepareScore != null && (
-            <input type="range" min={50} max={100} step={1} value={d.autoPrepareScore} onChange={(e) => set("autoPrepareScore", Number(e.target.value))} className="mt-4 w-full accent-[#2B50E8]" data-testid="input-autoPrepareScore" />
+            <Slider aria-label="Auto-prepare score" min={50} max={100} step={1} value={[d.autoPrepareScore]} onValueChange={([v]) => set("autoPrepareScore", v)} className="mt-4 py-2" data-testid="input-autoPrepareScore" />
           )}
           <p className="mt-2 text-[12px] text-dim">80 is a sensible start: it matches the Apply now bucket. Nothing is ever submitted for you.</p>
         </div>
@@ -208,12 +187,10 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
                   <span className="block text-[14px] font-medium">{slot} Gulf time</span>
                   <span className="text-[12px] text-dim">{slot === "09:00" ? "Morning scan of employer career sites." : "Evening scan of employer career sites."}</span>
                 </span>
-                <input
-                  type="checkbox"
-                  className="h-4 w-4 accent-[#2B50E8]"
+                <Switch
                   checked={on}
                   data-testid={`input-schedule-${slot}`}
-                  onChange={() =>
+                  onCheckedChange={() =>
                     set(
                       "scheduleSlots",
                       on ? d.scheduleSlots.filter((item) => item !== slot) : [...d.scheduleSlots, slot].sort(),
@@ -226,11 +203,11 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
           <p className="text-[12px] text-dim">In-app alerts only. Phone push is not configured in this build.</p>
           <label className="flex items-center justify-between text-[13.5px]">
             Strong-match alerts
-            <input type="checkbox" className="h-4 w-4 accent-[#2B50E8]" checked={d.notifyMatches} onChange={(e) => set("notifyMatches", e.target.checked)} data-testid="input-notify-matches" />
+            <Switch checked={d.notifyMatches} onCheckedChange={(v) => set("notifyMatches", v)} data-testid="input-notify-matches" />
           </label>
           <label className="flex items-center justify-between text-[13.5px]">
             Mailbox-draft alerts
-            <input type="checkbox" className="h-4 w-4 accent-[#2B50E8]" checked={d.notifyDrafts} onChange={(e) => set("notifyDrafts", e.target.checked)} data-testid="input-notify-drafts" />
+            <Switch checked={d.notifyDrafts} onCheckedChange={(v) => set("notifyDrafts", v)} data-testid="input-notify-drafts" />
           </label>
         </div>
       </Section>

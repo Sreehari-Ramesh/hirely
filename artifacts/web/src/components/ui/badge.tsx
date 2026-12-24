@@ -3,40 +3,31 @@ import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 const badgeVariants = cva(
-  // 
-  // Whitespace-nowrap: Badges should never wrap.
-  'whitespace-nowrap inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2' +
-    ' hover-elevate ',
+  "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-2 py-[3px] text-[12px] font-medium leading-4 [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
   {
     variants: {
       variant: {
-        default:
-          // shadow-xs instead of shadow, no hover because we use hover-elevate
-          'border-transparent bg-primary text-primary-foreground shadow-xs',
-        secondary:
-          // no hover because we use hover-elevate
-          'border-transparent bg-secondary text-secondary-foreground',
-        destructive:
-          // shadow-xs instead of shadow, no hover because we use hover-elevate
-          'border-transparent bg-destructive text-destructive-foreground shadow-xs',
-        // shadow-xs" - use badge outline variable
-        outline: 'text-foreground border [border-color:var(--badge-outline)]',
+        default: 'bg-primary text-primary-foreground',
+        secondary: 'bg-[#F1F5F9] text-[#334155]',
+        info: 'bg-accent text-accent-foreground',
+        success: 'bg-mint-soft text-[#047857]',
+        warning: 'bg-[#FEF3C7] text-[#92400E]',
+        destructive: 'bg-[#FFE4E9] text-[#BE123C]',
+        outline: 'border-border text-foreground',
       },
     },
     defaultVariants: {
-      variant: 'default',
+      variant: 'secondary',
     },
   },
 );
 
 export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
+  extends React.HTMLAttributes<HTMLSpanElement>,
     VariantProps<typeof badgeVariants> {}
 
 function Badge({ className, variant, ...props }: BadgeProps) {
-  return (
-    <div className={cn(badgeVariants({ variant }), className)} {...props} />
-  );
+  return <span className={cn(badgeVariants({ variant }), className)} {...props} />;
 }
 
 export { Badge, badgeVariants };

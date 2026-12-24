@@ -1,5 +1,6 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { motion } from "framer-motion";
-import { BriefcaseBusiness, ExternalLink, Globe2, Link2, Lock, Mail, MessageCircle } from "lucide-react";
+import { BriefcaseBusiness, ExternalLink, Globe2, Link2, Mail, MessageCircle } from "lucide-react";
 import { useListConnections, useListEmployers } from "@workspace/api-client-react";
 import { MailboxPanel } from "@/components/mailbox-panel";
 import { Card, Chip, ErrorState, PageHeader, Skel, SkelCards } from "@/components/hr";
@@ -26,7 +27,7 @@ export default function Connections() {
               <motion.div key={x.key} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04, type: "spring", stiffness: 320, damping: 30 }} className={`hr-card flex min-h-[210px] flex-col p-6 ${active ? "" : "opacity-[.82]"}`} data-testid={`card-connection-${x.key}`}>
                 <div className="flex items-center justify-between">
                   <span className={`grid h-10 w-10 place-items-center rounded-xl ${active ? "bg-mint/12 text-mint" : "bg-[#F8FAFC] text-dim"}`}><Icon size={18} /></span>
-                  {active || x.state === "connected" ? <Chip tone="#059669"><span className="h-1.5 w-1.5 rounded-full bg-mint" /> {x.state === "connected" ? "Authorized" : "Active"}</Chip> : x.state === "needs_reauth" ? <Chip tone="#B45309">Reconnect</Chip> : x.state === "not_configured" ? <Chip>Not configured</Chip> : x.state === "disconnected" ? <Chip>Not connected</Chip> : x.state === "error" ? <Chip tone="#E11D48">Error</Chip> : x.state === "available_soon" ? <Chip tone="#B45309">Stage {x.stage} · soon</Chip> : <Chip><Lock size={10} /> Not in plan</Chip>}
+                  {active || x.state === "connected" ? <Chip tone="#059669"><span className="h-1.5 w-1.5 rounded-full bg-mint" /> {x.state === "connected" ? "Authorized" : "Active"}</Chip> : x.state === "needs_reauth" ? <Chip tone="#B45309">Reconnect</Chip> : x.state === "not_configured" ? <Chip>Not configured</Chip> : x.state === "disconnected" ? <Chip>Not connected</Chip> : x.state === "error" ? <Chip tone="#E11D48">Error</Chip> : x.state === "available_soon" ? <Chip tone="#B45309">Stage {x.stage} · soon</Chip> : null}
                 </div>
                 <h3 className="mt-5 text-[15px] font-medium">{x.name}</h3>
                 <p className="mt-1 text-[12.5px] text-dim">{x.description}</p>
@@ -61,22 +62,22 @@ export default function Connections() {
           <p className="serif p-10 text-center text-[24px] text-sand">The employer list is warming up.</p>
         ) : (
           <div className="max-h-[560px] overflow-y-auto">
-            <table className="w-full text-[13px]">
-              <thead className="sticky top-0 bg-surface text-left text-[11px] uppercase tracking-wider text-dim">
-                <tr><th className="px-6 py-3 font-medium">Employer</th><th className="hidden px-3 py-3 font-medium sm:table-cell">Platform</th><th className="px-3 py-3 text-right font-medium">UAE openings</th><th className="hidden px-3 py-3 font-medium md:table-cell">Last scanned</th><th className="px-6 py-3" /></tr>
-              </thead>
-              <tbody>
+            <Table className="text-[13px]">
+              <TableHeader className="sticky top-0 bg-surface text-left text-[11px] uppercase tracking-wider text-dim">
+                <TableRow><TableHead className="px-6 py-3 font-medium">Employer</TableHead><TableHead className="hidden px-3 py-3 font-medium sm:table-cell">Platform</TableHead><TableHead className="px-3 py-3 text-right font-medium">UAE openings</TableHead><TableHead className="hidden px-3 py-3 font-medium md:table-cell">Last scanned</TableHead><TableHead className="px-6 py-3" /></TableRow>
+              </TableHeader>
+              <TableBody>
                 {employers.map((x) => (
-                  <tr key={x.id} className="border-t border-line transition-colors hover:bg-[#F8FAFC]" data-testid={`row-employer-${x.id}`}>
-                    <td className="px-6 py-3 font-medium">{x.name}</td>
-                    <td className="hidden px-3 py-3 text-dim sm:table-cell">{sourceLabel[x.source]}</td>
-                    <td className="mono px-3 py-3 text-right">{x.uaeOpenings}</td>
-                    <td className="hidden px-3 py-3 text-dim md:table-cell">{x.lastScannedAt ? ago(x.lastScannedAt) : "Not yet"}</td>
-                    <td className="px-6 py-3 text-right"><a href={x.careersUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12px] text-indigo-soft hover:text-text" data-testid={`link-careers-${x.id}`}>Careers <ExternalLink size={11} /></a></td>
-                  </tr>
+                  <TableRow key={x.id} className="border-t border-line transition-colors hover:bg-[#F8FAFC]" data-testid={`row-employer-${x.id}`}>
+                    <TableCell className="px-6 py-3 font-medium">{x.name}</TableCell>
+                    <TableCell className="hidden px-3 py-3 text-dim sm:table-cell">{sourceLabel[x.source]}</TableCell>
+                    <TableCell className="mono px-3 py-3 text-right">{x.uaeOpenings}</TableCell>
+                    <TableCell className="hidden px-3 py-3 text-dim md:table-cell">{x.lastScannedAt ? ago(x.lastScannedAt) : "Not yet"}</TableCell>
+                    <TableCell className="px-6 py-3 text-right"><a href={x.careersUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12px] text-indigo-soft hover:text-text" data-testid={`link-careers-${x.id}`}>Careers <ExternalLink size={11} /></a></TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </Card>

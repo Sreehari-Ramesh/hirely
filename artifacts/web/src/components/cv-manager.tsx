@@ -8,6 +8,10 @@ import { CvReviewPanel } from "@/components/cv-review";
 import { useRefresh, errMsg } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { ago } from "@/lib/format";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 const MAX = 5 * 1024 * 1024;
 const mimeFor = (name: string, t: string) => {
@@ -77,7 +81,7 @@ export function CvManager({ compact }: { compact?: boolean }) {
   return (
     <div className="grid gap-4">
       {isLoading ? (
-        <div className="hr-card p-6"><Skel className="h-4 w-1/3" /><Skel className="mt-3 h-3 w-2/3" /></div>
+        <Card className="p-6"><Skel className="h-4 w-1/3" /><Skel className="mt-3 h-3 w-2/3" /></Card>
       ) : (
         <AnimatePresence initial={false}>
           {cvs?.map((cv) => <CvRow key={cv.id} cv={cv} compact={compact} />)}
@@ -105,13 +109,13 @@ export function CvManager({ compact }: { compact?: boolean }) {
                   <FileText size={14} /> <span className="truncate">{file.name}</span>
                   <span className="mono">· {(file.size / 1024).toFixed(0)} KB</span>
                 </div>
-                <input className="hr-input" maxLength={60} data-testid="input-cv-label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label, e.g. Finance Manager" />
+                <Input maxLength={60} data-testid="input-cv-label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label, e.g. Finance Manager" />
               </div>
               <div className="flex gap-2">
-                <button className="hr-btn hr-btn-ghost" onClick={() => setFile(null)} disabled={upload.isPending}>Cancel</button>
-                <button className="hr-btn hr-btn-primary" onClick={submit} disabled={upload.isPending || !label.trim()} data-testid="button-upload-cv">
+                <Button variant="ghost" onClick={() => setFile(null)} disabled={upload.isPending}>Cancel</Button>
+                <Button onClick={submit} disabled={upload.isPending || !label.trim()} data-testid="button-upload-cv">
                   {upload.isPending ? "Reading your CV..." : "Upload and read"}
-                </button>
+                </Button>
               </div>
               {upload.isPending && (
                 <div className="h-1 overflow-hidden rounded-full bg-[#EEF2F6] sm:col-span-2"><div className="hr-indet h-full w-full rounded-full bg-pink-deep" /></div>
@@ -145,9 +149,9 @@ function CvRow({ cv, compact }: { cv: Cv; compact?: boolean }) {
         <div className="min-w-0 flex-1">
           {editing ? (
             <div className="flex gap-2">
-              <input autoFocus className="hr-input !py-1.5" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} data-testid={`input-rename-cv-${cv.id}`} />
-              <button className="hr-btn hr-btn-sm" onClick={() => name.trim() && save({ label: name.trim() })} aria-label="Save name"><Check size={14} /></button>
-              <button className="hr-btn hr-btn-sm hr-btn-ghost" onClick={() => { setEditing(false); setName(cv.label); }} aria-label="Cancel"><X size={14} /></button>
+              <Input autoFocus className="!py-1.5" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} data-testid={`input-rename-cv-${cv.id}`} />
+              <Button variant="outline" size="sm" onClick={() => name.trim() && save({ label: name.trim() })} aria-label="Save name"><Check size={14} /></Button>
+              <Button variant="ghost" size="sm" onClick={() => { setEditing(false); setName(cv.label); }} aria-label="Cancel"><X size={14} /></Button>
             </div>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
@@ -161,18 +165,18 @@ function CvRow({ cv, compact }: { cv: Cv; compact?: boolean }) {
           {cv.titles.length > 0 && <div className="mt-3 text-[12px] text-dim">Roles held: <span className="text-[#334155]">{cv.titles.join(" · ")}</span></div>}
           {cv.skills.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {cv.skills.slice(0, compact ? 10 : 24).map((s) => <span key={s} className="hr-chip">{s}</span>)}
-              {cv.skills.length > (compact ? 10 : 24) && <span className="hr-chip">+{cv.skills.length - (compact ? 10 : 24)}</span>}
+              {cv.skills.slice(0, compact ? 10 : 24).map((s) => <Badge key={s}>{s}</Badge>)}
+              {cv.skills.length > (compact ? 10 : 24) && <Badge>+{cv.skills.length - (compact ? 10 : 24)}</Badge>}
             </div>
           )}
         </div>
         {!editing && (
           <div className="flex shrink-0 gap-1">
             {!cv.isDefault && (
-              <button className="hr-btn hr-btn-sm hr-btn-ghost" onClick={() => save({ isDefault: true })} data-testid={`button-default-cv-${cv.id}`} title="Make default"><Star size={14} /></button>
+              <Button variant="ghost" size="sm" onClick={() => save({ isDefault: true })} data-testid={`button-default-cv-${cv.id}`} title="Make default"><Star size={14} /></Button>
             )}
-            <button className="hr-btn hr-btn-sm hr-btn-ghost" onClick={() => setEditing(true)} data-testid={`button-rename-cv-${cv.id}`} title="Rename"><Pencil size={14} /></button>
-            <button className="hr-btn hr-btn-sm hr-btn-ghost hover:!text-rose" onClick={() => setConfirm(true)} data-testid={`button-delete-cv-${cv.id}`} title="Delete"><Trash2 size={14} /></button>
+            <Button variant="ghost" size="sm" onClick={() => setEditing(true)} data-testid={`button-rename-cv-${cv.id}`} title="Rename"><Pencil size={14} /></Button>
+            <Button variant="ghost" size="sm" className="hover:!text-rose" onClick={() => setConfirm(true)} data-testid={`button-delete-cv-${cv.id}`} title="Delete"><Trash2 size={14} /></Button>
           </div>
         )}
       </div>

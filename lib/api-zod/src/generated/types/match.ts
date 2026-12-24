@@ -24,6 +24,7 @@ export interface Match {
   cvId: number | null;
   /** @nullable */
   cvLabel: string | null;
+  /** none means the user tracked this job without scoring it */
   scoredBy: MatchScoredBy;
   bucket: MatchBucket;
   mustHavesMet: number;

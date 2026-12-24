@@ -20,6 +20,10 @@ import { useToast } from "@/hooks/use-toast";
 import { errMsg } from "@/lib/api";
 import { usePageMeta } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 const LANGS: InterviewSessionInputLanguage[] = ["English", "Arabic", "Hindi", "French", "Spanish"];
 const CATS = ["Behavioral", "Technical", "Situational", "Company", "AI literacy", "Closing"] as const;
@@ -108,27 +112,27 @@ function NewPackForm({ onCreated }: { onCreated: (s: InterviewSession) => void }
       <div className="mb-5 flex items-center gap-2 text-[16px] font-medium"><Plus size={16} className="text-pink-deep" /> New preparation pack</div>
       <div className="grid gap-4">
         <Field label="Role" hint={role && !roleOk ? "Between 2 and 160 characters." : undefined}>
-          <input className="hr-input" value={role} maxLength={160} onChange={(e) => setRole(e.target.value)} placeholder="Senior Product Designer" data-testid="input-role" />
+          <Input value={role} maxLength={160} onChange={(e) => setRole(e.target.value)} placeholder="Senior Product Designer" data-testid="input-role" />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Company (optional)"><input className="hr-input" value={company} maxLength={160} onChange={(e) => setCompany(e.target.value)} placeholder="Employer name" data-testid="input-company" /></Field>
-          <Field label="Location (optional)"><input className="hr-input" value={location} maxLength={160} onChange={(e) => setLocation(e.target.value)} placeholder="Dubai" data-testid="input-location" /></Field>
+          <Field label="Company (optional)"><Input value={company} maxLength={160} onChange={(e) => setCompany(e.target.value)} placeholder="Employer name" data-testid="input-company" /></Field>
+          <Field label="Location (optional)"><Input value={location} maxLength={160} onChange={(e) => setLocation(e.target.value)} placeholder="Dubai" data-testid="input-location" /></Field>
         </div>
         <Field label="Language">
           <Segmented options={LANGS.map((l) => ({ value: l, label: l }))} value={language} onChange={setLanguage} testId="seg-language" />
         </Field>
         <Field label="Job description" hint={<span className={cn("mono", jd.length > 0 && !jdOk && "text-[#B45309]")}>{jd.trim().length.toLocaleString()} / 16,000 · at least 50 characters</span>}>
-          <textarea className="hr-input min-h-[180px]" value={jd} maxLength={16000} onChange={(e) => setJd(e.target.value)} placeholder="Paste the full job description. Responsibilities and requirements give the best questions." data-testid="input-job-description" />
+          <Textarea className="min-h-[180px]" value={jd} maxLength={16000} onChange={(e) => setJd(e.target.value)} placeholder="Paste the full job description. Responsibilities and requirements give the best questions." data-testid="input-job-description" />
         </Field>
         {error && (
           <div className="flex flex-col gap-3 rounded-[12px] border border-[#FFD5D3] bg-[#FFF4F3] p-4 text-[13px] sm:flex-row sm:items-center" data-testid="text-create-error">
             <span className="flex-1">{error}</span>
-            <button className="hr-btn hr-btn-sm" onClick={submit} disabled={!roleOk || !jdOk} data-testid="button-retry-create"><RotateCw size={13} /> Try again</button>
+            <Button variant="outline" size="sm" onClick={submit} disabled={!roleOk || !jdOk} data-testid="button-retry-create"><RotateCw size={13} /> Try again</Button>
           </div>
         )}
-        <button className="hr-btn hr-btn-primary hr-btn-lg" disabled={!roleOk || !jdOk} onClick={submit} data-testid="button-generate-pack">
+        <Button size="lg" disabled={!roleOk || !jdOk} onClick={submit} data-testid="button-generate-pack">
           Generate 50 questions <ArrowRight size={15} />
-        </button>
+        </Button>
         <p className="text-[11.5px] leading-5 text-dim">Hirely researches current interview practice, then writes questions and answer guides. Guides point you to your own real examples; they never script experience you do not have.</p>
       </div>
     </Card>
@@ -146,8 +150,8 @@ function QuestionRow({ q, open, onToggle, practiced, onPractice, rtl }: { q: Coa
         <button type="button" className="min-w-0 flex-1 text-left" onClick={onToggle} aria-expanded={open} data-testid={`button-expand-${q.id}`}>
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
             <span className="mono text-[11px] text-dim">Q{String(q.id).padStart(2, "0")}</span>
-            <span className="hr-chip !py-0.5 !text-[11px]">{q.category}</span>
-            <span className={cn("hr-chip !py-0.5 !text-[11px]", DIFF_TONE[q.difficulty])}>{q.difficulty}</span>
+            <Badge className="!py-0.5 !text-[11px]">{q.category}</Badge>
+            <Badge className={cn("!py-0.5 !text-[11px]", DIFF_TONE[q.difficulty])}>{q.difficulty}</Badge>
           </div>
           <div dir={rtl ? "rtl" : undefined} className={cn("text-[14.5px] leading-6", practiced ? "text-[#5B6577]" : "text-text")}>{q.question}</div>
         </button>
@@ -180,12 +184,12 @@ function Drill({ questions, practiced, onPractice, rtl, onExit }: { questions: C
     <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 md:p-8" data-testid="panel-drill">
       <div className="flex items-center justify-between gap-3">
         <span className="mono text-[12px] text-dim">{i + 1} / {questions.length}</span>
-        <button className="hr-btn hr-btn-sm hr-btn-ghost" onClick={onExit} data-testid="button-exit-drill">Back to list</button>
+        <Button variant="ghost" size="sm" onClick={onExit} data-testid="button-exit-drill">Back to list</Button>
       </div>
       <div className="mt-3 h-1 overflow-hidden rounded-full bg-[#EEF2F6]"><div className="h-full rounded-full bg-pink-deep transition-[width] duration-300" style={{ width: `${((i + 1) / questions.length) * 100}%` }} /></div>
       <AnimatePresence mode="wait">
         <motion.div key={q.id} initial={reduce ? false : { opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="mt-6">
-          <div className="mb-3 flex flex-wrap gap-1.5"><span className="hr-chip">{q.category}</span><span className={cn("hr-chip", DIFF_TONE[q.difficulty])}>{q.difficulty}</span></div>
+          <div className="mb-3 flex flex-wrap gap-1.5"><Badge>{q.category}</Badge><Badge className={DIFF_TONE[q.difficulty]}>{q.difficulty}</Badge></div>
           <p dir={rtl ? "rtl" : undefined} className="text-[21px] leading-[1.35] md:text-[26px]" data-testid="text-drill-question">{q.question}</p>
           <p className="mt-4 text-[13px] text-dim">Answer out loud first. Then compare with the guide.</p>
           {reveal ? (
@@ -194,17 +198,17 @@ function Drill({ questions, practiced, onPractice, rtl, onExit }: { questions: C
               <div className="rounded-[12px] bg-[#F8FAFC] p-4"><div className="eyebrow mb-1 !text-[10.5px]">Likely follow-up</div><p className="text-[14px] leading-6">{q.followUp}</p></div>
             </div>
           ) : (
-            <button className="hr-btn mt-5" onClick={() => setReveal(true)} data-testid="button-reveal-guide">Show answer guide</button>
+            <Button variant="outline" className="mt-5" onClick={() => setReveal(true)} data-testid="button-reveal-guide">Show answer guide</Button>
           )}
         </motion.div>
       </AnimatePresence>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <button className="hr-btn" onClick={() => go(-1)} disabled={i === 0} data-testid="button-drill-prev"><ArrowLeft size={14} /> Previous</button>
+        <Button variant="outline" onClick={() => go(-1)} disabled={i === 0} data-testid="button-drill-prev"><ArrowLeft size={14} /> Previous</Button>
         <div className="flex gap-2">
-          <button className="hr-btn" onClick={() => go(1)} disabled={i >= questions.length - 1} data-testid="button-drill-skip">Skip</button>
-          <button className={cn("hr-btn", practiced.has(q.id) ? "hr-btn-outline" : "hr-btn-mint")} onClick={() => { onPractice(q.id, true); go(1); }} data-testid="button-drill-practiced">
+          <Button variant="outline" onClick={() => go(1)} disabled={i >= questions.length - 1} data-testid="button-drill-skip">Skip</Button>
+          <Button variant={practiced.has(q.id) ? "outline" : "success"} onClick={() => { onPractice(q.id, true); go(1); }} data-testid="button-drill-practiced">
             <Check size={14} /> {practiced.has(q.id) ? "Practiced · next" : "Mark practiced"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -295,7 +299,7 @@ function PackDetail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
             <h2 className="text-[22px] leading-tight md:text-[26px]" data-testid="text-pack-role">{s.role}</h2>
             <p className="mt-1 text-[13px] text-dim">{[s.company, s.location, s.language].filter(Boolean).join(" · ")} · {done} of {s.questions.length} practiced</p>
           </div>
-          <button className="hr-btn hr-btn-sm hr-btn-ghost !px-2 text-[#E11D48]" onClick={() => setConfirm(true)} aria-label="Delete pack" data-testid="button-delete-pack"><Trash2 size={15} /></button>
+          <Button variant="ghost" size="sm" className="!px-2 text-[#E11D48]" onClick={() => setConfirm(true)} aria-label="Delete pack" data-testid="button-delete-pack"><Trash2 size={15} /></Button>
         </div>
         {s.summary && <p className="mt-4 text-[14px] leading-6 text-[#334155]">{s.summary}</p>}
         {(s.researchNote || s.sources.length > 0) && (
@@ -329,15 +333,15 @@ function PackDetail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dim" />
-              <input className="hr-input !pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search questions" data-testid="input-search-questions" />
+              <Input className="!pl-9" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search questions" data-testid="input-search-questions" />
             </div>
             <Segmented options={[{ value: "all", label: "All" }, { value: "todo", label: "To practice" }, { value: "done", label: "Practiced" }]} value={status} onChange={setStatus} testId="seg-status" />
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button className="hr-btn hr-btn-primary hr-btn-sm" onClick={() => setDrill(true)} disabled={!visible.length} data-testid="button-start-drill"><Mic size={13} /> Practice one by one</button>
-            <button className="hr-btn hr-btn-sm" onClick={() => setOpen(allOpen ? new Set() : new Set(visible.map((x) => x.id)))} disabled={!visible.length} data-testid="button-expand-all-questions">
+            <Button size="sm" onClick={() => setDrill(true)} disabled={!visible.length} data-testid="button-start-drill"><Mic size={13} /> Practice one by one</Button>
+            <Button variant="outline" size="sm" onClick={() => setOpen(allOpen ? new Set() : new Set(visible.map((x) => x.id)))} disabled={!visible.length} data-testid="button-expand-all-questions">
               <Layers size={13} /> {allOpen ? "Collapse all" : "Expand all"}
-            </button>
+            </Button>
             <span className="mono ml-auto text-[11.5px] text-dim">{visible.length} shown</span>
           </div>
           {visible.length === 0 ? (
@@ -390,7 +394,7 @@ export default function InterviewCoach() {
         eyebrow="Interview Coach"
         title={<>Walk in <span className="serif">already rehearsed</span></>}
         sub="Paste a job description. Hirely researches how this role is interviewed right now and builds 50 questions with answer guides and follow-ups. Your progress is saved per pack."
-        actions={sessions.length > 0 && !creating ? <button className="hr-btn hr-btn-primary" onClick={() => { setCreating(true); setSelected(null); }} data-testid="button-new-pack"><Plus size={15} /> New pack</button> : undefined}
+        actions={sessions.length > 0 && !creating ? <Button onClick={() => { setCreating(true); setSelected(null); }} data-testid="button-new-pack"><Plus size={15} /> New pack</Button> : undefined}
       />
       <div className="grid gap-5 lg:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="order-2 lg:order-1">
@@ -423,7 +427,7 @@ export default function InterviewCoach() {
         <section className="order-1 min-w-0 lg:order-2">
           {showForm ? (
             <div className="grid gap-3">
-              {creating && sessions.length > 0 && <button className="hr-btn hr-btn-sm hr-btn-ghost justify-self-start" onClick={() => { setCreating(false); setSelected(sessions[0]?.id ?? null); }} data-testid="button-cancel-new"><ArrowLeft size={13} /> Back to packs</button>}
+              {creating && sessions.length > 0 && <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => { setCreating(false); setSelected(sessions[0]?.id ?? null); }} data-testid="button-cancel-new"><ArrowLeft size={13} /> Back to packs</Button>}
               <NewPackForm onCreated={(s) => { setCreating(false); setSelected(s.id); }} />
             </div>
           ) : list.isLoading ? (

@@ -6,10 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * none means the user tracked this job without scoring it
+ */
 export type MatchScoredBy = typeof MatchScoredBy[keyof typeof MatchScoredBy];
 
 
 export const MatchScoredBy = {
   ai: 'ai',
   keywords: 'keywords',
+  none: 'none',
 } as const;

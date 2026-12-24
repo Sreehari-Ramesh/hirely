@@ -1,3 +1,4 @@
+import { isAiAuthError } from "@workspace/integrations-openai-ai-server";
 import { Router, type IRouter } from "express";
 import { and, desc, eq } from "drizzle-orm";
 import { db, interviewSessionsTable } from "@workspace/db";
@@ -36,6 +37,8 @@ router.post("/interview-coach", async (req, res): Promise<void> => {
     const [row] = await db.insert(interviewSessionsTable).values({ ...values, userId }).returning();
     res.status(201).json(GetInterviewSessionResponse.parse(row));
   } catch (err) {
+    // A bad key is a setup problem, not a research failure; the app-wide handler explains it.
+    if (isAiAuthError(err)) throw err;
     req.log.warn({ errorType: err instanceof Error ? err.name : "Unknown" }, "Interview research or generation failed");
     res.status(502).json({ error: "We couldn't finish live research and all 50 questions. Nothing incomplete was saved. Please try again." });
   } finally {

@@ -7,12 +7,14 @@ import {
   matchesTable,
   questionsTable,
   runsTable,
+  type AnswerRow,
   type JobRow,
   type RunRow,
   type User,
   type CvRow,
 } from "@workspace/db";
 import { and, desc, eq, gte, lt, notInArray } from "drizzle-orm";
+import { visibleJobs } from "./jobVisibility";
 import { describeAiError } from "@workspace/integrations-openai-ai-server";
 import { batchProcess, isTransientError } from "@workspace/integrations-openai-ai-server/batch";
 import { scoreJob } from "./ai";
@@ -115,6 +117,53 @@ export function relevance(user: User, cvs: CvRow[], job: JobRow): number {
   return score;
 }
 
+/**
+ * Scores one job with the AI and stores the match with its open questions.
+ * Returns null if a scored match already exists. A job the user tracked without
+ * scoring keeps its status and gets the score filled in.
+ */
+export async function scoreAndSave(
+  user: User,
+  cvs: CvRow[],
+  answers: AnswerRow[],
+  job: JobRow,
+): Promise<{ matchId: number; includeInAutoPrepare: boolean } | null> {
+  const s = await scoreJob(user, cvs, answers, job);
+  const decision = reviewDecision(s.score, user.minMatchScore, s.questions.length);
+  const scored = {
+    cvId: s.cvId,
+    score: s.score,
+    verdict: s.verdict,
+    strengths: s.strengths,
+    gaps: s.gaps,
+    requirements: s.requirements,
+    adjustments: s.adjustments,
+    scoredBy: "ai",
+  };
+  const [m] = await db
+    .insert(matchesTable)
+    .values({ userId: user.id, jobId: job.id, ...scored, status: decision.status, skipReason: decision.skipReason })
+    .onConflictDoUpdate({
+      target: [matchesTable.userId, matchesTable.jobId],
+      set: scored,
+      setWhere: eq(matchesTable.scoredBy, "none"),
+    })
+    .returning();
+  if (!m) return null;
+  if (s.questions.length) {
+    await db.insert(questionsTable).values(
+      s.questions.map((q) => ({
+        userId: user.id,
+        matchId: m.id,
+        question: q.question,
+        why: q.why || "This application asks for it and it is not in your CV or answers.",
+      })),
+    );
+  }
+  // A job already on the board was approved by the user, so it is not queued again.
+  return { matchId: m.id, includeInAutoPrepare: decision.includeInAutoPrepare && m.status === "new" };
+}
+
 export async function startRun(
   userId: number,
   trigger: "manual" | "scheduled",
@@ -156,7 +205,7 @@ async function executeRun(userId: number, runId: number, trigger: "manual" | "sc
 
     jobsScanned = await refreshEmployers();
 
-    const activeJobs = await db.select().from(jobsTable).where(eq(jobsTable.active, true));
+    const activeJobs = await db.select().from(jobsTable).where(and(eq(jobsTable.active, true), visibleJobs(userId)));
     const existing = await db
       .select({ jobId: matchesTable.jobId })
       .from(matchesTable)
@@ -178,39 +227,10 @@ async function executeRun(userId: number, runId: number, trigger: "manual" | "sc
     await batchProcess(
       candidates,
       async (job) => {
-        const s = await scoreJob(user, cvs, answers, job);
-        const decision = reviewDecision(s.score, user.minMatchScore, s.questions.length);
-        const [m] = await db
-          .insert(matchesTable)
-          .values({
-            userId,
-            jobId: job.id,
-            cvId: s.cvId,
-            score: s.score,
-            verdict: s.verdict,
-            strengths: s.strengths,
-            gaps: s.gaps,
-            requirements: s.requirements,
-            adjustments: s.adjustments,
-            status: decision.status,
-            scoredBy: "ai",
-            skipReason: decision.skipReason,
-          })
-          .onConflictDoNothing()
-          .returning();
-        if (!m) return;
+        const saved = await scoreAndSave(user, cvs, answers, job);
+        if (!saved) return;
         newMatches++;
-        if (decision.includeInAutoPrepare) passedIds.push(m.id);
-        if (s.questions.length) {
-          await db.insert(questionsTable).values(
-            s.questions.map((q) => ({
-              userId,
-              matchId: m.id,
-              question: q.question,
-              why: q.why || "This application asks for it and it is not in your CV or answers.",
-            })),
-          );
-        }
+        if (saved.includeInAutoPrepare) passedIds.push(saved.matchId);
       },
       {
         concurrency: 6,

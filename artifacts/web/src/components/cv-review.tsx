@@ -6,6 +6,8 @@ import { AiProgress, ScoreRing, useElapsed } from "@/components/hr";
 import { useRefresh, errMsg } from "@/lib/api";
 import { ago } from "@/lib/format";
 import { useToast } from "@/hooks/use-toast";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 const STEPS = ["Reading the CV as an ATS would", "Checking structure and headings", "Looking for vague or unproven lines", "Comparing with skills UAE employers ask for", "Writing fixes you can make truthfully"];
 
@@ -36,9 +38,9 @@ export function CvReviewPanel({ cv, defaultOpen = false }: { cv: Cv; defaultOpen
           <span className="font-medium">CV check</span>
           <span className="text-dim">{r && cv.reviewedAt ? `last run ${ago(cv.reviewedAt)}` : "ATS readiness and clarity"}</span>
         </div>
-        <button className="hr-btn hr-btn-sm hr-btn-primary" onClick={run} disabled={review.isPending} data-testid={`button-review-cv-${cv.id}`}>
+        <Button size="sm" onClick={run} disabled={review.isPending} data-testid={`button-review-cv-${cv.id}`}>
           {review.isPending ? "Checking..." : r ? "Check again" : "Check CV"}
-        </button>
+        </Button>
       </div>
       <AnimatePresence initial={false}>
         {review.isPending ? (
@@ -76,7 +78,7 @@ export function CvReviewPanel({ cv, defaultOpen = false }: { cv: Cv; defaultOpen
               <div className="rounded-[14px] border border-dashed border-[#E2E8F0] bg-white p-4">
                 <div className="eyebrow mb-1">In demand, not on this CV</div>
                 <p className="mb-3 text-[12.5px] text-dim">Add only if true. If you have it, say where you used it.</p>
-                <div className="flex flex-wrap gap-1.5">{r.missingSkills.map((s) => <span key={s} className="hr-chip !bg-[#FEF3C7] !text-[#92400E]">{s}</span>)}</div>
+                <div className="flex flex-wrap gap-1.5">{r.missingSkills.map((s) => <Badge key={s} className="!bg-[#FEF3C7] !text-[#92400E]">{s}</Badge>)}</div>
               </div>
             )}
           </motion.div>

@@ -1,3 +1,4 @@
+import { Checkbox } from "@/components/ui/checkbox";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -25,6 +26,9 @@ import { useToast } from "@/hooks/use-toast";
 import { errMsg, errStatus } from "@/lib/api";
 import { SLUG_RE, cleanPortfolio, emptyPortfolio, normalizePortfolio, publicPortfolioUrl, slugify, usePageMeta, validatePortfolio, type PortfolioErrors } from "@/lib/portfolio";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 const same = (a: PortfolioContent, b: PortfolioContent) => JSON.stringify(cleanPortfolio(a)) === JSON.stringify(cleanPortfolio(b));
 
@@ -58,9 +62,9 @@ function move<T>(arr: T[], i: number, d: number): T[] {
 function RowTools({ i, n, onMove, onRemove, label, testId }: { i: number; n: number; onMove: (d: number) => void; onRemove: () => void; label: string; testId: string }) {
   return (
     <div className="flex items-center gap-0.5">
-      <button type="button" className="hr-btn hr-btn-sm hr-btn-ghost !px-1.5" disabled={i === 0} onClick={() => onMove(-1)} aria-label={`Move ${label} up`} data-testid={`${testId}-up-${i}`}><ArrowUp size={13} /></button>
-      <button type="button" className="hr-btn hr-btn-sm hr-btn-ghost !px-1.5" disabled={i === n - 1} onClick={() => onMove(1)} aria-label={`Move ${label} down`} data-testid={`${testId}-down-${i}`}><ArrowDown size={13} /></button>
-      <button type="button" className="hr-btn hr-btn-sm hr-btn-ghost !px-1.5 text-[#E11D48]" onClick={onRemove} aria-label={`Remove ${label}`} data-testid={`${testId}-remove-${i}`}><X size={14} /></button>
+      <Button variant="ghost" size="sm" className="!px-1.5" disabled={i === 0} onClick={() => onMove(-1)} aria-label={`Move ${label} up`} data-testid={`${testId}-up-${i}`}><ArrowUp size={13} /></Button>
+      <Button variant="ghost" size="sm" className="!px-1.5" disabled={i === n - 1} onClick={() => onMove(1)} aria-label={`Move ${label} down`} data-testid={`${testId}-down-${i}`}><ArrowDown size={13} /></Button>
+      <Button variant="ghost" size="sm" className="!px-1.5 text-[#E11D48]" onClick={onRemove} aria-label={`Remove ${label}`} data-testid={`${testId}-remove-${i}`}><X size={14} /></Button>
     </div>
   );
 }
@@ -72,16 +76,16 @@ function StringList({ value, onChange, placeholder, max, maxLen, testId, multili
         <div key={i} className="flex items-start gap-2">
           <span className="mono mt-3 w-5 shrink-0 text-[11px] text-dim">{String(i + 1).padStart(2, "0")}</span>
           {multiline ? (
-            <textarea className="hr-input min-h-[64px]" value={v} maxLength={maxLen} placeholder={placeholder} onChange={(e) => onChange(value.map((x, j) => (j === i ? e.target.value : x)))} data-testid={`${testId}-${i}`} />
+            <Textarea className="min-h-[64px]" value={v} maxLength={maxLen} placeholder={placeholder} onChange={(e) => onChange(value.map((x, j) => (j === i ? e.target.value : x)))} data-testid={`${testId}-${i}`} />
           ) : (
-            <input className="hr-input" value={v} maxLength={maxLen} placeholder={placeholder} onChange={(e) => onChange(value.map((x, j) => (j === i ? e.target.value : x)))} data-testid={`${testId}-${i}`} />
+            <Input value={v} maxLength={maxLen} placeholder={placeholder} onChange={(e) => onChange(value.map((x, j) => (j === i ? e.target.value : x)))} data-testid={`${testId}-${i}`} />
           )}
           <RowTools i={i} n={value.length} label="item" testId={testId} onMove={(d) => onChange(move(value, i, d))} onRemove={() => onChange(value.filter((_, j) => j !== i))} />
         </div>
       ))}
-      <button type="button" className="hr-btn hr-btn-sm justify-self-start border-dashed" disabled={value.length >= max} onClick={() => onChange([...value, ""])} data-testid={`${testId}-add`}>
+      <Button variant="outline" size="sm" className="justify-self-start border-dashed" disabled={value.length >= max} onClick={() => onChange([...value, ""])} data-testid={`${testId}-add`}>
         <Plus size={13} /> Add {value.length ? "another" : "one"}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -92,24 +96,24 @@ function Editor({ c, set, errors }: { c: PortfolioContent; set: (fn: (c: Portfol
     <div className="grid gap-4">
       <Block title="Identity" sub="Name and headline are required. Everything else is optional." testId="block-identity">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Full name"><input className="hr-input" value={c.fullName} maxLength={120} onChange={(e) => f("fullName")(e.target.value)} data-testid="input-full-name" /><Err msg={errors.fullName} /></Field>
-          <Field label="Location"><input className="hr-input" value={c.location} maxLength={160} onChange={(e) => f("location")(e.target.value)} placeholder="Dubai, UAE" data-testid="input-location" /></Field>
-          <Field label="Headline" className="sm:col-span-2"><input className="hr-input" value={c.headline} maxLength={200} onChange={(e) => f("headline")(e.target.value)} placeholder="Supply chain analyst · SAP and Power BI" data-testid="input-headline" /><Err msg={errors.headline} /></Field>
-          <Field label="Photo URL (optional, https)" className="sm:col-span-2" hint="A link to an image you already host. No upload."><input className="hr-input" value={c.avatarUrl} maxLength={500} onChange={(e) => f("avatarUrl")(e.target.value)} placeholder="https://" data-testid="input-avatar-url" /><Err msg={errors.avatarUrl} /></Field>
+          <Field label="Full name"><Input value={c.fullName} maxLength={120} onChange={(e) => f("fullName")(e.target.value)} data-testid="input-full-name" /><Err msg={errors.fullName} /></Field>
+          <Field label="Location"><Input value={c.location} maxLength={160} onChange={(e) => f("location")(e.target.value)} placeholder="Dubai, UAE" data-testid="input-location" /></Field>
+          <Field label="Headline" className="sm:col-span-2"><Input value={c.headline} maxLength={200} onChange={(e) => f("headline")(e.target.value)} placeholder="Supply chain analyst · SAP and Power BI" data-testid="input-headline" /><Err msg={errors.headline} /></Field>
+          <Field label="Photo URL (optional, https)" className="sm:col-span-2" hint="A link to an image you already host. No upload."><Input value={c.avatarUrl} maxLength={500} onChange={(e) => f("avatarUrl")(e.target.value)} placeholder="https://" data-testid="input-avatar-url" /><Err msg={errors.avatarUrl} /></Field>
         </div>
       </Block>
 
       <Block title="Contact links" sub="Shown publicly only if you fill them in." testId="block-contact">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Email (optional)" hint="Leave empty to keep your email off the public page."><input className="hr-input" type="email" value={c.email} maxLength={254} onChange={(e) => f("email")(e.target.value)} data-testid="input-email" /><Err msg={errors.email} /></Field>
-          <Field label="Website"><input className="hr-input" value={c.website} maxLength={500} onChange={(e) => f("website")(e.target.value)} placeholder="https://" data-testid="input-website" /><Err msg={errors.website} /></Field>
-          <Field label="LinkedIn"><input className="hr-input" value={c.linkedin} maxLength={500} onChange={(e) => f("linkedin")(e.target.value)} placeholder="https://www.linkedin.com/in/" data-testid="input-linkedin" /><Err msg={errors.linkedin} /></Field>
-          <Field label="GitHub"><input className="hr-input" value={c.github} maxLength={500} onChange={(e) => f("github")(e.target.value)} placeholder="https://github.com/" data-testid="input-github" /><Err msg={errors.github} /></Field>
+          <Field label="Email (optional)" hint="Leave empty to keep your email off the public page."><Input type="email" value={c.email} maxLength={254} onChange={(e) => f("email")(e.target.value)} data-testid="input-email" /><Err msg={errors.email} /></Field>
+          <Field label="Website"><Input value={c.website} maxLength={500} onChange={(e) => f("website")(e.target.value)} placeholder="https://" data-testid="input-website" /><Err msg={errors.website} /></Field>
+          <Field label="LinkedIn"><Input value={c.linkedin} maxLength={500} onChange={(e) => f("linkedin")(e.target.value)} placeholder="https://www.linkedin.com/in/" data-testid="input-linkedin" /><Err msg={errors.linkedin} /></Field>
+          <Field label="GitHub"><Input value={c.github} maxLength={500} onChange={(e) => f("github")(e.target.value)} placeholder="https://github.com/" data-testid="input-github" /><Err msg={errors.github} /></Field>
         </div>
       </Block>
 
       <Block title="Summary" sub="Write it yourself, or let Hirely polish it from the facts on this page." testId="block-summary">
-        <textarea className="hr-input min-h-[140px]" value={c.summary} maxLength={6000} onChange={(e) => f("summary")(e.target.value)} placeholder="Two or three sentences on what you do, for whom, and the results you can point to." data-testid="input-summary" />
+        <Textarea className="min-h-[140px]" value={c.summary} maxLength={6000} onChange={(e) => f("summary")(e.target.value)} placeholder="Two or three sentences on what you do, for whom, and the results you can point to." data-testid="input-summary" />
         <div className="mono mt-1.5 text-right text-[11px] text-dim">{c.summary.length} / 6000</div>
       </Block>
 
@@ -122,7 +126,7 @@ function Editor({ c, set, errors }: { c: PortfolioContent; set: (fn: (c: Portfol
       </Block>
 
       <Block title="Projects" sub="Name, your role, what it did, outcome and an optional https link." testId="block-projects"
-        right={<button type="button" className="hr-btn hr-btn-sm" disabled={c.projects.length >= 20} onClick={() => f("projects")([...c.projects, { name: "", role: "", description: "", technologies: [], outcome: "", url: "" }])} data-testid="button-add-project"><Plus size={13} /> Project</button>}>
+        right={<Button variant="outline" size="sm" disabled={c.projects.length >= 20} onClick={() => f("projects")([...c.projects, { name: "", role: "", description: "", technologies: [], outcome: "", url: "" }])} data-testid="button-add-project"><Plus size={13} /> Project</Button>}>
         {c.projects.length === 0 && <p className="text-[13px] text-dim">No projects yet.</p>}
         <div className="grid gap-3">
           {c.projects.map((p, i) => {
@@ -131,12 +135,12 @@ function Editor({ c, set, errors }: { c: PortfolioContent; set: (fn: (c: Portfol
               <div key={i} className="rounded-[14px] border border-[#EEF2F6] bg-[#FBFCFE] p-4" data-testid={`editor-project-${i}`}>
                 <div className="mb-3 flex items-center justify-between"><span className="mono text-[11px] text-dim">PROJECT {String(i + 1).padStart(2, "0")}</span><RowTools i={i} n={c.projects.length} label="project" testId="project" onMove={(d) => f("projects")(move(c.projects, i, d))} onRemove={() => f("projects")(c.projects.filter((_, j) => j !== i))} /></div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label="Name"><input className="hr-input" value={p.name} maxLength={160} onChange={(e) => up({ name: e.target.value })} data-testid={`input-project-name-${i}`} /></Field>
-                  <Field label="Your role"><input className="hr-input" value={p.role} maxLength={160} onChange={(e) => up({ role: e.target.value })} data-testid={`input-project-role-${i}`} /></Field>
-                  <Field label="Description" className="sm:col-span-2"><textarea className="hr-input min-h-[80px]" value={p.description} maxLength={3000} onChange={(e) => up({ description: e.target.value })} data-testid={`input-project-description-${i}`} /></Field>
-                  <Field label="Outcome" className="sm:col-span-2"><input className="hr-input" value={p.outcome} maxLength={1500} onChange={(e) => up({ outcome: e.target.value })} data-testid={`input-project-outcome-${i}`} /></Field>
-                  <Field label="Technologies"><TagInput value={p.technologies} onChange={(v) => up({ technologies: v.slice(0, 20) })} placeholder="Add and press Enter" testId={`input-project-tech-${i}`} /></Field>
-                  <Field label="Live link (https)"><input className="hr-input" value={p.url} maxLength={500} onChange={(e) => up({ url: e.target.value })} placeholder="https://" data-testid={`input-project-url-${i}`} /><Err msg={errors[`project-${i}`]} /></Field>
+                  <Field label="Name"><Input value={p.name} maxLength={160} onChange={(e) => up({ name: e.target.value })} data-testid={`input-project-name-${i}`} /></Field>
+                  <Field label="Your role"><Input value={p.role} maxLength={160} onChange={(e) => up({ role: e.target.value })} data-testid={`input-project-role-${i}`} /></Field>
+                  <Field label="Description" className="sm:col-span-2"><Textarea className="min-h-[80px]" value={p.description} maxLength={3000} onChange={(e) => up({ description: e.target.value })} data-testid={`input-project-description-${i}`} /></Field>
+                  <Field label="Outcome" className="sm:col-span-2"><Input value={p.outcome} maxLength={1500} onChange={(e) => up({ outcome: e.target.value })} data-testid={`input-project-outcome-${i}`} /></Field>
+                  <Field group label="Technologies"><TagInput value={p.technologies} onChange={(v) => up({ technologies: v.slice(0, 20) })} placeholder="Add and press Enter" testId={`input-project-tech-${i}`} /></Field>
+                  <Field label="Live link (https)"><Input value={p.url} maxLength={500} onChange={(e) => up({ url: e.target.value })} placeholder="https://" data-testid={`input-project-url-${i}`} /><Err msg={errors[`project-${i}`]} /></Field>
                 </div>
               </div>
             );
@@ -145,7 +149,7 @@ function Editor({ c, set, errors }: { c: PortfolioContent; set: (fn: (c: Portfol
       </Block>
 
       <Block title="Experience" sub="Most recent first." testId="block-experience"
-        right={<button type="button" className="hr-btn hr-btn-sm" disabled={c.experience.length >= 20} onClick={() => f("experience")([...c.experience, { title: "", company: "", period: "", highlights: [] }])} data-testid="button-add-experience"><Plus size={13} /> Role</button>}>
+        right={<Button variant="outline" size="sm" disabled={c.experience.length >= 20} onClick={() => f("experience")([...c.experience, { title: "", company: "", period: "", highlights: [] }])} data-testid="button-add-experience"><Plus size={13} /> Role</Button>}>
         {c.experience.length === 0 && <p className="text-[13px] text-dim">No roles yet.</p>}
         <div className="grid gap-3">
           {c.experience.map((e, i) => {
@@ -154,9 +158,9 @@ function Editor({ c, set, errors }: { c: PortfolioContent; set: (fn: (c: Portfol
               <div key={i} className="rounded-[14px] border border-[#EEF2F6] bg-[#FBFCFE] p-4" data-testid={`editor-experience-${i}`}>
                 <div className="mb-3 flex items-center justify-between"><span className="mono text-[11px] text-dim">ROLE {String(i + 1).padStart(2, "0")}</span><RowTools i={i} n={c.experience.length} label="role" testId="experience" onMove={(d) => f("experience")(move(c.experience, i, d))} onRemove={() => f("experience")(c.experience.filter((_, j) => j !== i))} /></div>
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <Field label="Title"><input className="hr-input" value={e.title} maxLength={160} onChange={(ev) => up({ title: ev.target.value })} data-testid={`input-exp-title-${i}`} /></Field>
-                  <Field label="Company"><input className="hr-input" value={e.company} maxLength={160} onChange={(ev) => up({ company: ev.target.value })} data-testid={`input-exp-company-${i}`} /></Field>
-                  <Field label="Period"><input className="hr-input" value={e.period} maxLength={100} onChange={(ev) => up({ period: ev.target.value })} placeholder="2021 to now" data-testid={`input-exp-period-${i}`} /></Field>
+                  <Field label="Title"><Input value={e.title} maxLength={160} onChange={(ev) => up({ title: ev.target.value })} data-testid={`input-exp-title-${i}`} /></Field>
+                  <Field label="Company"><Input value={e.company} maxLength={160} onChange={(ev) => up({ company: ev.target.value })} data-testid={`input-exp-company-${i}`} /></Field>
+                  <Field label="Period"><Input value={e.period} maxLength={100} onChange={(ev) => up({ period: ev.target.value })} placeholder="2021 to now" data-testid={`input-exp-period-${i}`} /></Field>
                 </div>
                 <div className="mt-3"><span className="eyebrow mb-2 block !text-[10.5px] !text-[#334155]">Highlights</span>
                   <StringList value={e.highlights} onChange={(v) => up({ highlights: v })} placeholder="What you did and the result" max={12} maxLen={1500} testId={`input-exp-highlight-${i}`} />
@@ -168,16 +172,16 @@ function Editor({ c, set, errors }: { c: PortfolioContent; set: (fn: (c: Portfol
       </Block>
 
       <Block title="Education" testId="block-education"
-        right={<button type="button" className="hr-btn hr-btn-sm" disabled={c.education.length >= 12} onClick={() => f("education")([...c.education, { qualification: "", institution: "", period: "" }])} data-testid="button-add-education"><Plus size={13} /> Entry</button>}>
+        right={<Button variant="outline" size="sm" disabled={c.education.length >= 12} onClick={() => f("education")([...c.education, { qualification: "", institution: "", period: "" }])} data-testid="button-add-education"><Plus size={13} /> Entry</Button>}>
         {c.education.length === 0 && <p className="text-[13px] text-dim">No education entries yet.</p>}
         <div className="grid gap-3">
           {c.education.map((e, i) => {
             const up = (patch: Partial<typeof e>) => f("education")(c.education.map((x, j) => (j === i ? { ...x, ...patch } : x)));
             return (
               <div key={i} className="grid items-end gap-3 rounded-[14px] border border-[#EEF2F6] bg-[#FBFCFE] p-4 sm:grid-cols-[1fr_1fr_140px_auto]" data-testid={`editor-education-${i}`}>
-                <Field label="Qualification"><input className="hr-input" value={e.qualification} maxLength={200} onChange={(ev) => up({ qualification: ev.target.value })} data-testid={`input-edu-qualification-${i}`} /></Field>
-                <Field label="Institution"><input className="hr-input" value={e.institution} maxLength={200} onChange={(ev) => up({ institution: ev.target.value })} data-testid={`input-edu-institution-${i}`} /></Field>
-                <Field label="Period"><input className="hr-input" value={e.period} maxLength={100} onChange={(ev) => up({ period: ev.target.value })} data-testid={`input-edu-period-${i}`} /></Field>
+                <Field label="Qualification"><Input value={e.qualification} maxLength={200} onChange={(ev) => up({ qualification: ev.target.value })} data-testid={`input-edu-qualification-${i}`} /></Field>
+                <Field label="Institution"><Input value={e.institution} maxLength={200} onChange={(ev) => up({ institution: ev.target.value })} data-testid={`input-edu-institution-${i}`} /></Field>
+                <Field label="Period"><Input value={e.period} maxLength={100} onChange={(ev) => up({ period: ev.target.value })} data-testid={`input-edu-period-${i}`} /></Field>
                 <RowTools i={i} n={c.education.length} label="entry" testId="education" onMove={(d) => f("education")(move(c.education, i, d))} onRemove={() => f("education")(c.education.filter((_, j) => j !== i))} />
               </div>
             );
@@ -380,7 +384,7 @@ export default function PortfolioVitae() {
             <div className="mb-4 flex flex-col gap-3 rounded-[16px] border border-[#D3DDFE] bg-[#F5F8FF] p-4 sm:flex-row sm:items-center" data-testid="banner-start">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-pink-deep"><UserRound size={18} /></span>
               <div className="flex-1 text-[13.5px] leading-6"><span className="font-medium">Start from what Hirely already knows.</span> Name, headline, city and CV skills. Your email is never copied in automatically.</div>
-              <button className="hr-btn hr-btn-sm hr-btn-primary" onClick={prefill} disabled={profile.isLoading} data-testid="button-prefill">Fill from profile</button>
+              <Button size="sm" onClick={prefill} disabled={profile.isLoading} data-testid="button-prefill">Fill from profile</Button>
             </div>
           )}
           <AnimatePresence mode="wait">
@@ -399,12 +403,12 @@ export default function PortfolioVitae() {
               </div>
               {portfolio && <p className="mt-1 text-[12px] text-dim">Last saved {new Date(portfolio.updatedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</p>}
               <div className="mt-4 grid gap-2">
-                <button className="hr-btn hr-btn-primary" onClick={doSave} disabled={busy || (!dirty && !!portfolio)} data-testid="button-save-draft">
+                <Button onClick={doSave} disabled={busy || (!dirty && !!portfolio)} data-testid="button-save-draft">
                   {save.isPending ? <LoaderCircle size={15} className="animate-spin" /> : <Save size={15} />} Save private draft
-                </button>
-                <button className="hr-btn hr-btn-glow" onClick={doGenerate} disabled={busy} data-testid="button-generate-summary">
+                </Button>
+                <Button onClick={doGenerate} disabled={busy} data-testid="button-generate-summary">
                   {gen.isPending ? <LoaderCircle size={15} className="animate-spin" /> : <Sparkles size={15} />} {gen.isPending ? "Polishing summary" : "Polish summary with AI"}
-                </button>
+                </Button>
               </div>
               <p className="mt-3 text-[11.5px] leading-5 text-dim">AI rewrites the summary from the facts on this page and saves a private draft. Other fields are kept exactly as you wrote them.</p>
             </Card>
@@ -418,7 +422,7 @@ export default function PortfolioVitae() {
                 <div className="mt-3 rounded-[12px] bg-[#F8FAFC] p-3">
                   <a href={url} target="_blank" rel="noopener noreferrer" className="block truncate text-[13px] text-pink-deep underline-offset-2 hover:underline" data-testid="link-public-portfolio">{url.replace(/^https?:\/\//, "")}</a>
                   <div className="mt-2 flex gap-2">
-                    <button className="hr-btn hr-btn-sm" onClick={() => navigator.clipboard?.writeText(url).then(() => toast({ title: "Link copied" }))} data-testid="button-copy-link"><Copy size={12} /> Copy link</button>
+                    <Button variant="outline" size="sm" onClick={() => navigator.clipboard?.writeText(url).then(() => toast({ title: "Link copied" }))} data-testid="button-copy-link"><Copy size={12} /> Copy link</Button>
                   </div>
                   {portfolio.publishedAt && <p className="mt-2 text-[11.5px] text-dim">Snapshot from {new Date(portfolio.publishedAt).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}. Later draft edits are not public until you update.</p>}
                 </div>
@@ -438,22 +442,22 @@ export default function PortfolioVitae() {
                 )}
                 {dirty && <p className="text-[12px] text-[#92400E]" data-testid="text-save-first">Save your draft first. Publishing copies the saved draft, not unsaved edits.</p>}
                 <label className="flex cursor-pointer items-start gap-2.5 text-[12.5px] leading-5 text-[#334155]">
-                  <input type="checkbox" className="mt-0.5 h-4 w-4 accent-[#2B50E8]" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="checkbox-consent" />
+                  <Checkbox className="mt-0.5" checked={consent} onCheckedChange={(v) => setConsent(v === true)} data-testid="checkbox-consent" />
                   I confirm this content is accurate and I consent to it being publicly visible at this link. I can unpublish at any time.
                 </label>
-                <button className="hr-btn hr-btn-mint disabled:!border-line disabled:!bg-line disabled:!text-dim disabled:!opacity-100" onClick={doPublish} disabled={!canPublish} data-testid="button-publish">
+                <Button variant="success" className="disabled:!border-line disabled:!bg-line disabled:!text-dim disabled:!opacity-100" onClick={doPublish} disabled={!canPublish} data-testid="button-publish">
                   {publish.isPending ? <LoaderCircle size={15} className="animate-spin" /> : <Check size={15} />} {portfolio?.published ? "Update public page" : "Publish"}
-                </button>
+                </Button>
               </div>
             </Card>
 
             {portfolio && (
               <div className="flex flex-wrap gap-2 px-1">
-                {portfolio.published && <button className="hr-btn hr-btn-sm" onClick={() => setConfirm("unpublish")} data-testid="button-unpublish"><Lock size={13} /> Unpublish</button>}
-                <button className="hr-btn hr-btn-sm hr-btn-ghost text-[#E11D48]" onClick={() => setConfirm("delete")} data-testid="button-delete-portfolio"><Trash2 size={13} /> Delete portfolio</button>
+                {portfolio.published && <Button variant="outline" size="sm" onClick={() => setConfirm("unpublish")} data-testid="button-unpublish"><Lock size={13} /> Unpublish</Button>}
+                <Button variant="ghost" size="sm" className="text-[#E11D48]" onClick={() => setConfirm("delete")} data-testid="button-delete-portfolio"><Trash2 size={13} /> Delete portfolio</Button>
               </div>
             )}
-            <p className="flex items-start gap-1.5 px-1 text-[11.5px] leading-5 text-dim"><ShieldCheck size={13} className="mt-0.5 shrink-0 text-mint" /> Public pages show the published snapshot only. Read the <Link href="/privacy" className="underline">privacy notice</Link>.</p>
+            <p className="flex items-start gap-1.5 px-1 text-[11.5px] leading-5 text-dim"><ShieldCheck size={13} className="mt-0.5 shrink-0 text-mint" /> <span>Public pages show the published snapshot only. Read the <Link href="/privacy" className="underline">privacy notice</Link>.</span></p>
           </div>
         </aside>
       </div>

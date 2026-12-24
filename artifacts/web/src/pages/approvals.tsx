@@ -7,6 +7,7 @@ import { Empty, ErrorState, PageHeader, Segmented, SkelCards } from "@/component
 import { MatchCard } from "@/components/match-card";
 import { bucketMeta } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const empties: Record<MatchStatus, [string, string]> = {
   new: ["Inbox zero. Nicely done.", "Every new match has been reviewed. The next scan brings fresh ones at 09:00 or 18:00 Gulf time."],
@@ -71,9 +72,9 @@ export default function Approvals() {
       ) : q.isError ? (
         <ErrorState onRetry={() => q.refetch()} />
       ) : !q.data?.length ? (
-        <Empty icon={<Inbox size={24} />} title={empties[status][0]} body={empties[status][1]} action={status !== "new" ? undefined : <Link href="/app" className="hr-btn">Back to Home</Link>} />
+        <Empty icon={<Inbox size={24} />} title={empties[status][0]} body={empties[status][1]} action={status !== "new" ? undefined : <Button asChild variant="outline"><Link href="/app">Back to Home</Link></Button>} />
       ) : !list.length ? (
-        <Empty icon={<Inbox size={24} />} title="Nothing in this bucket." body="Clear the filter to see every match." action={<button className="hr-btn" onClick={() => setBucket("all")} data-testid="button-clear-bucket">Show all</button>} />
+        <Empty icon={<Inbox size={24} />} title="Nothing in this bucket." body="Clear the filter to see every match." action={<Button variant="outline" onClick={() => setBucket("all")} data-testid="button-clear-bucket">Show all</Button>} />
       ) : (
         <div className="grid gap-3">
           <AnimatePresence initial={false} mode="popLayout">

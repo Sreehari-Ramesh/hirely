@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import type { ReactNode } from "react";
 import { Printer } from "lucide-react";
 import type { MatchDetailCandidate, TailoredCv } from "@workspace/api-client-react";
@@ -9,7 +10,7 @@ export function TailoredCvView({ cv, candidate }: { cv: TailoredCv; candidate: M
     <div>
       <div className="no-print mb-3 flex flex-wrap items-center justify-between gap-2">
         <p className="text-[12.5px] text-dim">Print or choose "Save as PDF" in the print dialog. Only the CV is printed.</p>
-        <button className="hr-btn hr-btn-sm hr-btn-dark" onClick={() => window.print()} data-testid="button-print-cv"><Printer size={13} /> Print / save PDF</button>
+        <Button size="sm" variant="dark" onClick={() => window.print()} data-testid="button-print-cv"><Printer size={13} /> Print / save PDF</Button>
       </div>
       <article id="print-cv" className="rounded-[14px] border border-line bg-white p-6 text-[#0F172A] md:p-9" style={{ fontFamily: "'Geist', 'Inter', sans-serif" }} data-testid="tailored-cv">
         <header className="border-b border-[#0F172A] pb-4">

@@ -510,6 +510,7 @@ export const JobSource = {
   indeed: 'indeed',
   naukrigulf: 'naukrigulf',
   bayt: 'bayt',
+  manual: 'manual',
 } as const;
 
 export interface Job {
@@ -526,6 +527,74 @@ export interface Job {
   postedAt: string | null;
 }
 
+/**
+ * Free, instant estimate from titles, city and work mode. Not a score.
+ */
+export type JobFit = typeof JobFit[keyof typeof JobFit];
+
+
+export const JobFit = {
+  strong: 'strong',
+  possible: 'possible',
+} as const;
+
+export type ApplicationStatus = typeof ApplicationStatus[keyof typeof ApplicationStatus];
+
+
+export const ApplicationStatus = {
+  ready: 'ready',
+  submitted: 'submitted',
+  interview: 'interview',
+  offer: 'offer',
+  rejected: 'rejected',
+  withdrawn: 'withdrawn',
+} as const;
+
+export interface JobListing {
+  job: Job;
+  fit: JobFit | null;
+  /** Added by this user and visible only to them */
+  mine: boolean;
+  /** @nullable */
+  matchId: number | null;
+  /** @nullable */
+  score: number | null;
+  applicationStatus: ApplicationStatus | null;
+  firstSeenAt: string;
+}
+
+export interface JobPage {
+  items: JobListing[];
+  total: number;
+  /** Every company with an open job */
+  companies: string[];
+}
+
+export interface JobDetail {
+  listing: JobListing;
+  description: string;
+}
+
+export interface JobInput {
+  /**
+     * @minLength 1
+     * @maxLength 120
+     */
+  company: string;
+  /**
+     * @minLength 2
+     * @maxLength 160
+     */
+  title: string;
+  /** @maxLength 120 */
+  location?: string;
+  workMode?: WorkMode | null;
+  /** @maxLength 2000 */
+  url?: string;
+  /** @maxLength 20000 */
+  description?: string;
+}
+
 export type MatchStatus = typeof MatchStatus[keyof typeof MatchStatus];
 
 
@@ -536,12 +605,16 @@ export const MatchStatus = {
   needs_answer: 'needs_answer',
 } as const;
 
+/**
+ * none means the user tracked this job without scoring it
+ */
 export type MatchScoredBy = typeof MatchScoredBy[keyof typeof MatchScoredBy];
 
 
 export const MatchScoredBy = {
   ai: 'ai',
   keywords: 'keywords',
+  none: 'none',
 } as const;
 
 /**
@@ -571,6 +644,7 @@ export interface Match {
   cvId: number | null;
   /** @nullable */
   cvLabel: string | null;
+  /** none means the user tracked this job without scoring it */
   scoredBy: MatchScoredBy;
   bucket: MatchBucket;
   mustHavesMet: number;
@@ -739,18 +813,6 @@ export interface QuestionAnswerInput {
   saveToBank?: boolean;
 }
 
-export type ApplicationStatus = typeof ApplicationStatus[keyof typeof ApplicationStatus];
-
-
-export const ApplicationStatus = {
-  ready: 'ready',
-  submitted: 'submitted',
-  interview: 'interview',
-  offer: 'offer',
-  rejected: 'rejected',
-  withdrawn: 'withdrawn',
-} as const;
-
 export type ApplicationChannel = typeof ApplicationChannel[keyof typeof ApplicationChannel];
 
 
@@ -779,6 +841,11 @@ export interface Application {
   notes: string | null;
   /** @nullable */
   submittedAt: string | null;
+  /**
+     * When to nudge the employer
+     * @nullable
+     */
+  followUpAt: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -787,6 +854,8 @@ export interface ApplicationUpdate {
   status?: ApplicationStatus;
   /** @nullable */
   notes?: string | null;
+  /** @nullable */
+  followUpAt?: string | null;
 }
 
 export type OutreachKind = typeof OutreachKind[keyof typeof OutreachKind];
@@ -1151,7 +1220,6 @@ export type ConnectionState = typeof ConnectionState[keyof typeof ConnectionStat
 export const ConnectionState = {
   active: 'active',
   available_soon: 'available_soon',
-  not_in_plan: 'not_in_plan',
   connected: 'connected',
   disconnected: 'disconnected',
   needs_reauth: 'needs_reauth',
@@ -1219,6 +1287,7 @@ export interface DashboardSummary {
   needsAnswer: number;
   readyToSubmit: number;
   submittedThisWeek: number;
+  followUpsDue: number;
   interviews: number;
   totalApplications: number;
   /** @nullable */
@@ -1303,6 +1372,42 @@ export type ListQuestionsStatus = typeof ListQuestionsStatus[keyof typeof ListQu
 export const ListQuestionsStatus = {
   open: 'open',
   answered: 'answered',
+} as const;
+
+export type ListJobsParams = {
+  /** @maxLength 120 */
+  q?: string;
+  /** @maxLength 120 */
+  company?: string;
+  /** @maxLength 60 */
+  city?: string;
+  workMode?: WorkMode;
+  view?: ListJobsView;
+  sort?: ListJobsSort;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+  /** @minimum 0 */
+  offset?: number;
+};
+
+export type ListJobsView = typeof ListJobsView[keyof typeof ListJobsView];
+
+
+export const ListJobsView = {
+  all: 'all',
+  untracked: 'untracked',
+  mine: 'mine',
+} as const;
+
+export type ListJobsSort = typeof ListJobsSort[keyof typeof ListJobsSort];
+
+
+export const ListJobsSort = {
+  fit: 'fit',
+  newest: 'newest',
 } as const;
 
 export type ListActivityParams = {

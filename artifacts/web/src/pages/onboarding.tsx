@@ -18,6 +18,9 @@ import { Skel, Wordmark } from "@/components/hr";
 import { cn } from "@/lib/utils";
 import { useRefresh, errMsg, errStatus } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -93,7 +96,7 @@ export default function Onboarding() {
       <header className="hr-glass hr-safe-top sticky top-0 z-20 border-b border-[#E2E8F0]">
         <div className="mx-auto flex h-14 max-w-[760px] items-center justify-between px-5 md:h-16">
           <Wordmark size={18} />
-          <button className="hr-btn hr-btn-ghost hr-btn-sm" onClick={() => signOut({ redirectUrl: basePath || "/" })} data-testid="button-sign-out">Sign out</button>
+          <Button variant="ghost" size="sm" onClick={() => signOut({ redirectUrl: basePath || "/" })} data-testid="button-sign-out">Sign out</Button>
         </div>
       </header>
       <div className="mx-auto max-w-[760px] px-5 pb-32 pt-8 md:pt-12">
@@ -117,12 +120,12 @@ export default function Onboarding() {
               {step === 0 && (
                 <>
                   <Intro title="Tell us about you" sub="This takes about two minutes. Only write what is true: everything Hirely prepares is built from it." />
-                  <div className="hr-card p-6 md:p-8"><ProfileFields value={draft} onChange={setDraft} /></div>
+                  <Card className="p-6 md:p-8"><ProfileFields value={draft} onChange={setDraft} /></Card>
                   <Footer>
                     <span className="text-[12px] text-dim">{canNext0 ? "Looks good." : "Your name and at least one target title, please."}</span>
-                    <button className="hr-btn hr-btn-primary" disabled={!canNext0 || update.isPending} onClick={() => saveProfile(() => setStep(1))} data-testid="button-next-step">
+                    <Button disabled={!canNext0 || update.isPending} onClick={() => saveProfile(() => setStep(1))} data-testid="button-next-step">
                       {update.isPending ? "Saving..." : "Continue"} <ArrowRight size={14} />
-                    </button>
+                    </Button>
                   </Footer>
                 </>
               )}
@@ -131,10 +134,10 @@ export default function Onboarding() {
                   <Intro title="Upload your CV" sub="PDF or Word. You can add up to three versions (say, finance and strategy) and Hirely picks the best fit for each role. Your CV is only used to score and tailor your applications." />
                   <CvManager compact />
                   <Footer>
-                    <button className="hr-btn hr-btn-ghost" onClick={() => setStep(0)}><ArrowLeft size={14} /> Back</button>
-                    <button className="hr-btn hr-btn-primary" disabled={!cvs?.length} onClick={() => setStep(2)} data-testid="button-next-step">
+                    <Button variant="ghost" onClick={() => setStep(0)}><ArrowLeft size={14} /> Back</Button>
+                    <Button disabled={!cvs?.length} onClick={() => setStep(2)} data-testid="button-next-step">
                       {cvs?.length ? "Continue" : "Upload at least one CV"} <ArrowRight size={14} />
-                    </button>
+                    </Button>
                   </Footer>
                 </>
               )}
@@ -145,23 +148,23 @@ export default function Onboarding() {
                     {STARTERS.map((s, i) => {
                       const saved = existing.has(s.q.toLowerCase());
                       return (
-                        <div key={s.q} className="hr-card p-5">
+                        <Card key={s.q} className="p-5">
                           <div className="flex items-center justify-between gap-3">
                             <label htmlFor={`starter-${i}`} className="text-[14px] font-medium">{s.q}</label>
                             {saved && <span className="flex items-center gap-1 text-[11.5px] text-mint"><Check size={12} /> Saved</span>}
                           </div>
                           {!saved && (
-                            <input id={`starter-${i}`} className="hr-input mt-3" data-testid={`input-starter-${i}`} value={answers[s.q] ?? ""} onChange={(e) => setAnswers({ ...answers, [s.q]: e.target.value })} placeholder={s.ph} />
+                            <Input id={`starter-${i}`} className="mt-3" data-testid={`input-starter-${i}`} value={answers[s.q] ?? ""} onChange={(e) => setAnswers({ ...answers, [s.q]: e.target.value })} placeholder={s.ph} />
                           )}
-                        </div>
+                        </Card>
                       );
                     })}
                   </div>
                   <Footer>
-                    <button className="hr-btn hr-btn-ghost" onClick={() => setStep(1)}><ArrowLeft size={14} /> Back</button>
-                    <button className="hr-btn hr-btn-primary hr-btn-lg" disabled={busy} onClick={finish} data-testid="button-finish-onboarding">
+                    <Button variant="ghost" onClick={() => setStep(1)}><ArrowLeft size={14} /> Back</Button>
+                    <Button size="lg" disabled={busy} onClick={finish} data-testid="button-finish-onboarding">
                       {busy ? "Finishing…" : "Finish and find my matches"} <ArrowRight size={15} />
-                    </button>
+                    </Button>
                   </Footer>
                 </>
               )}

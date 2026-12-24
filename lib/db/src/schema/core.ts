@@ -100,9 +100,10 @@ export const jobsTable = pgTable(
   "jobs",
   {
     id: serial("id").primaryKey(),
-    employerId: integer("employer_id")
-      .notNull()
-      .references(() => employersTable.id, { onDelete: "cascade" }),
+    /** Null for a job a user added by hand. */
+    employerId: integer("employer_id").references(() => employersTable.id, { onDelete: "cascade" }),
+    /** Set for a job a user added by hand: only that user may see or score it. */
+    ownerUserId: integer("owner_user_id").references(() => usersTable.id, { onDelete: "cascade" }),
     source: text("source").notNull(),
     externalId: text("external_id").notNull(),
     company: text("company").notNull(),
@@ -121,6 +122,7 @@ export const jobsTable = pgTable(
     uniqueIndex("jobs_source_external_idx").on(t.source, t.externalId),
     index("jobs_active_idx").on(t.active),
     index("jobs_employer_idx").on(t.employerId),
+    index("jobs_owner_idx").on(t.ownerUserId),
   ],
 );
 
@@ -197,6 +199,8 @@ export const applicationsTable = pgTable(
     channel: text("channel").notNull().default("company_site"),
     notes: text("notes"),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
+    /** When to nudge the employer. Set automatically a week after submitting. */
+    followUpAt: timestamp("follow_up_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

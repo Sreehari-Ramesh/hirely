@@ -1,8 +1,10 @@
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { ArrowRight, Check, CircleHelp, Code2, FileCheck2, GraduationCap, HardDrive, IdCard, KeyRound, Megaphone, Scale, ScanSearch, ShieldCheck, Sparkles, X } from "lucide-react";
 import { GithubIcon, LogoMark, ScoreRing, Wordmark } from "@/components/hr";
 import { REPO_URL } from "@/lib/site";
+import { Button } from "@/components/ui/button";
 
 const rise = { initial: { opacity: 0, y: 16 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-60px" }, transition: { type: "spring" as const, stiffness: 260, damping: 30 } };
 
@@ -19,9 +21,9 @@ function Nav() {
           <a href="#faq" className="transition-colors hover:text-text">FAQ</a>
         </nav>
         <div className="flex items-center gap-2">
-          <a href={REPO_URL} target="_blank" rel="noreferrer" className="hr-btn hr-btn-ghost hr-btn-sm max-sm:!px-2" aria-label="Hirely on GitHub" data-testid="link-github"><GithubIcon size={16} /><span className="max-sm:hidden">GitHub</span></a>
-          <Link href="/sign-in" className="hr-btn hr-btn-ghost hr-btn-sm" data-testid="link-sign-in">Sign in</Link>
-          <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-sm max-md:!hidden" data-testid="link-sign-up">Get started</Link>
+          <Button asChild variant="ghost" size="sm" className="max-sm:!px-2"><a href={REPO_URL} target="_blank" rel="noreferrer" aria-label="Hirely on GitHub" data-testid="link-github"><GithubIcon size={16} /><span className="max-sm:hidden">GitHub</span></a></Button>
+          <Button asChild variant="ghost" size="sm"><Link href="/sign-in" data-testid="link-sign-in">Sign in</Link></Button>
+          <Button asChild size="sm" className="max-md:!hidden"><Link href="/sign-up" data-testid="link-sign-up">Get started</Link></Button>
         </div>
       </div>
     </header>
@@ -32,8 +34,8 @@ function MobileCta() {
   return (
     <div className="hr-tabbar fixed inset-x-0 bottom-0 z-40 border-t border-[#E2E8F0] md:hidden" data-testid="mobile-cta-bar">
       <div className="flex items-center gap-2 px-4 py-3">
-        <Link href="/sign-in" className="hr-btn hr-tap shrink-0" data-testid="link-mobile-sign-in">Sign in</Link>
-        <Link href="/sign-up" className="hr-btn hr-btn-primary hr-tap flex-1" data-testid="link-mobile-sign-up">Get started <ArrowRight size={15} /></Link>
+        <Button asChild variant="outline" className="hr-tap shrink-0"><Link href="/sign-in" data-testid="link-mobile-sign-in">Sign in</Link></Button>
+        <Button asChild className="hr-tap flex-1"><Link href="/sign-up" data-testid="link-mobile-sign-up">Get started <ArrowRight size={15} /></Link></Button>
       </div>
     </div>
   );
@@ -141,8 +143,8 @@ export default function Landing() {
               Hirely finds openings on employers' career sites, scores each one against your real CV, and prepares a tailored application you can send in one click. It never invents experience.
             </motion.p>
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/sign-up" className="hr-btn hr-btn-primary hr-btn-lg max-sm:w-full" data-testid="link-hero-sign-up">Get started <ArrowRight size={16} /></Link>
-              <a href={REPO_URL} target="_blank" rel="noreferrer" className="hr-btn hr-btn-lg max-sm:w-full" data-testid="link-hero-github"><GithubIcon size={17} /> View on GitHub</a>
+              <Button asChild size="lg" className="max-sm:w-full"><Link href="/sign-up" data-testid="link-hero-sign-up">Get started <ArrowRight size={16} /></Link></Button>
+              <Button asChild variant="outline" size="lg" className="max-sm:w-full"><a href={REPO_URL} target="_blank" rel="noreferrer" data-testid="link-hero-github"><GithubIcon size={17} /> View on GitHub</a></Button>
             </motion.div>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12.5px] text-[#64748B]">
               <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-[#059669]" /> No invented experience</span>
@@ -255,7 +257,7 @@ export default function Landing() {
                 </li>
               ))}
             </ul>
-            <a href={REPO_URL} target="_blank" rel="noreferrer" className="hr-btn hr-btn-primary hr-btn-lg mt-9 max-sm:w-full" data-testid="link-oss-github"><GithubIcon size={17} /> Get the code</a>
+            <Button asChild size="lg" className="mt-9 max-sm:w-full"><a href={REPO_URL} target="_blank" rel="noreferrer" data-testid="link-oss-github"><GithubIcon size={17} /> Get the code</a></Button>
           </motion.div>
           <motion.div {...rise} className="overflow-hidden rounded-[16px] bg-[#0F172A] text-[13px] shadow-[0_30px_80px_-30px_rgba(15,23,42,.5)]">
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5">
@@ -281,14 +283,14 @@ export default function Landing() {
       {/* FAQ */}
       <section id="faq" className="mx-auto max-w-[760px] px-5 py-20 md:px-8 md:py-24">
         <motion.h2 {...rise} className="text-center text-[32px] leading-[1.15] md:text-[42px]">Questions, answered</motion.h2>
-        <div className="mt-10 divide-y divide-[#EEF2F6] rounded-[14px] border border-[#E2E8F0] bg-white">
+        <Accordion type="single" collapsible className="mt-10 rounded-[14px] border border-[#E2E8F0] bg-white px-5">
           {faqs.map(([q, a]) => (
-            <details key={q} className="group px-5 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[15px] font-medium">{q}<span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#F1F5F9] text-[14px] text-dim transition-transform group-open:rotate-45">+</span></summary>
-              <p className="mt-2.5 pr-8 text-[14px] leading-relaxed text-[#475569]">{a}</p>
-            </details>
+            <AccordionItem key={q} value={q} className="border-[#EEF2F6] last:border-b-0">
+              <AccordionTrigger className="cursor-pointer text-left text-[15px] font-medium hover:no-underline">{q}</AccordionTrigger>
+              <AccordionContent className="pr-8 text-[14px] leading-relaxed text-[#475569]">{a}</AccordionContent>
+            </AccordionItem>
           ))}
-        </div>
+        </Accordion>
       </section>
 
       {/* CTA */}
@@ -299,7 +301,7 @@ export default function Landing() {
             <LogoMark size={48} />
             <h2 className="mt-7 max-w-xl text-[32px] leading-[1.15] md:text-[44px]">Find your next role, honestly.</h2>
             <p className="mt-4 max-w-md text-[14.5px] text-[#CBD5E1]">Upload your CV, choose your cities, and your first shortlist arrives at the next scan.</p>
-            <Link href="/sign-up" className="hr-btn hr-btn-lg mt-8 !border-white !bg-white !text-[#0F172A] hover:!bg-[#F1F5F9]" data-testid="link-footer-sign-up">Get started <ArrowRight size={15} /></Link>
+            <Button asChild variant="outline" size="lg" className="mt-8 !border-white !bg-white !text-[#0F172A] hover:!bg-[#F1F5F9]"><Link href="/sign-up" data-testid="link-footer-sign-up">Get started <ArrowRight size={15} /></Link></Button>
           </div>
         </motion.div>
         <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 text-[12px] text-dim">

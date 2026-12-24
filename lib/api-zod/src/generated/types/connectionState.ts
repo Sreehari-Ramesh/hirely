@@ -12,7 +12,6 @@ export type ConnectionState = typeof ConnectionState[keyof typeof ConnectionStat
 export const ConnectionState = {
   active: 'active',
   available_soon: 'available_soon',
-  not_in_plan: 'not_in_plan',
   connected: 'connected',
   disconnected: 'disconnected',
   needs_reauth: 'needs_reauth',

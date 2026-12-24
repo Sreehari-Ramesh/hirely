@@ -5,6 +5,7 @@ import { ShieldCheck } from "lucide-react";
 import { useListQuestions, getListQuestionsQueryKey, type ListQuestionsStatus } from "@workspace/api-client-react";
 import { Empty, ErrorState, PageHeader, Segmented, SkelCards } from "@/components/hr";
 import { QuestionCard } from "@/components/question-card";
+import { Button } from "@/components/ui/button";
 
 export default function Pending() {
   const [status, setStatus] = useState<ListQuestionsStatus>("open");
@@ -15,7 +16,7 @@ export default function Pending() {
         eyebrow="Questions"
         title={<>A few things <span className="serif text-sand">only you know</span>.</>}
         sub="Answer once. Save it to your bank and the agent reuses it word for word, without guessing."
-        actions={<Link href="/app/profile" className="hr-btn hr-btn-sm" data-testid="link-answers-bank">Answers bank</Link>}
+        actions={<Button asChild variant="outline" size="sm"><Link href="/app/profile" data-testid="link-answers-bank">Answers bank</Link></Button>}
       />
       <div className="mb-6">
         <Segmented testId="tabs-questions" value={status} onChange={setStatus} options={[{ value: "open", label: "Open" }, { value: "answered", label: "Answered" }]} />

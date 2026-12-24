@@ -4,11 +4,20 @@ Hirely is an AI job agent for job seekers in the UAE. Twice a day, at 09:00 and 
 
 Scoring is met / partial / gap per requirement, with the evidence quoted from your CV. Must-haves weigh 70%, nice-to-haves 30%.
 
+## What it does
+
+- **Browse jobs.** Every open UAE role from the career boards in one searchable list, sorted by how well it fits your targets.
+- **Add any job.** Paste one from LinkedIn, Bayt or WhatsApp. It stays private to you, and can be scored, tailored and tracked like the rest.
+- **Track applications.** A board from Ready to Offer, with notes and CSV export. A week after you submit, Hirely reminds you to follow up and writes the message.
+- **Write, never send without you.** Tailored CVs, cover letters and email drafts you review first. Unattended sending exists but is off by default.
+- **Prepare.** Interview practice, skill-gap insights and a portfolio built from your own facts.
+- **Move fast.** Press Cmd+K (Ctrl+K on Windows) to jump to any page, job or application.
+
 ## What's in this repository
 
 | Path | What it is |
 | --- | --- |
-| `artifacts/web` | Web app: React, Vite, Tailwind, Clerk sign-in |
+| `artifacts/web` | Web app: React, Vite, Tailwind, shadcn/ui, Clerk sign-in |
 | `artifacts/api-server` | API server: Node, Express 5, Drizzle, OpenAI, Resend |
 | `artifacts/mobile` | Android and iOS app: Expo, React Native, expo-router |
 | `lib/api-spec` | OpenAPI contract, the single source of truth for the API |
@@ -28,14 +37,13 @@ docker run -d --name hirely-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_D
 pnpm --filter @workspace/db run push
 ```
 
-Run the API and the web app in two terminals:
+Start the API and the web app together:
 
 ```bash
-set -a; . ./.env; set +a; PORT=8080 pnpm --filter @workspace/api-server run dev
-set -a; . ./.env; set +a; PORT=5173 BASE_PATH=/ pnpm --filter @workspace/web run dev
+pnpm dev
 ```
 
-Open http://localhost:5173. The web dev server proxies `/api` to port 8080.
+Open http://localhost:5175. The API runs on port 8090; set `HIRELY_API_PORT` or `HIRELY_WEB_PORT` to change either.
 
 Mobile: `cd artifacts/mobile && EXPO_PUBLIC_DOMAIN=<api host> EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_... pnpm exec expo start`
 
@@ -71,10 +79,15 @@ Safeguards on the unattended path: a daily cap; a second opening at the same emp
 ```bash
 pnpm run typecheck                          # all packages
 pnpm --filter @workspace/api-server test    # API tests
+DATABASE_URL=postgres://.../hirely_test pnpm --filter @workspace/api-server run smoke   # every API route, with a mock AI
 pnpm --filter @workspace/api-spec run codegen   # after editing lib/api-spec/openapi.yaml
 ```
 
-Local preview without signing in: start the API with `LOCAL_PREVIEW_USER_ID=<user id>` and the web app with `VITE_LOCAL_PREVIEW=1`. It only answers requests from this machine and never runs in production.
+The smoke test needs a separate database whose name ends in `_test`; create its tables first with `pnpm --filter @workspace/db run push`.
+
+Upgrading an existing database: run `pnpm --filter @workspace/db run push`, or apply the new files in `docs/migrations` in order.
+
+Local preview without signing in: `pnpm dev --preview`, then open http://localhost:5174. It uses the account with id 1; set `LOCAL_PREVIEW_USER_ID` to use another. It only answers requests from this machine and never runs in production.
 
 ## License
 

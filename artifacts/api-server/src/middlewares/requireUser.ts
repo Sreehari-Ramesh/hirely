@@ -10,6 +10,8 @@ declare global {
   namespace Express {
     interface Request {
       user?: User;
+      /** True when this request uses the no-login local demo instead of a session. */
+      isLocalPreview?: boolean;
     }
   }
 }
@@ -37,6 +39,7 @@ export async function requireUser(req: Request, res: Response, next: NextFunctio
         return;
       }
       req.user = previewUser;
+      req.isLocalPreview = true;
       next();
     } catch (err) {
       next(err);

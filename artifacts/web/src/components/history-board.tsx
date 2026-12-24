@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { ExternalLink } from "lucide-react";
 import { CompanyBadge } from "@/components/hr";
+import { Button } from "@/components/ui/button";
 
 export type HistoryItem = {
   matchId: number;
@@ -63,7 +64,7 @@ export function HistoryBoard() {
       <div className="mb-3 flex items-end justify-between gap-3">
         <div>
           <div className="eyebrow">Hunt history</div>
-          <h2 className="mt-1 text-[22px]">{total} roles, 14 Oct – 10 Nov 2026</h2>
+          <h2 className="mt-1 text-[22px]">{total} earlier roles</h2>
         </div>
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
@@ -91,9 +92,9 @@ export function HistoryBoard() {
               <div className="text-[12px] font-medium">{item.status}</div>
               <div className="mono text-[12px] text-dim">{item.score == null ? "Not scored" : `${item.score}`}</div>
             </div>
-            <a href={item.url} target="_blank" rel="noreferrer" className="hr-btn hr-btn-sm" aria-label="Open posting">
-              <ExternalLink size={12} />
-            </a>
+            {item.url && <Button asChild variant="outline" size="icon-sm"><a href={item.url} target="_blank" rel="noreferrer" aria-label="Open posting">
+              <ExternalLink />
+            </a></Button>}
           </article>
         ))}
       </div>

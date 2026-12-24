@@ -1,7 +1,8 @@
+import { Progress } from "@/components/ui/progress";
 import { useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
-import { Activity, ArrowUpRight, BriefcaseBusiness, Check, CheckCheck, ChevronRight, CircleHelp, Clock3, FileText, LoaderCircle, Play, Radar, Send, Trophy, UserRound, X } from "lucide-react";
+import { Activity, ArrowUpRight, BellRing, BriefcaseBusiness, Check, CheckCheck, ChevronRight, CircleHelp, Clock3, FileText, LoaderCircle, Play, Radar, Send, Trophy, UserRound, X } from "lucide-react";
 import {
   useGetDashboardSummary,
   useListActivity,
@@ -17,6 +18,7 @@ import { ago, countdown, gulfDateTime, gulfHour, gulfTime, gulfToday } from "@/l
 import { useRefresh, errMsg, errStatus } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const kindIcon: Record<ActivityItemKind, typeof Activity> = {
   run: Radar, match: CheckCheck, approval: Check, skip: X, question: CircleHelp, application: Send, cv: FileText, profile: UserRound,
@@ -84,9 +86,9 @@ export default function Today() {
               <Clock3 size={14} />
               {running ? "Scanning now" : s.agentPaused ? "Paused" : s.scheduleEnabled === false ? "Schedule off" : <>Next scan in <span className="mono font-medium text-text">{countdown(s.nextRunAt, now)}</span></>}
             </div>
-            <button className="hr-btn hr-btn-primary" onClick={run} disabled={running || startRun.isPending || s.agentPaused} data-testid="button-run-now">
+            <Button onClick={run} disabled={running || startRun.isPending || s.agentPaused} data-testid="button-run-now">
               {running ? <LoaderCircle size={14} className="animate-spin" /> : <Play size={13} />} {startRun.isPending ? "Starting…" : running ? "Scanning…" : "Run now"}
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -106,13 +108,24 @@ export default function Today() {
           </motion.div>
 
           {running && (
-            <div className="hr-card hr-rise mt-4 flex items-center gap-4 border-[#D6E0FF] bg-[#F5F8FF] p-5" data-testid="card-run">
+            <Card className="hr-rise mt-4 flex items-center gap-4 border-[#D6E0FF] bg-[#F5F8FF] p-5" data-testid="card-run">
               <RunRing size={44} label={<Radar size={16} className="text-[#2B50E8]" />} />
               <div className="flex-1">
                 <div className="text-[14.5px] font-medium">Scanning career sites</div>
                 <div className="text-[12.5px] text-dim">Scoring each new role against your CV. New matches appear here as soon as the scan finishes.</div>
               </div>
-            </div>
+            </Card>
+          )}
+
+          {s.followUpsDue > 0 && (
+            <Link href="/app/applications" className="hr-card hr-hover hr-rise mt-4 flex items-center gap-4 !border-[#FDE68A] !bg-[#FFFBEB] p-4 md:p-5" data-testid="card-follow-ups">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FEF3C7] text-[#92400E]"><BellRing size={18} /></span>
+              <span className="flex-1">
+                <span className="block text-[14.5px] font-medium">{s.followUpsDue} follow-up{s.followUpsDue === 1 ? "" : "s"} due</span>
+                <span className="block text-[12.5px] text-[#78350F]">No reply yet. A short, polite note is ready for each one.</span>
+              </span>
+              <ChevronRight size={17} className="text-[#92400E]" />
+            </Link>
           )}
 
           {!checklistDone && (
@@ -123,7 +136,7 @@ export default function Today() {
                   <p className="mt-0.5 text-[12.5px] text-dim">{s.setupChecklist.length - doneCount} step{s.setupChecklist.length - doneCount === 1 ? "" : "s"} left to get the most out of Hirely</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="h-1.5 w-32 overflow-hidden rounded-full bg-[#EEF2F6]"><div className="h-full rounded-full bg-[#2B50E8] transition-[width]" style={{ width: `${(doneCount / s.setupChecklist.length) * 100}%` }} /></div>
+                  <Progress className="h-1.5 w-32" value={(doneCount / s.setupChecklist.length) * 100} aria-label="Setup progress" />
                   <span className="mono text-[12px] text-dim">{doneCount}/{s.setupChecklist.length}</span>
                 </div>
               </div>

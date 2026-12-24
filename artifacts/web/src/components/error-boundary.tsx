@@ -4,6 +4,7 @@ import {
   type ErrorInfo,
   type ReactNode,
 } from 'react';
+import { Button } from "@/components/ui/button";
 
 export interface ErrorFallbackProps {
   error: Error;
@@ -52,13 +53,12 @@ function DefaultFallback({ error, resetError }: ErrorFallbackProps) {
             {error.message || String(error)}
           </pre>
         ) : null}
-        <button
-          type="button"
+        <Button
           onClick={resetError}
-          className="mt-4 hr-btn hr-btn-dark"
+          variant="dark" className="mt-4"
         >
           Try again
-        </button>
+        </Button>
       </div>
     </div>
   );

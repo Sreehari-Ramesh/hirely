@@ -135,6 +135,7 @@ export function serializeApplication(a: ApplicationRow, m: MatchRow, j: JobRow, 
     channel: a.channel,
     notes: a.notes,
     submittedAt: iso(a.submittedAt),
+    followUpAt: iso(a.followUpAt),
     updatedAt: a.updatedAt.toISOString(),
     createdAt: a.createdAt.toISOString(),
   };

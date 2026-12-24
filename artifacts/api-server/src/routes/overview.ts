@@ -12,7 +12,7 @@ import {
   questionsTable,
   runsTable,
 } from "@workspace/db";
-import { and, desc, eq, gte, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import {
   GetDashboardSummaryResponse,
   ListActivityQueryParams,
@@ -52,8 +52,6 @@ router.get("/connections", async (req, res) => {
         gte(applicationsTable.submittedAt, startOfGulfDay()),
       ),
     );
-  const portalState = (key: string) =>
-    user.plan === "all" || user.selectedPortal === key ? "available_soon" : "not_in_plan";
   const mailboxes = await publicMailboxes(drizzleMailboxStore, user.id);
   const mailboxOf = (provider: "gmail" | "outlook") => mailboxes.find((m) => m.provider === provider);
   const linkedin = readLinkedInConfig(process.env, user.minMatchScore);
@@ -110,7 +108,7 @@ router.get("/connections", async (req, res) => {
       key: "indeed",
       name: "Indeed UAE",
       description: "Applications you approve, sent from your own Indeed session.",
-      state: portalState("indeed"),
+      state: "available_soon",
       stage: 3,
       mode: "approve",
       usedToday: 0,
@@ -120,7 +118,7 @@ router.get("/connections", async (req, res) => {
       key: "naukrigulf",
       name: "Naukrigulf",
       description: "Applications you approve, sent from your own Naukrigulf session.",
-      state: portalState("naukrigulf"),
+      state: "available_soon",
       stage: 3,
       mode: "approve",
       usedToday: 0,
@@ -130,7 +128,7 @@ router.get("/connections", async (req, res) => {
       key: "bayt",
       name: "Bayt",
       description: "Applications you approve, sent from your own Bayt session.",
-      state: portalState("bayt"),
+      state: "available_soon",
       stage: 3,
       mode: "approve",
       usedToday: 0,
@@ -198,6 +196,7 @@ router.get("/dashboard/summary", async (req, res) => {
     [{ averageScore }],
     appCounts,
     [{ n: submittedThisWeek }],
+    [{ n: followUpsDue }],
     [{ n: openQuestions }],
     [{ n: cvCount }],
     [{ n: answerCount }],
@@ -227,11 +226,21 @@ router.get("/dashboard/summary", async (req, res) => {
       .where(and(eq(applicationsTable.userId, uid), gte(applicationsTable.submittedAt, weekAgo))),
     db
       .select({ n: count })
+      .from(applicationsTable)
+      .where(
+        and(
+          eq(applicationsTable.userId, uid),
+          eq(applicationsTable.status, "submitted"),
+          lte(applicationsTable.followUpAt, new Date()),
+        ),
+      ),
+    db
+      .select({ n: count })
       .from(questionsTable)
       .where(and(eq(questionsTable.userId, uid), eq(questionsTable.status, "open"))),
     db.select({ n: count }).from(cvsTable).where(eq(cvsTable.userId, uid)),
     db.select({ n: count }).from(answersTable).where(eq(answersTable.userId, uid)),
-    db.select({ n: count }).from(jobsTable).where(eq(jobsTable.active, true)),
+    db.select({ n: count }).from(jobsTable).where(and(eq(jobsTable.active, true), isNull(jobsTable.ownerUserId))),
     db.select({ n: count }).from(employersTable),
     db.select().from(runsTable).where(eq(runsTable.userId, uid)).orderBy(desc(runsTable.startedAt)).limit(1),
     isRunInProgress(uid),
@@ -255,6 +264,7 @@ router.get("/dashboard/summary", async (req, res) => {
       needsAnswer: openQuestions,
       readyToSubmit: byApp.ready ?? 0,
       submittedThisWeek,
+      followUpsDue,
       interviews: interviewsOrLater,
       totalApplications,
       averageScore,
@@ -311,7 +321,7 @@ router.get("/runs", async (req, res) => {
 });
 
 router.post("/runs", async (req, res) => {
-  if (process.env.LOCAL_PREVIEW_USER_ID?.trim()) {
+  if (req.isLocalPreview) {
     res.status(409).json({ error: "Local preview does not scan employers or send mail." });
     return;
   }

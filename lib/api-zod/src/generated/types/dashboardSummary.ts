@@ -16,6 +16,7 @@ export interface DashboardSummary {
   needsAnswer: number;
   readyToSubmit: number;
   submittedThisWeek: number;
+  followUpsDue: number;
   interviews: number;
   totalApplications: number;
   /** @nullable */

@@ -2,10 +2,13 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCreateAnswer, useDeleteAnswer, useListAnswers, useUpdateAnswer, type Answer, type AnswerCategory } from "@workspace/api-client-react";
-import { Chip, Empty, ErrorState, Field, SkelCards } from "@/components/hr";
+import { Chip, Empty, ErrorState, Field, SkelCards, OptionSelect } from "@/components/hr";
 import { answerCategoryLabel, ago } from "@/lib/format";
 import { useRefresh, errMsg } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 type Draft = { question: string; answer: string; category: AnswerCategory };
 
@@ -14,22 +17,20 @@ function AnswerForm({ initial, onCancel, onSave, pending }: { initial: Draft; on
   return (
     <div className="grid gap-3">
       <Field label="Question">
-        <input className="hr-input" data-testid="input-answer-question" value={d.question} onChange={(e) => setD({ ...d, question: e.target.value })} placeholder="e.g. Do you hold a valid UAE driving licence?" />
+        <Input data-testid="input-answer-question" value={d.question} onChange={(e) => setD({ ...d, question: e.target.value })} placeholder="e.g. Do you hold a valid UAE driving licence?" />
       </Field>
       <Field label="Your answer">
-        <textarea className="hr-input" rows={3} data-testid="input-answer-text" value={d.answer} onChange={(e) => setD({ ...d, answer: e.target.value })} placeholder="Exactly what you would say. The agent uses it word for word." />
+        <Textarea rows={3} data-testid="input-answer-text" value={d.answer} onChange={(e) => setD({ ...d, answer: e.target.value })} placeholder="Exactly what you would say. The agent uses it word for word." />
       </Field>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <Field label="Category" className="min-w-[200px]">
-          <select className="hr-input" data-testid="select-answer-category" value={d.category} onChange={(e) => setD({ ...d, category: e.target.value as AnswerCategory })}>
-            {Object.entries(answerCategoryLabel).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-          </select>
+          <OptionSelect<AnswerCategory> testId="select-answer-category" value={d.category} onChange={(v) => setD({ ...d, category: v })} options={Object.entries(answerCategoryLabel).map(([k, v]) => ({ value: k as AnswerCategory, label: v }))} />
         </Field>
         <div className="flex gap-2">
-          <button className="hr-btn hr-btn-ghost" onClick={onCancel}>Cancel</button>
-          <button className="hr-btn hr-btn-primary" disabled={pending || !d.question.trim() || !d.answer.trim()} onClick={() => onSave({ ...d, question: d.question.trim(), answer: d.answer.trim() })} data-testid="button-save-answer">
+          <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+          <Button disabled={pending || !d.question.trim() || !d.answer.trim()} onClick={() => onSave({ ...d, question: d.question.trim(), answer: d.answer.trim() })} data-testid="button-save-answer">
             {pending ? "Saving..." : "Save answer"}
-          </button>
+          </Button>
         </div>
       </div>
     </div>
@@ -46,7 +47,7 @@ export function AnswersBank() {
     <div className="grid gap-4">
       <div className="flex items-center justify-between">
         <p className="text-[12.5px] text-dim">Facts only you can confirm. The agent reuses them and never guesses beyond them.</p>
-        {!adding && <button className="hr-btn hr-btn-sm" onClick={() => setAdding(true)} data-testid="button-add-answer"><Plus size={14} /> Add answer</button>}
+        {!adding && <Button variant="outline" size="sm" onClick={() => setAdding(true)} data-testid="button-add-answer"><Plus size={14} /> Add answer</Button>}
       </div>
       <AnimatePresence>
         {adding && (
@@ -91,16 +92,16 @@ function AnswerRow({ a }: { a: Answer }) {
           <div className="flex items-start justify-between gap-3">
             <Chip>{answerCategoryLabel[a.category]}</Chip>
             <div className="flex gap-1">
-              <button className="hr-btn hr-btn-sm hr-btn-ghost" onClick={() => setEdit(true)} data-testid={`button-edit-answer-${a.id}`} aria-label="Edit"><Pencil size={13} /></button>
-              <button
-                className="hr-btn hr-btn-sm hr-btn-ghost hover:!text-rose"
+              <Button variant="ghost" size="sm" onClick={() => setEdit(true)} data-testid={`button-edit-answer-${a.id}`} aria-label="Edit"><Pencil size={13} /></Button>
+              <Button
+                variant="ghost" size="sm" className="hover:!text-rose"
                 disabled={del.isPending}
                 onClick={() => del.mutate({ id: a.id }, { onSuccess: () => refresh("answers"), onError: (e) => toast({ title: "Could not delete", description: errMsg(e) }) })}
                 data-testid={`button-delete-answer-${a.id}`}
                 aria-label="Delete"
               >
                 <Trash2 size={13} />
-              </button>
+              </Button>
             </div>
           </div>
           <div className="mt-3 text-[13.5px] font-medium">{a.question}</div>

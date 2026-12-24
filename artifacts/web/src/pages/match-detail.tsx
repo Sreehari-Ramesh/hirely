@@ -1,12 +1,14 @@
+import { EmailDraftButton } from "@/components/email-draft-button";
 import { useState, type ReactNode } from "react";
 import { Link, useParams } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Check, ExternalLink, FileCheck2, MapPin, MessageSquareText, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, FileCheck2, LoaderCircle, MapPin, MessageSquareText, Sparkles, X } from "lucide-react";
 import {
   useApproveMatch,
   useBuildApplicationKit,
   useGetMatch,
   usePrepareInterview,
+  useScoreJob,
   useSkipMatch,
   useTailorMatch,
   getGetMatchQueryKey,
@@ -24,6 +26,8 @@ import { ago, gulfDateTime, sourceLabel, workModeLabel } from "@/lib/format";
 import { useRefresh, errMsg, errStatus } from "@/lib/api";
 import { useToast } from "@/hooks/use-toast";
 import { HistoryNote } from "@/components/history-board";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const TAILOR_STEPS = ["Re-reading your CV", "Ordering experience for this role", "Rewriting bullets you can back up", "Writing the cover letter", "Truth-checking every line"];
 const KIT_STEPS = ["Reading the posting's form questions", "Looking up your answers bank", "Pulling facts from your CV and profile", "Marking anything it cannot know", "Checking ATS keywords"];
@@ -42,6 +46,7 @@ export default function MatchDetailPage() {
   const prep = usePrepareInterview();
   const approve = useApproveMatch();
   const skip = useSkipMatch();
+  const score = useScoreJob();
   const refresh = useRefresh();
   const { toast } = useToast();
   const [tab, setTab] = useState<Tab>("evidence");
@@ -53,7 +58,7 @@ export default function MatchDetailPage() {
   const prepS = useElapsed(prep.isPending);
 
   if (!valid || (q.isError && errStatus(q.error) === 404)) {
-    return <Empty title="That match has moved on." body="It may have been removed after a re-scan." action={<Link href="/app/approvals" className="hr-btn">Back to approvals</Link>} />;
+    return <Empty title="That match has moved on." body="It may have been removed after a re-scan." action={<Button asChild variant="outline"><Link href="/app/approvals">Back to approvals</Link></Button>} />;
   }
   if (q.isError) return <ErrorState onRetry={() => q.refetch()} />;
   const m = q.data;
@@ -82,6 +87,7 @@ export default function MatchDetailPage() {
     }),
     onError: (e) => toast({ title: "Could not tailor this one", description: errMsg(e) }),
   });
+  const doScore = () => score.mutate({ id: m.job.id }, { onSuccess: () => { refresh("match", "matches", "jobs", "applications", "questions", "summary", "insights"); toast({ title: "Scored", description: "The evidence tab shows each requirement." }); }, onError: (e) => toast({ title: "Could not score this job", description: errMsg(e) }) });
   const doKit = () => kit.mutate({ id }, { onSuccess: onDetail("Application kit ready", "Check the answers marked No info before you apply."), onError: (e) => toast({ title: "Could not build the kit", description: errMsg(e) }) });
   const doPrep = () => prep.mutate({ id }, { onSuccess: onDetail("Interview prep ready", "Built from your real experience."), onError: (e) => toast({ title: "Could not prepare", description: errMsg(e) }) });
   const doApprove = () =>
@@ -99,7 +105,7 @@ export default function MatchDetailPage() {
 
   return (
     <div>
-      <Link href="/app/approvals" className="no-print mb-5 hidden items-center lg:inline-flex gap-1.5 text-[11px] text-dim hover:text-text" data-testid="link-back-approvals"><ArrowLeft size={13} /> Approvals</Link>
+      <Link href="/app/approvals" className="no-print mb-5 hidden items-center lg:inline-flex gap-1.5 text-[11px] text-dim hover:text-text" data-testid="link-back-approvals"><ArrowLeft size={13} /> Matches</Link>
       <HistoryNote matchId={id} />
 
       <div className="hr-shell no-print hr-rise">
@@ -122,7 +128,7 @@ export default function MatchDetailPage() {
               <div className="mt-3 flex flex-wrap gap-1.5">
                 <Chip>{sourceLabel[m.job.source]}</Chip>
                 {m.cvLabel && <Chip>CV · {m.cvLabel}</Chip>}
-                <Chip>{m.scoredBy === "ai" ? "AI scored" : "Keyword scored"}</Chip>
+                <Chip>{m.scoredBy === "ai" ? "AI scored" : m.scoredBy === "none" ? "Not scored" : "Keyword scored"}</Chip>
                 <Chip testId="chip-match-status" bg={m.status === "approved" ? "#E3F7EE" : m.status === "needs_answer" ? "#EAF0FF" : undefined}>
                   {m.status === "needs_answer" ? "Needs your answer" : m.status[0].toUpperCase() + m.status.slice(1)}
                 </Chip>
@@ -131,19 +137,25 @@ export default function MatchDetailPage() {
             <ScoreRing score={m.score} size={88} stroke={6} />
           </div>
           <p className="mt-6 max-w-3xl text-[15px] leading-relaxed">{m.verdict}</p>
-          <LowFitNote score={m.score} pending={tailor.isPending || approve.isPending} onApply={doTailorApply} />
+          {m.scoredBy === "none" ? (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D6E0FF] bg-[#F5F8FF] p-4" data-testid="card-unscored">
+              <p className="text-[13.5px] text-[#334155]">You tracked this job without scoring it. Score it to see how your CV lines up.</p>
+              <Button size="sm" onClick={doScore} disabled={score.isPending} data-testid="button-score-match">{score.isPending ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {score.isPending ? "Scoring…" : "Score against my CV"}</Button>
+            </div>
+          ) : <LowFitNote score={m.score} pending={tailor.isPending || approve.isPending} onApply={doTailorApply} />}
           <div className="mt-4"><PrepFlags m={m} /></div>
           <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-5">
-            <a href={m.job.url} target="_blank" rel="noreferrer" className="hr-btn hr-btn-outline" data-testid="link-original-posting">Original posting <ExternalLink size={13} /></a>
+            {m.job.url && <Button asChild variant="outline"><a href={m.job.url} target="_blank" rel="noreferrer" data-testid="link-original-posting">Original posting <ExternalLink /></a></Button>}
+            <EmailDraftButton matchId={m.id} company={m.job.company} />
             <div className="ml-auto flex items-center gap-2">
               <AnimatePresence>{approvedFlash && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><CheckBurst size={36} /></motion.span>}</AnimatePresence>
               {m.status !== "skipped" && m.status !== "approved" && (
-                <button className="hr-btn" onClick={() => setSkipOpen((o) => !o)} data-testid="button-skip"><X size={14} /> Skip</button>
+                <Button variant="outline" onClick={() => setSkipOpen((o) => !o)} data-testid="button-skip"><X size={14} /> Skip</Button>
               )}
               {m.status !== "approved" ? (
-                <button className="hr-btn hr-btn-primary" onClick={doApprove} disabled={approve.isPending} data-testid="button-approve"><Check size={14} /> {approve.isPending ? "Approving" : "Approve"}</button>
+                <Button onClick={doApprove} disabled={approve.isPending} data-testid="button-approve"><Check size={14} /> {approve.isPending ? "Approving" : "Approve"}</Button>
               ) : (
-                <Link href="/app/applications" className="hr-btn hr-btn-mint" data-testid="link-tracker"><Check size={14} /> In your tracker</Link>
+                <Button asChild variant="success"><Link href="/app/applications" data-testid="link-tracker"><Check size={14} /> In your tracker</Link></Button>
               )}
             </div>
           </div>
@@ -151,8 +163,8 @@ export default function MatchDetailPage() {
             {skipOpen && (
               <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                  <input className="hr-input" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Optional: why skip? (e.g. too junior, wrong emirate)" data-testid="input-skip-reason" />
-                  <button className="hr-btn hr-btn-dark" onClick={doSkip} disabled={skip.isPending} data-testid="button-confirm-skip">{skip.isPending ? "Skipping" : "Skip role"}</button>
+                  <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Optional: why skip? (e.g. too junior, wrong emirate)" data-testid="input-skip-reason" />
+                  <Button variant="dark" onClick={doSkip} disabled={skip.isPending} data-testid="button-confirm-skip">{skip.isPending ? "Skipping" : "Skip role"}</Button>
                 </div>
               </motion.div>
             )}
@@ -201,7 +213,7 @@ export default function MatchDetailPage() {
               icon={<Sparkles size={16} />}
               title="Tailored CV and cover letter"
               sub="Reordered and reworded for this role. Built only from your CV and answers bank."
-              action={<button className="hr-btn hr-btn-sm hr-btn-primary" onClick={doTailor} disabled={aiBusy} data-testid="button-tailor"><Sparkles size={13} /> {tailor.isPending ? "Writing..." : m.tailoredCv ? "Rewrite" : "Tailor CV"}</button>}
+              action={<Button size="sm" onClick={doTailor} disabled={aiBusy} data-testid="button-tailor"><Sparkles size={13} /> {tailor.isPending ? "Writing..." : m.tailoredCv ? "Rewrite" : "Tailor CV"}</Button>}
             >
               {tailor.isPending ? <AiProgress steps={TAILOR_STEPS} elapsed={tailorS} /> : m.tailoredCv || m.coverNote ? (
                 <div className="grid gap-6">
@@ -220,7 +232,7 @@ export default function MatchDetailPage() {
               icon={<FileCheck2 size={16} />}
               title="Application kit"
               sub={noInfo > 0 ? `${noInfo} question${noInfo === 1 ? "" : "s"} need your own answer. They are marked in pink.` : "Form answers with their source, cover letter and keyword check."}
-              action={<button className="hr-btn hr-btn-sm hr-btn-primary" onClick={doKit} disabled={aiBusy} data-testid="button-build-kit"><FileCheck2 size={13} /> {kit.isPending ? "Building..." : m.hasKit ? "Rebuild kit" : "Build application kit"}</button>}
+              action={<Button size="sm" onClick={doKit} disabled={aiBusy} data-testid="button-build-kit"><FileCheck2 size={13} /> {kit.isPending ? "Building..." : m.hasKit ? "Rebuild kit" : "Build application kit"}</Button>}
             >
               {kit.isPending ? <AiProgress steps={KIT_STEPS} elapsed={kitS} /> : m.hasKit || m.formAnswers.length || m.keywords.length ? (
                 <div className="grid gap-7">
@@ -237,7 +249,7 @@ export default function MatchDetailPage() {
               icon={<MessageSquareText size={16} />}
               title="Interview prep"
               sub="A 30-second intro, talking points, likely questions and what to ask them."
-              action={<button className="hr-btn hr-btn-sm hr-btn-primary" onClick={doPrep} disabled={aiBusy} data-testid="button-prepare-interview"><MessageSquareText size={13} /> {prep.isPending ? "Preparing..." : m.interviewPrep ? "Prepare again" : "Prepare for interview"}</button>}
+              action={<Button size="sm" onClick={doPrep} disabled={aiBusy} data-testid="button-prepare-interview"><MessageSquareText size={13} /> {prep.isPending ? "Preparing..." : m.interviewPrep ? "Prepare again" : "Prepare for interview"}</Button>}
             >
               {prep.isPending ? <AiProgress steps={PREP_STEPS} elapsed={prepS} /> : m.interviewPrep ? <InterviewPrepView prep={m.interviewPrep} /> : <Nothing body="Got a call booked? Hirely prepares you from your real experience, not a script." />}
             </Panel>
@@ -247,7 +259,7 @@ export default function MatchDetailPage() {
             <Card className="p-6 md:p-8">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <span className="eyebrow">Job description</span>
-                <span className="text-[11.5px] text-dim">found {gulfDateTime(m.createdAt)} · <a href={m.job.url} target="_blank" rel="noreferrer" className="underline decoration-pink underline-offset-4 hover:text-pink-deep" data-testid="link-posting-inline">open original</a></span>
+                <span className="text-[11.5px] text-dim">found {gulfDateTime(m.createdAt)}{m.job.url && <> · <a href={m.job.url} target="_blank" rel="noreferrer" className="underline decoration-pink underline-offset-4 hover:text-pink-deep" data-testid="link-posting-inline">open original</a></>}</span>
               </div>
               <div className="max-w-3xl whitespace-pre-line text-[13.5px] leading-relaxed text-[#334155]" data-testid="text-description">{m.description || "No description provided by the employer."}</div>
             </Card>

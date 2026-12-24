@@ -4,34 +4,26 @@ import { cn } from '@/lib/utils';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0' +
-    ' hover-elevate active-elevate-2',
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border text-[13.5px] font-medium transition-[color,background-color,border-color,box-shadow,transform] duration-150 active:scale-[.98] disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default:
-          // no hover, and add primary border
-          'bg-primary text-primary-foreground border border-primary-border',
-        destructive:
-          'bg-destructive text-destructive-foreground shadow-sm border-destructive-border',
-        outline:
-          // Shows the background color of whatever card / sidebar / accent background it is inside of.
-          // Inherits the current text color. Uses shadow-xs. no shadow on active
-          // No hover state
-          ' border [border-color:var(--button-outline)] shadow-xs active:shadow-none ',
-        secondary:
-          // border, no hover, no shadow, secondary border.
-          'border bg-secondary text-secondary-foreground border border-secondary-border ',
-        // no hover, transparent border
-        ghost: 'border border-transparent',
-        link: 'text-primary underline-offset-4 hover:underline',
+          'border-primary bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,.18),0_1px_2px_rgba(43,80,232,.35)] hover:border-[#1F3FC4] hover:bg-[#1F3FC4]',
+        success: 'border-[#047857] bg-[#047857] text-white shadow-xs hover:border-[#065F46] hover:bg-[#065F46]',
+        destructive: 'border-destructive bg-destructive text-destructive-foreground shadow-xs hover:border-[#BE123C] hover:bg-[#BE123C]',
+        dark: 'border-foreground bg-foreground text-background shadow-xs hover:bg-[#334155]',
+        outline: 'border-input bg-card text-foreground shadow-xs hover:border-[#B6C2D1] hover:bg-secondary',
+        secondary: 'border-transparent bg-secondary text-secondary-foreground hover:bg-[#E2E8F0]',
+        ghost: 'border-transparent text-[#334155] hover:bg-foreground/5 hover:text-foreground',
+        link: 'border-transparent text-primary underline-offset-4 hover:underline',
       },
       size: {
-        // changed sizes
-        default: 'min-h-9 px-4 py-2',
-        sm: 'min-h-8 rounded-md px-3 text-xs',
-        lg: 'min-h-10 rounded-md px-8',
-        icon: 'h-9 w-9',
+        default: 'h-[38px] px-3.5 max-lg:min-h-11',
+        sm: "h-8 gap-1.5 rounded-md px-2.5 text-[12.5px] max-lg:min-h-9 [&_svg:not([class*='size-'])]:size-3.5",
+        lg: 'h-[46px] rounded-xl px-5.5 text-[15px]',
+        icon: 'size-[38px] max-lg:size-11',
+        'icon-sm': "size-8 rounded-md max-lg:size-9 [&_svg:not([class*='size-'])]:size-3.5",
       },
     },
     defaultVariants: {
@@ -48,12 +40,13 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, type, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button';
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
+        type={asChild ? type : (type ?? 'button')}
         {...props}
       />
     );

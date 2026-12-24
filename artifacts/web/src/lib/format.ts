@@ -75,6 +75,7 @@ export const sourceLabel: Record<string, string> = {
   indeed: "Indeed",
   naukrigulf: "Naukrigulf",
   bayt: "Bayt",
+  manual: "Added by you",
 };
 export const channelLabel: Record<string, string> = {
   company_site: "Company site", email: "Email", indeed: "Indeed", naukrigulf: "Naukrigulf", bayt: "Bayt", linkedin: "LinkedIn",
@@ -90,4 +91,14 @@ export const bucketMeta: Record<string, { label: string; short: string; range: s
   tailor: { label: "Tailor first", short: "Tailor", range: "65-79", bg: "#EAF0FF", fg: "#1E2F7A" },
   stretch: { label: "Stretch", short: "Stretch", range: "50-64", bg: "#FEF3C7", fg: "#92400E" },
   skip: { label: "Skip", short: "Skip", range: "<50", bg: "#EEF2F6", fg: "#5B6577" },
+};
+
+export const applicationStatuses = ["ready", "submitted", "interview", "offer", "rejected", "withdrawn"] as const;
+export const statusMeta: Record<(typeof applicationStatuses)[number], { label: string; hint: string; bg: string; fg: string; dot: string }> = {
+  ready: { label: "Ready", hint: "Approved, not sent yet", bg: "#EAF0FF", fg: "#1E2F7A", dot: "#2B50E8" },
+  submitted: { label: "Submitted", hint: "Waiting for a reply", bg: "#E0F2FE", fg: "#075985", dot: "#0284C7" },
+  interview: { label: "Interview", hint: "They want to talk", bg: "#F3E8FF", fg: "#6B21A8", dot: "#7C3AED" },
+  offer: { label: "Offer", hint: "Well done", bg: "#E3F7EE", fg: "#047857", dot: "#059669" },
+  rejected: { label: "Rejected", hint: "Not this time", bg: "#FFE4E9", fg: "#9F1239", dot: "#E11D48" },
+  withdrawn: { label: "Withdrawn", hint: "You stepped back", bg: "#EEF2F6", fg: "#475569", dot: "#64748B" },
 };

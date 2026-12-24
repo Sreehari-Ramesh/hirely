@@ -9,6 +9,9 @@ import { useRefresh, errMsg } from "@/lib/api";
 import { ago } from "@/lib/format";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 
 const POST_STEPS = ["Reading the post", "Checking each ask against your CV", "Scoring fit out of 100", "Finding a contact email", "Drafting a short, honest message"];
 const FREE_STEPS = ["Reading the job and client details", "Checking client history for red flags", "Rating the job out of 10", "Writing a short proposal", "Preparing client-call notes"];
@@ -87,10 +90,10 @@ export default function OutreachPage() {
             <div className="mt-4"><AiProgress steps={kind === "hiring_post" ? POST_STEPS : FREE_STEPS} elapsed={elapsed} /></div>
           ) : (
             <div className="mt-4 grid gap-3">
-              <textarea className="hr-input min-h-[160px]" value={text} onChange={(e) => setText(e.target.value)} placeholder={K.ph} maxLength={20000} data-testid="input-outreach-text" />
+              <Textarea className="min-h-[160px]" value={text} onChange={(e) => setText(e.target.value)} placeholder={K.ph} maxLength={20000} data-testid="input-outreach-text" />
               <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-                <Field label="Link to the post (optional)"><input className="hr-input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" data-testid="input-outreach-url" /></Field>
-                <button className="hr-btn hr-btn-primary hr-btn-lg" disabled={tooShort || create.isPending} onClick={submit} data-testid="button-create-outreach"><Sparkles size={14} /> {kind === "hiring_post" ? "Score and draft" : "Rate this job"}</button>
+                <Field label="Link to the post (optional)"><Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" data-testid="input-outreach-url" /></Field>
+                <Button size="lg" disabled={tooShort || create.isPending} onClick={submit} data-testid="button-create-outreach"><Sparkles size={14} /> {kind === "hiring_post" ? "Score and draft" : "Rate this job"}</Button>
               </div>
               {text.length > 0 && tooShort && <p className="text-[12px] text-dim">Paste a little more: at least 40 characters so there is something real to score.</p>}
             </div>

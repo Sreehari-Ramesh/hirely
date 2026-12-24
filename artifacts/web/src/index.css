@@ -174,6 +174,12 @@
  * Even without handling focused or not, this is six possible combinations that
  * need to be distinguished from eachother visually.
  */
+@layer components {
+  /* A grid with no columns set sizes to its longest line, so one long job title could
+     push a phone page sideways. Grid-cols utilities still win over this. */
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 @layer utilities {
   /* Hide ugly search cancel button in Chrome until we can style it properly */
   input[type='search']::-webkit-search-cancel-button {
@@ -286,45 +292,20 @@ body { font-family: var(--app-font-sans); font-size: 15px; line-height: 1.55; fo
 .hr-hover { transition: transform .15s ease, border-color .15s, box-shadow .15s; }
 .hr-hover:hover { border-color: #CBD5E1; transform: translateY(-1px); box-shadow: 0 10px 28px -14px rgba(15,23,42,.22); }
 
-.hr-input { width: 100%; background: #FFFFFF; border: 1px solid #DCE3EC; border-radius: 10px; padding: 10px 14px; color: #0F172A; font-size: 14px; line-height: 22px; transition: border-color .15s, box-shadow .15s; outline: none; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
-.hr-input::placeholder { color: #8A94A6; }
-.hr-input:focus { border-color: #2B50E8; box-shadow: 0 0 0 4px rgba(43,80,232,.12); }
-select.hr-input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2358585E' stroke-width='1.6'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
-textarea.hr-input { resize: vertical; line-height: 1.55; }
 
-.hr-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; line-height: 22px; font-weight: 550; border: 1px solid #DCE3EC; background: #FFFFFF; color: #0F172A; box-shadow: 0 1px 2px rgba(15,23,42,.05); transition: transform .12s, background-color .15s, border-color .15s, box-shadow .15s, opacity .15s; white-space: nowrap; cursor: pointer; }
-.hr-btn:hover:not(:disabled) { background: #F8FAFC; border-color: #CBD5E1; }
-.hr-btn:active:not(:disabled) { transform: scale(.98); }
-.hr-btn:disabled { opacity: .45; cursor: not-allowed; }
-.hr-btn:focus-visible { outline: 2px solid #2B50E8; outline-offset: 2px; }
 /* Visible keyboard focus everywhere, never on mouse click. */
-:where(a, button, summary, [role="tab"], [role="switch"], [tabindex]:not([tabindex="-1"])):focus-visible { outline: 2px solid #2B50E8; outline-offset: 2px; border-radius: 6px; }
+:where(a, button, summary, [role="tab"], [role="switch"], [tabindex]:not([tabindex="-1"])):focus-visible { outline: 2px solid #2B50E8; outline-offset: 2px; }
 main:focus { outline: none; }
 .hr-skip { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 10px 14px; border-radius: 10px; background: #0F172A; color: #fff; font-size: 13.5px; font-weight: 600; transition: top .15s; }
 .hr-skip:focus { top: 12px; }
-.hr-btn-primary { background: #2B50E8; border-color: #2B50E8; color: #FFFFFF; box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 1px 2px rgba(43,80,232,.3); }
-.hr-btn-primary:hover:not(:disabled) { background: #1F3FC4; border-color: #1F3FC4; }
-.hr-btn-glow { background: linear-gradient(180deg, #3A5DF0 0%, #2B50E8 100%); border-color: #2447D6; color: #FFFFFF; box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 6px 16px -6px rgba(43,80,232,.55); }
-.hr-btn-glow:hover:not(:disabled) { background: linear-gradient(180deg, #2F52E6 0%, #1F3FC4 100%); border-color: #1F3FC4; }
-.hr-btn-mint { background: #059669; border-color: #059669; color: #FFFFFF; }
-.hr-btn-mint:hover:not(:disabled) { background: #047857; border-color: #047857; }
-.hr-btn-dark { background: #0F172A; border-color: #0F172A; color: #FFFFFF; }
-.hr-btn-dark:hover:not(:disabled) { background: #334155; border-color: #334155; }
-.hr-btn-ghost { background: transparent; border-color: transparent; color: #334155; box-shadow: none; }
-.hr-btn-ghost:hover:not(:disabled) { background: rgba(15,23,42,.05); color: #0F172A; border-color: transparent; }
-.hr-btn-outline { background: #FFFFFF; border-color: #CBD5E1; }
-.hr-btn-outline:hover:not(:disabled) { background: #F8FAFC; }
-.hr-btn-sm { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; }
-.hr-btn-lg { height: 46px; padding: 0 22px; font-size: 15px; border-radius: 12px; }
 
-.hr-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 500; padding: 3px 8px; border-radius: 999px; border: 1px solid transparent; color: #334155; background: #F1F5F9; white-space: nowrap; }
 
 @keyframes hr-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .hr-rise { animation: hr-rise .3s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes hr-spin { to { transform: rotate(360deg); } }
 .hr-spin { animation: hr-spin 1.4s linear infinite; transform-origin: center; }
 @keyframes hr-shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
-.hr-skel { position: relative; overflow: hidden; background: #EEF2F6; border-radius: 10px; }
+.hr-skel { position: relative; overflow: hidden; }
 .hr-skel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); animation: hr-shimmer 1.4s infinite; }
 @keyframes hr-indet { from { transform: translateX(-60%) scaleX(.4); } to { transform: translateX(160%) scaleX(.4); } }
 .hr-indet { animation: hr-indet 1.3s cubic-bezier(.4,0,.2,1) infinite; transform-origin: left; }
@@ -348,9 +329,6 @@ html { -webkit-tap-highlight-color: transparent; }
 @media (max-width: 1023px) {
   html, body { overscroll-behavior-y: none; }
   body { background-attachment: scroll; }
-  .hr-input, input, textarea, select { font-size: 16px; }
-  .hr-btn { min-height: 44px; }
-  .hr-btn-sm { min-height: 36px; }
   .hr-card { border-radius: 14px; }
 }
 

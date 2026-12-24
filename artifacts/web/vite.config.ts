@@ -42,6 +42,8 @@ export default defineConfig({
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
   },
+  // One cache per port: two dev servers sharing a cache break each other's pages.
+  cacheDir: `node_modules/.vite-${port}`,
   server: {
     port,
     strictPort: true,
@@ -51,7 +53,7 @@ export default defineConfig({
       strict: true,
     },
     proxy: {
-      '/api': 'http://localhost:8080',
+      '/api': process.env.API_PROXY ?? 'http://localhost:8080',
     },
   },
   preview: {
