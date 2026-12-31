@@ -29,6 +29,15 @@ catalog:
 
 minimumReleaseAge: 1440
 
+# pnpm 11 and later read this list; pnpm 10 reads onlyBuiltDependencies below.
+allowBuilds:
+  '@swc/core': true
+  browser-tabs-lock: false
+  core-js: false
+  esbuild: true
+  msw: true
+  unrs-resolver: true
+
 onlyBuiltDependencies:
   - '@swc/core'
   - esbuild
@@ -39,6 +48,7 @@ overrides:
   # Express's latest release still resolves these affected transitive versions.
   body-parser@2.3.0: ^2.4.0
   qs@6.16.0: ^6.17.1
+  ws@8.22.1: ^8.23.2
   '@esbuild-kit/esm-loader': npm:tsx@^4.21.0
   '@expo/ngrok-bin>@expo/ngrok-bin-freebsd-ia32': '-'
   '@expo/ngrok-bin>@expo/ngrok-bin-freebsd-x64': '-'

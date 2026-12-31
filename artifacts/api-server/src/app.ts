@@ -42,7 +42,8 @@ app.use(
 
 app.use(CLERK_PROXY_PATH, clerkProxyMiddleware());
 
-/** Browsers may only call the API from our own sites. Native apps send no
+/** Browsers may only call the API from localhost and the sites listed in
+ * ALLOWED_WEB_ORIGINS. Native apps send no
  * Origin header and authenticate with a bearer token instead of cookies. */
 const allowedHosts = new Set(
   [] as string[],
@@ -61,8 +62,6 @@ function originAllowed(origin: string): boolean {
     const host = new URL(origin).hostname.toLowerCase();
     return (
       allowedHosts.has(host) ||
-      host === "hirely.ai" ||
-      host.endsWith(".hirely.ai") ||
       host === "localhost" ||
       host === "127.0.0.1"
     );

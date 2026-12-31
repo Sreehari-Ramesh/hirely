@@ -62,7 +62,7 @@ const faqs = [
   ["Does it apply for me?", "It prepares everything and keeps a tracker, and you press send. Unattended email is available, but it is off by default and only runs if you switch it on."],
   ["Which cities and portals?", "Dubai, Abu Dhabi, Sharjah and the other emirates you choose. Company career sites are live today. LinkedIn, Indeed, Bayt and Naukrigulf show their real status in Connections as each one opens."],
   ["Is it really free?", "Yes. Hirely is open source under the MIT license, with no plans, trials or paywalls. If you run it yourself, the only cost is your own AI provider usage, usually a few cents per scan."],
-  ["Where does my data live?", "On whichever server runs Hirely. Self-host it and your CV, answers and applications never leave your own database."],
+  ["Where does my data live?", "On whichever server runs Hirely. Self-host it and your CV, answers and applications are stored in your own database. To score jobs and write drafts, your CV text is sent to the AI provider you connect. If you turn on email sending, your tailored CV goes out through your email provider."],
   ["Can I use more than one CV?", "Yes. Upload a CV per direction, say finance and operations, and Hirely picks the best one for each role."],
 ];
 
@@ -74,7 +74,9 @@ const commands: [string, boolean][] = [
   ["# 2. Add your keys (Clerk, OpenAI, Postgres)", true],
   ["cp .env.example .env", false],
   ["", true],
-  ["# 3. Start the API and the web app", true],
+  ["# 3. Create the database: steps in the README", true],
+  ["", true],
+  ["# 4. Start the API and the web app", true],
   ["pnpm dev", false],
 ];
 
@@ -140,7 +142,7 @@ export default function Landing() {
               <h2 className={h2}>Free to use. Yours to run.</h2>
               <p className="mt-4 max-w-[54ch] text-[15.5px] leading-relaxed text-soft">No plans, no paywall, no lock-in. Read every line of the code, run it on your own machine, and change anything you like.</p>
               <dl className="mt-7 grid gap-x-8 gap-y-5 sm:grid-cols-2">
-                {[["MIT licensed", "Use it, fork it, ship it."], ["Your data stays put", "Self-hosted on your own Postgres."], ["Bring your own AI key", "Pay your provider directly, at cost."], ["Built in the open", "Issues and pull requests welcome."]].map(([t, d]) => (
+                {[["MIT licensed", "Use it, fork it, ship it."], ["Your own database", "Self-hosted on your own Postgres."], ["Bring your own AI key", "Pay your provider directly, at cost."], ["Built in the open", "Issues and pull requests welcome."]].map(([t, d]) => (
                   <div key={t}><dt className="text-[14.5px] font-semibold">{t}</dt><dd className="mt-0.5 text-[14px] text-dim">{d}</dd></div>
                 ))}
               </dl>
