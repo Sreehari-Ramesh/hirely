@@ -93,7 +93,7 @@ export default function Onboarding() {
 
   return (
     <div className="min-h-[100dvh]">
-      <header className="hr-glass hr-safe-top sticky top-0 z-20 border-b border-[#E2E8F0]">
+      <header className="hr-glass hr-safe-top sticky top-0 z-20 border-b border-line">
         <div className="mx-auto flex h-14 max-w-[760px] items-center justify-between px-5 md:h-16">
           <Wordmark size={18} />
           <Button variant="ghost" size="sm" onClick={() => signOut({ redirectUrl: basePath || "/" })} data-testid="button-sign-out">Sign out</Button>
@@ -103,11 +103,11 @@ export default function Onboarding() {
         <ol className="flex items-center gap-2 md:gap-3" data-testid="onboarding-steps">
           {STEPS.map((s, i) => (
             <li key={s} className="flex flex-1 items-center gap-2 md:gap-3">
-              <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[12px] font-semibold transition-colors", i < step ? "border-[#2B50E8] bg-[#2B50E8] text-white" : i === step ? "border-[#2B50E8] bg-white text-[#2B50E8] shadow-[0_0_0_4px_rgba(43,80,232,.12)]" : "border-[#E2E8F0] bg-white text-[#64748B]")}>
+              <span className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-full border text-[12px] font-semibold transition-colors", i < step ? "border-primary bg-primary text-primary-foreground" : i === step ? "border-primary bg-card text-brand ring-4 ring-primary/15" : "border-line bg-card text-dim")}>
                 {i < step ? <Check size={13} strokeWidth={2.5} /> : i + 1}
               </span>
-              <span className={cn("hidden whitespace-nowrap text-[13px] sm:inline", i <= step ? "font-medium text-text" : "text-dim")}>{s}</span>
-              {i < STEPS.length - 1 && <span className={cn("h-px flex-1 transition-colors", i < step ? "bg-[#2B50E8]" : "bg-[#E2E8F0]")} />}
+              <span className={cn("hidden whitespace-nowrap text-[13px] sm:inline", i <= step ? "font-medium text-foreground" : "text-dim")}>{s}</span>
+              {i < STEPS.length - 1 && <span className={cn("h-px flex-1 transition-colors", i < step ? "bg-primary" : "bg-track")} />}
             </li>
           ))}
         </ol>
@@ -151,7 +151,7 @@ export default function Onboarding() {
                         <Card key={s.q} className="p-5">
                           <div className="flex items-center justify-between gap-3">
                             <label htmlFor={`starter-${i}`} className="text-[14px] font-medium">{s.q}</label>
-                            {saved && <span className="flex items-center gap-1 text-[11.5px] text-mint"><Check size={12} /> Saved</span>}
+                            {saved && <span className="flex items-center gap-1 text-[12px] text-ok"><Check size={12} /> Saved</span>}
                           </div>
                           {!saved && (
                             <Input id={`starter-${i}`} className="mt-3" data-testid={`input-starter-${i}`} value={answers[s.q] ?? ""} onChange={(e) => setAnswers({ ...answers, [s.q]: e.target.value })} placeholder={s.ph} />
@@ -186,5 +186,5 @@ function Intro({ title, sub }: { title: ReactNode; sub: string }) {
 }
 
 function Footer({ children }: { children: ReactNode }) {
-  return <div className="mt-8 flex items-center justify-between gap-3 max-md:sticky max-md:bottom-0 max-md:z-20 max-md:-mx-5 max-md:border-t max-md:border-[#E2E8F0] max-md:bg-[#F6F8FB]/92 max-md:px-5 max-md:pt-3 max-md:pb-[calc(env(safe-area-inset-bottom)+12px)] max-md:backdrop-blur-xl">{children}</div>;
+  return <div className="mt-8 flex items-center justify-between gap-3 max-md:sticky max-md:bottom-0 max-md:z-20 max-md:-mx-5 max-md:border-t max-md:border-line max-md:bg-well/92 max-md:px-5 max-md:pt-3 max-md:pb-[calc(env(safe-area-inset-bottom)+12px)] max-md:backdrop-blur-xl">{children}</div>;
 }

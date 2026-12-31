@@ -33,7 +33,7 @@ async function serve(userId, port, extra = {}) {
     env: {
       PATH: process.env.PATH, NODE_ENV: "development", PORT: String(port), DATABASE_URL: dbUrl, LOCAL_PREVIEW_USER_ID: String(userId),
       CLERK_PUBLISHABLE_KEY: "pk_test_Y2xlcmsuZXhhbXBsZS5jb20k", CLERK_SECRET_KEY: "sk_test_smoke",
-      AI_INTEGRATIONS_OPENAI_API_KEY: "mock-key", AI_INTEGRATIONS_OPENAI_BASE_URL: ai.url, TOKEN_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString("base64"),
+      AI_INTEGRATIONS_OPENAI_API_KEY: "mock-key", AI_INTEGRATIONS_OPENAI_BASE_URL: ai.url, HIRELY_WORKABLE_SEARCH: "false", TOKEN_ENCRYPTION_KEY: Buffer.alloc(32, 1).toString("base64"),
       ...extra,
     },
     stdio: ["ignore", "pipe", "pipe"],
@@ -149,6 +149,7 @@ try {
   await call(B, "GET", "/matches/{id}", m, 404);
   const tailored = await call(A, "POST", "/matches/{id}/tailor", `${m}/tailor`, 200);
   check("tailoring flags the missing keyword", tailored.keywords?.some((k) => k.keyword === "Arabic" && !k.inCv), tailored.keywords);
+  check("the cover letter does not volunteer a gap", tailored.coverNote?.includes("six years") && !/does not state/.test(tailored.coverNote), tailored.coverNote);
   await call(A, "POST", "/matches/{id}/kit", `${m}/kit`, 200);
   await call(A, "POST", "/matches/{id}/interview-prep", `${m}/interview-prep`, 200);
   const qs = await call(A, "GET", "/questions", "/questions?status=open", 200);
@@ -194,9 +195,28 @@ try {
   check("no connection mentions a plan", !JSON.stringify(conns).includes("not_in_plan"), conns);
   const employers = await call(A, "GET", "/employers", "/employers", 200);
   check("own jobs do not create employers", !employers.some((e) => e.source === "manual"), employers.length);
+  // Links Hirely can judge without going online, then removal rules on a planted employer.
+  const linkedin = await call(A, "POST", "/employers/check", "/employers/check", 422, { url: "https://www.linkedin.com/company/x" });
+  check("an unreadable site is named", /LinkedIn/.test(linkedin.error), linkedin);
+  await call(A, "POST", "/employers/check", "/employers/check", 422, { url: "https://127.0.0.1/careers" });
+  await call(A, "POST", "/employers", "/employers", 400, { source: "greenhouse", slug: "../x", name: "Bad" });
+  await call(A, "POST", "/employers", "/employers", 422, { source: "successfactors", slug: "127.0.0.1", name: "Bad" });
+  const plant = async (slug) => (await db.query("insert into employers (name, source, slug, careers_url, added_by_user_id) values ($1, 'greenhouse', $1, 'https://example.com', $2) returning id", [slug, alice])).rows[0].id;
+  const free = await plant(`free-${Date.now()}`);
+  const shared = await plant(`shared-${Date.now()}`);
+  const { rows: [sharedJob] } = await db.query("insert into jobs (employer_id, source, external_id, company, title, location, url, description) values ($1, 'greenhouse', $2, 'Shared', 'Role', 'Dubai', 'https://example.com/r', 'x') returning id", [shared, `s-${shared}`]);
+  await db.query("insert into matches (user_id, job_id, score, verdict, status) values ($1, $2, 50, 'x', 'new')", [bob, sharedJob.id]);
+  await call(A, "POST", "/employers", "/employers", 409, { source: "greenhouse", slug: `SHARED-${(await db.query("select slug from employers where id = $1", [shared])).rows[0].slug.slice(7)}`, name: "Again" });
+  const listed = await call(B, "GET", "/employers", "/employers", 200);
+  check("only the person who added it can remove it", listed.find((e) => e.id === free)?.addedByMe === false, listed.length);
+  await call(B, "DELETE", "/employers/{id}", `/employers/${free}`, 404);
+  await call(A, "DELETE", "/employers/{id}", `/employers/${free}`, 204);
+  await call(A, "DELETE", "/employers/{id}", `/employers/${shared}`, 409);
   await call(A, "GET", "/activity", "/activity?limit=5", 200);
   await call(A, "GET", "/runs", "/runs", 200);
-  await call(A, "POST", "/runs", "/runs", 409);
+  // Marked fresh so the run stays offline.
+  await db.query("update employers set last_scanned_at = now()");
+  await call(A, "POST", "/runs", "/runs", 202);
   await call(A, "GET", "/history", "/history", 200);
 
   A = await serve(alice, 18095);

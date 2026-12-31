@@ -54,11 +54,11 @@ export default function DraftsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Email drafts" title={<>Written for you, <span className="serif">sent by you</span>.</>} sub="Each draft carries your cover letter and tailored CV. Edit it, then send it from your own mailbox." />
+      <PageHeader title="Email drafts" sub="Each draft carries your cover letter and tailored CV. Edit it, then send it from your own mailbox." />
       {s && !!emails.data?.length && (
         <dl className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="email-stats">
           {([["Drafts", s.drafts], ["Sent", s.sent], ["Sent this week", s.sentThisWeek], ["Companies", s.companies]] as const).map(([label, n]) => (
-            <Card key={label} className="px-4 py-3"><dt className="text-[12px] text-dim">{label}</dt><dd className="mt-0.5 text-[22px] font-semibold tracking-tight">{n}</dd></Card>
+            <Card key={label} className="px-4 py-3"><dt className="text-[12px] text-dim">{label}</dt><dd className="readout mt-1 text-[26px] leading-none">{n}</dd></Card>
           ))}
         </dl>
       )}
@@ -113,7 +113,7 @@ function DraftRow({ email, connected, autoAvailable, onEdit }: { email: EmailSum
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={() => mark.mutate({ id: email.id }, { onSuccess: done("Marked as sent", "Hirely did not send this email."), onError: fail("Could not update") })} data-testid={`button-mark-sent-${email.id}`}><Send /> I sent this myself</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="text-[#BE123C] focus:text-[#BE123C]" onSelect={() => setConfirm("delete")} data-testid={`button-delete-email-${email.id}`}><Trash2 /> Delete draft</DropdownMenuItem>
+              <DropdownMenuItem className="text-bad focus:text-bad" onSelect={() => setConfirm("delete")} data-testid={`button-delete-email-${email.id}`}><Trash2 /> Delete draft</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         )}

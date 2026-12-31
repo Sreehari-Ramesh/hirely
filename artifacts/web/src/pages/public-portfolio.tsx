@@ -22,17 +22,17 @@ export default function PublicPortfolio() {
     <div className="min-h-[100dvh] px-4 pb-16 pt-5 md:px-8 md:pt-8">
       <div className="no-print mx-auto mb-6 flex max-w-[960px] items-center justify-between">
         <a href={basePath || "/"} data-testid="link-public-home"><Wordmark size={24} /></a>
-        <span className="text-[11.5px] text-dim">Portfolio Vitae</span>
+        <span className="text-[12px] text-dim">Portfolio Vitae</span>
       </div>
       <main className="mx-auto max-w-[960px]">
         {q.isLoading ? (
           <Card className="p-8" data-testid="loading-public-portfolio">
-            <div className="flex items-center gap-5"><Skel className="h-24 w-24 !rounded-[22px]" /><div className="flex-1"><Skel className="h-8 w-1/2" /><Skel className="mt-3 h-4 w-2/3" /></div></div>
+            <div className="flex items-center gap-5"><Skel className="h-24 w-24 !rounded-xl" /><div className="flex-1"><Skel className="h-8 w-1/2" /><Skel className="mt-3 h-4 w-2/3" /></div></div>
             <Skel className="mt-8 h-4 w-full" /><Skel className="mt-2 h-4 w-5/6" /><Skel className="mt-2 h-4 w-3/4" />
           </Card>
         ) : notFound || (!q.isError && !q.data) ? (
           <Card className="flex flex-col items-center px-6 py-16 text-center" data-testid="state-portfolio-unavailable">
-            <span className="mb-5 grid h-14 w-14 place-items-center rounded-full bg-pink-soft text-pink-deep"><Link2Off size={22} /></span>
+            <span className="mb-5 grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand"><Link2Off size={22} /></span>
             <h1 className="text-[26px]">This portfolio is not available</h1>
             <p className="mt-3 max-w-md text-[14px] text-dim">The link may be mistyped, or the owner has unpublished or deleted it. Only the owner can make it public again.</p>
           </Card>
@@ -46,9 +46,9 @@ export default function PublicPortfolio() {
           <PortfolioView content={q.data.content} publishedAt={q.data.publishedAt} />
         ) : null}
       </main>
-      <footer className="no-print mx-auto mt-8 flex max-w-[960px] flex-wrap items-center justify-between gap-2 text-[11.5px] text-dim">
+      <footer className="no-print mx-auto mt-8 flex max-w-[960px] flex-wrap items-center justify-between gap-2 text-[12px] text-dim">
         <span>Built with Hirely. The owner wrote and approved this content.</span>
-        <span className="flex gap-3"><a href={`${basePath}/privacy`} className="hover:text-text" data-testid="link-public-privacy">Privacy</a><a href={`${basePath}/terms`} className="hover:text-text" data-testid="link-public-terms">Terms</a></span>
+        <span className="flex gap-3"><a href={`${basePath}/privacy`} className="hover:text-foreground" data-testid="link-public-privacy">Privacy</a><a href={`${basePath}/terms`} className="hover:text-foreground" data-testid="link-public-terms">Terms</a></span>
       </footer>
     </div>
   );

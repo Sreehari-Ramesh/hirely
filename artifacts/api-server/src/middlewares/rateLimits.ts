@@ -19,3 +19,13 @@ export const aiLimiter = rateLimit({
   keyGenerator: (req) => `u:${req.user?.id ?? "anon"}`,
   message: { error: "That's a lot of AI work in one minute. Give it a moment and try again." },
 });
+
+/** Per-user ceiling for checking and adding careers links, which read other sites. */
+export const employerLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: 20,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  keyGenerator: (req) => `u:${req.user?.id ?? "anon"}`,
+  message: { error: "That's a lot of links in one minute. Give it a moment and try again." },
+});

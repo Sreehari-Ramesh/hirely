@@ -39,7 +39,7 @@ export function QuestionCard({ q, showJob = true }: { q: PendingQuestion; showJo
           <CompanyBadge name={q.company} size={34} />
           <div className="min-w-0 flex-1">
             <div className="truncate text-[13px] font-medium">{q.company}</div>
-            <div className="truncate text-[11.5px] text-dim">{q.jobTitle}</div>
+            <div className="truncate text-[12px] text-dim">{q.jobTitle}</div>
           </div>
           <Button asChild variant="ghost" size="sm"><Link href={`/app/matches/${q.matchId}`} data-testid={`link-question-match-${q.id}`}>
             Role <ArrowUpRight size={13} />
@@ -47,17 +47,17 @@ export function QuestionCard({ q, showJob = true }: { q: PendingQuestion; showJo
         </div>
       )}
       <div className="mt-5 flex gap-2.5">
-        <CircleHelp size={17} className="mt-0.5 shrink-0 text-pink-deep" />
+        <CircleHelp size={17} className="mt-0.5 shrink-0 text-brand" />
         <div className="font-display text-[16px] leading-snug tracking-[-0.01em]">{q.question}</div>
       </div>
       <p className="mt-2 pl-[27px] text-[12px] text-dim">{q.why}</p>
       {answered ? (
-        <div className="mt-5 rounded-xl bg-[#F8FAFC] p-4 text-[13px] text-[#334155]">
-          <div className="eyebrow mb-1.5 !text-mint">Your answer</div>
+        <div className="mt-5 rounded-xl bg-well p-4 text-[13px] text-soft">
+          <div className="eyebrow mb-1.5 !text-ok">Your answer</div>
           {q.answer}
         </div>
       ) : done ? (
-        <div className="mt-6 flex items-center gap-3 text-[13px] text-mint"><CheckBurst size={34} /> Thanks. The agent will carry on with this role.</div>
+        <div className="mt-6 flex items-center gap-3 text-[13px] text-ok"><CheckBurst size={34} /> Thanks. The agent will carry on with this role.</div>
       ) : (
         <>
           <Textarea className="mt-5" rows={3} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Answer in your own words. Only what is true." data-testid={`input-question-answer-${q.id}`} />
@@ -67,7 +67,7 @@ export function QuestionCard({ q, showJob = true }: { q: PendingQuestion; showJo
               Save to answers bank for next time
             </label>
             <div className="flex items-center gap-3">
-              <span className="text-[11px] text-dim">asked {ago(q.createdAt)}</span>
+              <span className="text-[12px] text-dim">asked {ago(q.createdAt)}</span>
               <Button variant="success" size="sm" disabled={!answer.trim() || mut.isPending} onClick={submit} data-testid={`button-submit-answer-${q.id}`}>
                 {mut.isPending ? "Saving..." : "Answer"}
               </Button>

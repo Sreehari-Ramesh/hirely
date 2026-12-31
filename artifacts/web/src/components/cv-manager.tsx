@@ -90,7 +90,7 @@ export function CvManager({ compact }: { compact?: boolean }) {
 
       {!full ? (
         <div
-          className={`hr-card border-dashed p-5 transition-colors ${drag ? "!border-pink-deep bg-pink-soft" : ""}`}
+          className={`hr-card border-dashed p-5 transition-colors ${drag ? "!border-primary bg-brand-soft" : ""}`}
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
           onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); pick(e.dataTransfer.files?.[0]); }}
@@ -98,7 +98,7 @@ export function CvManager({ compact }: { compact?: boolean }) {
           <input ref={inputRef} type="file" accept=".pdf,.docx,.txt" className="hidden" data-testid="input-cv-file" onChange={(e) => pick(e.target.files?.[0])} />
           {!file ? (
             <button type="button" onClick={() => inputRef.current?.click()} className="flex w-full flex-col items-center gap-2 py-6 text-center" data-testid="button-pick-cv">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-pink-soft text-pink-deep"><UploadCloud size={20} /></span>
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-soft text-brand"><UploadCloud size={20} /></span>
               <span className="text-[14px] font-medium">Drop a CV here, or browse</span>
               <span className="text-[12px] text-dim">PDF, DOCX or TXT · up to 5 MB · {3 - (cvs?.length ?? 0)} of 3 slots left</span>
             </button>
@@ -118,11 +118,11 @@ export function CvManager({ compact }: { compact?: boolean }) {
                 </Button>
               </div>
               {upload.isPending && (
-                <div className="h-1 overflow-hidden rounded-full bg-[#EEF2F6] sm:col-span-2"><div className="hr-indet h-full w-full rounded-full bg-pink-deep" /></div>
+                <div className="h-1 overflow-hidden rounded-full bg-track sm:col-span-2"><div className="hr-indet h-full w-full rounded-full bg-primary" /></div>
               )}
             </div>
           )}
-          {error && <p className="mt-3 text-[12.5px] text-rose" data-testid="text-cv-error">{error}</p>}
+          {error && <p className="mt-3 text-[12.5px] text-bad" data-testid="text-cv-error">{error}</p>}
         </div>
       ) : (
         <p className="text-center text-[12px] text-dim">Three CVs is the limit. Delete one to upload another.</p>
@@ -145,7 +145,7 @@ function CvRow({ cv, compact }: { cv: Cv; compact?: boolean }) {
   return (
     <motion.div layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.2 }} className="hr-card p-5" data-testid={`card-cv-${cv.id}`}>
       <div className="flex items-start gap-4">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-pink-soft text-pink-deep"><FileText size={18} /></span>
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><FileText size={18} /></span>
         <div className="min-w-0 flex-1">
           {editing ? (
             <div className="flex gap-2">
@@ -156,13 +156,13 @@ function CvRow({ cv, compact }: { cv: Cv; compact?: boolean }) {
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-display text-[15px]">{cv.label}</span>
-              {cv.isDefault && <Chip bg="#E3F7EE" tone="#047857"><Star size={10} /> Default</Chip>}
+              {cv.isDefault && <Chip bg="var(--ok-soft)" tone="var(--ok)"><Star size={10} /> Default</Chip>}
               {cv.yearsExperience != null && <Chip><span className="mono">{cv.yearsExperience}</span> yrs</Chip>}
             </div>
           )}
-          <div className="mt-1 text-[11.5px] text-dim">{cv.fileName} · <span className="mono">{cv.wordCount}</span> words · uploaded {ago(cv.createdAt)}</div>
-          {cv.summary && <p className="mt-3 text-[13px] leading-relaxed text-[#334155]">{cv.summary}</p>}
-          {cv.titles.length > 0 && <div className="mt-3 text-[12px] text-dim">Roles held: <span className="text-[#334155]">{cv.titles.join(" · ")}</span></div>}
+          <div className="mt-1 text-[12px] text-dim">{cv.fileName} · <span className="mono">{cv.wordCount}</span> words · uploaded {ago(cv.createdAt)}</div>
+          {cv.summary && <p className="mt-3 text-[13px] leading-relaxed text-soft">{cv.summary}</p>}
+          {cv.titles.length > 0 && <div className="mt-3 text-[12px] text-dim">Roles held: <span className="text-soft">{cv.titles.join(" · ")}</span></div>}
           {cv.skills.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {cv.skills.slice(0, compact ? 10 : 24).map((s) => <Badge key={s}>{s}</Badge>)}
@@ -176,13 +176,13 @@ function CvRow({ cv, compact }: { cv: Cv; compact?: boolean }) {
               <Button variant="ghost" size="sm" onClick={() => save({ isDefault: true })} data-testid={`button-default-cv-${cv.id}`} title="Make default"><Star size={14} /></Button>
             )}
             <Button variant="ghost" size="sm" onClick={() => setEditing(true)} data-testid={`button-rename-cv-${cv.id}`} title="Rename"><Pencil size={14} /></Button>
-            <Button variant="ghost" size="sm" className="hover:!text-rose" onClick={() => setConfirm(true)} data-testid={`button-delete-cv-${cv.id}`} title="Delete"><Trash2 size={14} /></Button>
+            <Button variant="ghost" size="sm" className="hover:!text-bad" onClick={() => setConfirm(true)} data-testid={`button-delete-cv-${cv.id}`} title="Delete"><Trash2 size={14} /></Button>
           </div>
         )}
       </div>
       {!compact && <CvReviewPanel cv={cv} />}
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
-        <AlertDialogContent className="rounded-[20px] border-line bg-white">
+        <AlertDialogContent className="rounded-xl border-line bg-card">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete "{cv.label}"?</AlertDialogTitle>
             <AlertDialogDescription>Matches scored against this CV stay, but new matches will use your other CVs.</AlertDialogDescription>
@@ -190,7 +190,7 @@ function CvRow({ cv, compact }: { cv: Cv; compact?: boolean }) {
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-full bg-rose text-white hover:bg-rose/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/85"
               data-testid={`button-confirm-delete-cv-${cv.id}`}
               onClick={() => del.mutate({ id: cv.id }, { onSuccess: () => { refresh("cvs", "summary"); toast({ title: "CV deleted" }); }, onError: (e) => toast({ title: "Could not delete", description: errMsg(e) }) })}
             >

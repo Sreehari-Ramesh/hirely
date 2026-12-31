@@ -19,18 +19,18 @@ import { Textarea } from "@/components/ui/textarea";
 
 export function OutreachScore({ o, size = 64 }: { o: Outreach; size?: number }) {
   if (o.scoreScale === 100) return <ScoreRing score={o.score} size={size} stroke={5} />;
-  const tone = o.score >= 7 ? "#059669" : o.score >= 5 ? "#B45309" : "#8A94A6";
+  const tone = o.score >= 7 ? "var(--ok)" : o.score >= 5 ? "var(--warn)" : "var(--dim)";
   return (
-    <div className="grid shrink-0 place-items-center rounded-full border-[5px]" style={{ width: size, height: size, borderColor: tone + "40", color: tone }}>
-      <span className="mono text-[18px] leading-none">{o.score}<span className="text-[10px] text-dim">/10</span></span>
+    <div className="grid shrink-0 place-items-center rounded-full border-[5px]" style={{ width: size, height: size, borderColor: `color-mix(in oklab, ${tone} 30%, transparent)`, color: tone }}>
+      <span className="mono text-[18px] leading-none">{o.score}<span className="text-[12px] text-dim">/10</span></span>
     </div>
   );
 }
 
 const statusChip: Record<string, { bg: string; fg: string; label: string }> = {
-  draft: { bg: "#EAF0FF", fg: "#1E2F7A", label: "Draft" },
-  sent: { bg: "#E3F7EE", fg: "#047857", label: "Sent" },
-  skipped: { bg: "#EEF2F6", fg: "#5B6577", label: "Skipped" },
+  draft: { bg: "var(--brand-soft)", fg: "var(--brand-ink)", label: "Draft" },
+  sent: { bg: "var(--ok-soft)", fg: "var(--ok)", label: "Sent" },
+  skipped: { bg: "var(--track)", fg: "var(--dim)", label: "Skipped" },
 };
 
 export function OutreachStatusChip({ status }: { status: string }) {
@@ -74,26 +74,26 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
             <div className="flex flex-wrap items-center gap-1.5">
               <Chip>{isFreelance ? "Freelance job" : "Hiring post"}</Chip>
               <OutreachStatusChip status={o.status} />
-              <span className="text-[10.5px] text-dim">{ago(o.createdAt)}</span>
+              <span className="text-[12px] text-dim">{ago(o.createdAt)}</span>
             </div>
             <h2 className="mt-2 text-[19px] leading-snug" data-testid="text-outreach-role">{o.role}</h2>
             <div className="mt-1 flex flex-wrap gap-x-3 text-[12.5px] text-dim">
-              {o.company && <span className="font-medium text-text">{o.company}</span>}
+              {o.company && <span className="font-medium text-foreground">{o.company}</span>}
               {o.contactEmail && <span>{o.contactEmail}</span>}
-              {o.url && <a href={o.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-pink-deep" data-testid="link-outreach-source">Source <ExternalLink size={11} /></a>}
+              {o.url && <a href={o.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-brand" data-testid="link-outreach-source">Source <ExternalLink size={11} /></a>}
             </div>
           </div>
         </div>
         <p className="mt-4 text-[14px] leading-relaxed">{o.verdict}</p>
         {lowFit && <p className="mt-3 text-[12.5px] leading-relaxed text-dim" data-testid="note-low-fit">{LOW_FIT_NOTE}</p>}
         <div className="mt-4 grid gap-4 md:grid-cols-2">
-          {o.strengths.length > 0 && <ul className="grid gap-1.5 text-[12.5px]">{o.strengths.map((s) => <li key={s} className="flex gap-2"><Check size={13} className="mt-0.5 shrink-0 text-mint" />{s}</li>)}</ul>}
-          {o.gaps.length > 0 && <ul className="grid gap-1.5 text-[12.5px] text-dim">{o.gaps.map((s) => <li key={s} className="flex gap-2"><span className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />{s}</li>)}</ul>}
+          {o.strengths.length > 0 && <ul className="grid gap-1.5 text-[12.5px]">{o.strengths.map((s) => <li key={s} className="flex gap-2"><Check size={13} className="mt-0.5 shrink-0 text-ok" />{s}</li>)}</ul>}
+          {o.gaps.length > 0 && <ul className="grid gap-1.5 text-[12.5px] text-dim">{o.gaps.map((s) => <li key={s} className="flex gap-2"><span className="mt-[6px] h-1.5 w-1.5 shrink-0 rounded-full bg-warn" />{s}</li>)}</ul>}
         </div>
         {o.flags.length > 0 && (
-          <div className="mt-4 rounded-[14px] bg-[#FDF6E8] p-4" data-testid="list-outreach-flags">
-            <div className="eyebrow mb-2 flex items-center gap-1.5 !text-amber"><AlertTriangle size={12} /> {isFreelance ? "Client red flags" : "Watch out for"}</div>
-            <ul className="grid gap-1 text-[12.5px] text-[#78350F]">{o.flags.map((f) => <li key={f}>· {f}</li>)}</ul>
+          <div className="mt-4 rounded-xl bg-warn-soft p-4" data-testid="list-outreach-flags">
+            <div className="eyebrow mb-2 flex items-center gap-1.5 !text-warn"><AlertTriangle size={12} /> {isFreelance ? "Client red flags" : "Watch out for"}</div>
+            <ul className="grid gap-1 text-[12.5px] text-warn">{o.flags.map((f) => <li key={f}>· {f}</li>)}</ul>
           </div>
         )}
       </Card>
@@ -101,8 +101,8 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
       {hasDraft ? (
         <Card className="p-5 md:p-6" data-testid="card-outreach-draft">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-display text-[15px]"><span className="grid h-7 w-7 place-items-center rounded-full bg-pink-soft text-pink-deep"><ChannelIcon size={14} /></span>{o.channel === "email" ? "Email draft" : o.channel === "dm" ? "Direct message draft" : "Proposal draft"}</div>
-            <span className="text-[10.5px] text-dim">{message.trim().split(/\s+/).filter(Boolean).length} words</span>
+            <div className="flex items-center gap-2 font-display text-[15px]"><span className="grid h-7 w-7 place-items-center rounded-full bg-brand-soft text-brand"><ChannelIcon size={14} /></span>{o.channel === "email" ? "Email draft" : o.channel === "dm" ? "Direct message draft" : "Proposal draft"}</div>
+            <span className="text-[12px] text-dim">{message.trim().split(/\s+/).filter(Boolean).length} words</span>
           </div>
           <div className="grid gap-3">
             {(o.channel === "email" || subject) && (
@@ -111,7 +111,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
             <Field label="Message"><Textarea rows={10} value={message} onChange={(e) => setMessage(e.target.value)} data-testid="input-outreach-message" /></Field>
           </div>
           {o.channel === "email" && (
-            <div className="mt-3 flex items-start gap-2 rounded-[12px] bg-mint-soft/60 p-3 text-[12.5px] text-[#047857]" data-testid="text-attach-reminder">
+            <div className="mt-3 flex items-start gap-2 rounded-lg bg-ok-soft/60 p-3 text-[12.5px] text-ok" data-testid="text-attach-reminder">
               <Paperclip size={14} className="mt-0.5 shrink-0" /> Remember to attach your CV before you send. Email apps cannot attach it from a link.
             </div>
           )}
@@ -139,11 +139,11 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
           {o.status !== "skipped" && <Button variant="outline" size="sm" disabled={update.isPending} onClick={() => patch({ status: "skipped" }, "Skipped")} data-testid="button-outreach-skip"><X size={12} /> Skip</Button>}
           {o.status !== "draft" && <Button variant="ghost" size="sm" disabled={update.isPending} onClick={() => patch({ status: "draft" }, "Back to draft")} data-testid="button-outreach-draft">Back to draft</Button>}
         </div>
-        <Button variant="ghost" size="sm" className="hover:text-rose" onClick={() => setConfirm(true)} data-testid="button-outreach-delete"><Trash2 size={13} /> Delete</Button>
+        <Button variant="ghost" size="sm" className="hover:text-bad" onClick={() => setConfirm(true)} data-testid="button-outreach-delete"><Trash2 size={13} /> Delete</Button>
       </div>
 
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
-        <AlertDialogContent className="rounded-[22px] border-line bg-white">
+        <AlertDialogContent className="rounded-xl border-line bg-card">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this {isFreelance ? "proposal" : "outreach"}?</AlertDialogTitle>
             <AlertDialogDescription>The score and draft for "{o.role}" will be removed from your history.</AlertDialogDescription>
@@ -151,7 +151,7 @@ export function OutreachDetail({ o, onDeleted }: { o: Outreach; onDeleted?: () =
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-full">Keep it</AlertDialogCancel>
             <AlertDialogAction
-              className="rounded-full bg-rose text-white hover:bg-rose/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/85"
               data-testid="button-confirm-delete-outreach"
               onClick={() => del.mutate({ id: o.id }, { onSuccess: () => { refresh("outreach"); onDeleted?.(); toast({ title: "Deleted" }); }, onError: (e) => toast({ title: "Could not delete", description: errMsg(e) }) })}
             >

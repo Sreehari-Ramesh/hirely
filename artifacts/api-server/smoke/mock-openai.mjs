@@ -28,23 +28,25 @@ const SCORE = {
   strengths: ["Six years in product"],
   gaps: ["Arabic"],
 };
-const CATEGORIES = ["Behavioral", "Technical", "Situational", "Company", "AI literacy", "Closing"];
 
 function answer(system, user) {
   const all = `${system}\n${user}`;
   if (all.includes("Interview Coach")) {
-    const start = JSON.parse(user).output.questions[0].id.includes("1..25") ? 1 : 26;
+    const shape = JSON.parse(user).output.questions[0];
+    const [start, end] = shape.id.match(/\d+/g).map(Number);
+    const categories = shape.category.split(" | ");
     return {
       summary: "Prepare two launch stories.",
-      questions: Array.from({ length: 25 }, (_, i) => ({
-        id: start + i, category: CATEGORIES[(start + i) % 6], question: `Practice question number ${start + i}?`,
+      questions: Array.from({ length: end - start + 1 }, (_, i) => ({
+        id: start + i, category: categories[i % categories.length], question: `Practice question number ${start + i}?`,
         whyAsked: "Judgement", answerGuide: "Situation, task, action, result.", followUp: "What would you change?", difficulty: "Intermediate",
       })),
     };
   }
   if (all.includes("portfolio introduction")) return { summary: "Product manager focused on fintech." };
   if (all.includes("Extract from this CV")) return { summary: "Product manager.", skills: CV.skills, titles: ["Product Manager"], yearsExperience: 6 };
-  if (all.includes('"coverNote": "the cover letter')) return { keywords: ["SQL", "Arabic"], cv: CV, highlights: CV.experience[0].bullets, coverNote: "Dear hiring team,\n\nI have led product for six years.\n\nRegards" };
+  if (all.includes('"coverNote": "the cover letter')) return { keywords: ["SQL", "Arabic"], cv: CV, highlights: CV.experience[0].bullets, coverNote: "Dear hiring team,\n\nI have led product for six years. My CV does not state fluent Arabic.\n\nRegards" };
+  if (all.includes("Edit this cover letter")) return { coverNote: "Dear hiring team,\n\nI have led product for six years.\n\nRegards" };
   if (all.includes("usedAnswerIds")) return { answers: [{ question: "Notice period?", answer: "30 days", source: "profile" }, { question: "Salary?", answer: "", source: "no_info" }], usedAnswerIds: [] };
   if (all.includes("Write interview prep")) return PREP;
   if (all.includes("proposal")) return { ...SCORE, role: "Freelance PM", company: "Client", score: 8, proposal: "I can help with this.", flags: ["No budget stated"], prep: PREP };

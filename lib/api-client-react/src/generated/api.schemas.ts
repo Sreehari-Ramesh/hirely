@@ -506,6 +506,8 @@ export const JobSource = {
   greenhouse: 'greenhouse',
   lever: 'lever',
   ashby: 'ashby',
+  successfactors: 'successfactors',
+  workable: 'workable',
   linkedin: 'linkedin',
   indeed: 'indeed',
   naukrigulf: 'naukrigulf',
@@ -1205,6 +1207,7 @@ export type ConnectionKey = typeof ConnectionKey[keyof typeof ConnectionKey];
 
 export const ConnectionKey = {
   company_sites: 'company_sites',
+  workable: 'workable',
   gmail: 'gmail',
   outlook: 'outlook',
   indeed: 'indeed',
@@ -1259,6 +1262,51 @@ export interface Employer {
   uaeOpenings: number;
   /** @nullable */
   lastScannedAt: string | null;
+  addedByMe: boolean;
+}
+
+export type BoardSource = typeof BoardSource[keyof typeof BoardSource];
+
+
+export const BoardSource = {
+  greenhouse: 'greenhouse',
+  lever: 'lever',
+  ashby: 'ashby',
+  successfactors: 'successfactors',
+} as const;
+
+export interface EmployerLink {
+  /**
+     * @minLength 3
+     * @maxLength 2000
+     */
+  url: string;
+}
+
+export interface EmployerInput {
+  source: BoardSource;
+  /**
+     * @maxLength 80
+     * @pattern ^[A-Za-z0-9][A-Za-z0-9._ -]*$
+     */
+  slug: string;
+  /**
+     * @minLength 1
+     * @maxLength 80
+     */
+  name: string;
+}
+
+export interface EmployerPreview {
+  source: BoardSource;
+  slug: string;
+  name: string;
+  careersUrl: string;
+  uaeOpenings: number;
+  sampleTitles: string[];
+  /** Matched on the web address alone. The user should confirm it. */
+  guessed: boolean;
+  alreadyTracked: boolean;
 }
 
 export type DashboardSummaryScheduleSlotsItem = typeof DashboardSummaryScheduleSlotsItem[keyof typeof DashboardSummaryScheduleSlotsItem];

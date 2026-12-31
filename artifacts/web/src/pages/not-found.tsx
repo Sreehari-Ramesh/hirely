@@ -7,8 +7,8 @@ export default function NotFound() {
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-6 px-6 text-center">
       <Wordmark />
-      <div className="serif text-[64px] leading-none text-sand md:text-[88px]">Not on the map.</div>
-      <p className="max-w-sm text-[13.5px] text-dim">This page does not exist. Your agent is still out there finding the ones that do.</p>
+      <h1 className="text-[34px] leading-tight md:text-[48px]">Page not found</h1>
+      <p className="max-w-sm text-[13.5px] text-dim">This address does not match any page in Hirely. Check the link, or start again from Home.</p>
       <Button asChild variant="outline"><Link href="/" data-testid="link-back-home"><ArrowLeft size={14} /> Back home</Link></Button>
     </div>
   );

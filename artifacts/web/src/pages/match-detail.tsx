@@ -66,9 +66,9 @@ export default function MatchDetailPage() {
     return (
       <div className="grid gap-4">
         <Skel className="h-6 w-40" />
-        <Skel className="h-48 rounded-[24px]" />
+        <Skel className="h-48 rounded-xl" />
         <Skel className="h-10 w-96 rounded-full" />
-        <Skel className="h-80 rounded-[24px]" />
+        <Skel className="h-80 rounded-xl" />
       </div>
     );
   }
@@ -105,13 +105,13 @@ export default function MatchDetailPage() {
 
   return (
     <div>
-      <Link href="/app/approvals" className="no-print mb-5 hidden items-center lg:inline-flex gap-1.5 text-[11px] text-dim hover:text-text" data-testid="link-back-approvals"><ArrowLeft size={13} /> Matches</Link>
+      <Link href="/app/approvals" className="no-print mb-5 hidden items-center lg:inline-flex gap-1.5 text-[13px] text-dim hover:text-foreground" data-testid="link-back-approvals"><ArrowLeft size={13} /> Matches</Link>
       <HistoryNote matchId={id} />
 
       <div className="hr-shell no-print hr-rise">
         <Card className="relative overflow-hidden p-5 md:p-8">
-          <div className="flex flex-wrap items-start gap-5">
-            <CompanyBadge name={m.job.company} size={52} />
+          <div className="flex items-start gap-4 sm:gap-5">
+            <div className="max-sm:[zoom:0.68]"><ScoreRing score={m.score} size={104} /></div>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 {m.bucket !== "skip" && <BucketBadge bucket={m.bucket} />}
@@ -119,7 +119,7 @@ export default function MatchDetailPage() {
               </div>
               <h1 className="mt-2 text-[22px] leading-tight md:text-[28px]" data-testid="text-job-title">{m.job.title}</h1>
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-dim">
-                <span className="font-medium text-text">{m.job.company}</span>
+                <span className="font-medium text-foreground">{m.job.company}</span>
                 <span className="flex items-center gap-1"><MapPin size={12} />{m.job.location}</span>
                 {m.job.workMode && <span>{workModeLabel[m.job.workMode]}</span>}
                 {m.job.department && <span>{m.job.department}</span>}
@@ -129,17 +129,17 @@ export default function MatchDetailPage() {
                 <Chip>{sourceLabel[m.job.source]}</Chip>
                 {m.cvLabel && <Chip>CV · {m.cvLabel}</Chip>}
                 <Chip>{m.scoredBy === "ai" ? "AI scored" : m.scoredBy === "none" ? "Not scored" : "Keyword scored"}</Chip>
-                <Chip testId="chip-match-status" bg={m.status === "approved" ? "#E3F7EE" : m.status === "needs_answer" ? "#EAF0FF" : undefined}>
+                <Chip testId="chip-match-status" bg={m.status === "approved" ? "var(--ok-soft)" : m.status === "needs_answer" ? "var(--brand-soft)" : undefined}>
                   {m.status === "needs_answer" ? "Needs your answer" : m.status[0].toUpperCase() + m.status.slice(1)}
                 </Chip>
               </div>
             </div>
-            <ScoreRing score={m.score} size={88} stroke={6} />
+            <div className="hidden sm:block"><CompanyBadge name={m.job.company} size={44} /></div>
           </div>
           <p className="mt-6 max-w-3xl text-[15px] leading-relaxed">{m.verdict}</p>
           {m.scoredBy === "none" ? (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#D6E0FF] bg-[#F5F8FF] p-4" data-testid="card-unscored">
-              <p className="text-[13.5px] text-[#334155]">You tracked this job without scoring it. Score it to see how your CV lines up.</p>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-line bg-brand-soft p-4" data-testid="card-unscored">
+              <p className="text-[13.5px] text-soft">You tracked this job without scoring it. Score it to see how your CV lines up.</p>
               <Button size="sm" onClick={doScore} disabled={score.isPending} data-testid="button-score-match">{score.isPending ? <LoaderCircle className="animate-spin" /> : <Sparkles />} {score.isPending ? "Scoring…" : "Score against my CV"}</Button>
             </div>
           ) : <LowFitNote score={m.score} pending={tailor.isPending || approve.isPending} onApply={doTailorApply} />}
@@ -147,7 +147,7 @@ export default function MatchDetailPage() {
           <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-line pt-5">
             {m.job.url && <Button asChild variant="outline"><a href={m.job.url} target="_blank" rel="noreferrer" data-testid="link-original-posting">Original posting <ExternalLink /></a></Button>}
             <EmailDraftButton matchId={m.id} company={m.job.company} />
-            <div className="ml-auto flex items-center gap-2">
+            <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto max-sm:[&>a]:flex-1 max-sm:[&>button]:flex-1">
               <AnimatePresence>{approvedFlash && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><CheckBurst size={36} /></motion.span>}</AnimatePresence>
               {m.status !== "skipped" && m.status !== "approved" && (
                 <Button variant="outline" onClick={() => setSkipOpen((o) => !o)} data-testid="button-skip"><X size={14} /> Skip</Button>
@@ -179,7 +179,7 @@ export default function MatchDetailPage() {
         </div>
       )}
 
-      <div className="no-print hr-scroll-x sticky top-[calc(env(safe-area-inset-top)+60px)] z-20 -mx-4 mt-6 overflow-x-auto px-4 pb-1 lg:top-[76px] lg:mx-0 lg:px-0" data-no-ptr>
+      <div className="no-print hr-scroll-x sticky top-[calc(env(safe-area-inset-top)+60px)] z-20 -mx-4 mt-6 overflow-x-auto px-4 pb-1 lg:top-[68px] lg:mx-0 lg:px-0" data-no-ptr>
         <Segmented
           testId="tabs-match"
           value={tab}
@@ -200,10 +200,10 @@ export default function MatchDetailPage() {
             <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
               <ScoreBreakdown m={m} />
               <Card className="h-fit p-6">
-                <div className="eyebrow mb-3 !text-mint">Strengths</div>
-                {m.strengths.length ? <ul className="grid gap-2 text-[13.5px]">{m.strengths.map((s) => <li key={s} className="flex gap-2.5"><Check size={14} className="mt-0.5 shrink-0 text-mint" />{s}</li>)}</ul> : <p className="text-[13px] text-dim">None noted.</p>}
-                <div className="eyebrow mb-3 mt-6 !text-amber">Gaps, stated plainly</div>
-                {m.gaps.length ? <ul className="grid gap-2 text-[13.5px]">{m.gaps.map((s) => <li key={s} className="flex gap-2.5"><span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />{s}</li>)}</ul> : <p className="text-[13px] text-dim">No meaningful gaps found.</p>}
+                <div className="eyebrow mb-3 text-ok">Strengths</div>
+                {m.strengths.length ? <ul className="grid gap-2 text-[13.5px]">{m.strengths.map((s) => <li key={s} className="flex gap-2.5"><Check size={14} className="mt-0.5 shrink-0 text-ok" />{s}</li>)}</ul> : <p className="text-[13px] text-dim">None noted.</p>}
+                <div className="eyebrow mb-3 mt-6 text-warn">Gaps, stated plainly</div>
+                {m.gaps.length ? <ul className="grid gap-2 text-[13.5px]">{m.gaps.map((s) => <li key={s} className="flex gap-2.5"><span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-warn" />{s}</li>)}</ul> : <p className="text-[13px] text-dim">No meaningful gaps found.</p>}
               </Card>
             </div>
           )}
@@ -231,7 +231,7 @@ export default function MatchDetailPage() {
             <Panel
               icon={<FileCheck2 size={16} />}
               title="Application kit"
-              sub={noInfo > 0 ? `${noInfo} question${noInfo === 1 ? "" : "s"} need your own answer. They are marked in pink.` : "Form answers with their source, cover letter and keyword check."}
+              sub={noInfo > 0 ? `${noInfo} question${noInfo === 1 ? "" : "s"} need your own answer. They are listed first, with a dashed border.` : "Form answers with their source, cover letter and keyword check."}
               action={<Button size="sm" onClick={doKit} disabled={aiBusy} data-testid="button-build-kit"><FileCheck2 size={13} /> {kit.isPending ? "Building..." : m.hasKit ? "Rebuild kit" : "Build application kit"}</Button>}
             >
               {kit.isPending ? <AiProgress steps={KIT_STEPS} elapsed={kitS} /> : m.hasKit || m.formAnswers.length || m.keywords.length ? (
@@ -259,9 +259,9 @@ export default function MatchDetailPage() {
             <Card className="p-6 md:p-8">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <span className="eyebrow">Job description</span>
-                <span className="text-[11.5px] text-dim">found {gulfDateTime(m.createdAt)}{m.job.url && <> · <a href={m.job.url} target="_blank" rel="noreferrer" className="underline decoration-pink underline-offset-4 hover:text-pink-deep" data-testid="link-posting-inline">open original</a></>}</span>
+                <span className="text-[12px] text-dim">found {gulfDateTime(m.createdAt)}{m.job.url && <> · <a href={m.job.url} target="_blank" rel="noreferrer" className="underline decoration-brand underline-offset-4 hover:text-brand" data-testid="link-posting-inline">open original</a></>}</span>
               </div>
-              <div className="max-w-3xl whitespace-pre-line text-[13.5px] leading-relaxed text-[#334155]" data-testid="text-description">{m.description || "No description provided by the employer."}</div>
+              <div className="max-w-3xl whitespace-pre-line text-[13.5px] leading-relaxed text-soft" data-testid="text-description">{m.description || "No description provided by the employer."}</div>
             </Card>
           )}
         </motion.div>
@@ -271,7 +271,7 @@ export default function MatchDetailPage() {
 }
 
 function Dot() {
-  return <span className="h-1.5 w-1.5 rounded-full bg-mint" />;
+  return <span className="h-1.5 w-1.5 rounded-full bg-ok" />;
 }
 
 function Panel({ icon, title, sub, action, children }: { icon: ReactNode; title: string; sub: string; action: ReactNode; children: ReactNode }) {
@@ -279,7 +279,7 @@ function Panel({ icon, title, sub, action, children }: { icon: ReactNode; title:
     <Card className="p-5 md:p-7">
       <div className="no-print mb-6 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 font-display text-[16px]"><span className="grid h-7 w-7 place-items-center rounded-full bg-pink-soft text-pink-deep">{icon}</span>{title}</div>
+          <div className="flex items-center gap-2 font-display text-[16px]"><span className="grid h-7 w-7 place-items-center rounded-md bg-well text-soft">{icon}</span>{title}</div>
           <p className="mt-1.5 text-[12.5px] text-dim">{sub}</p>
         </div>
         {action}
@@ -291,7 +291,7 @@ function Panel({ icon, title, sub, action, children }: { icon: ReactNode; title:
 
 function Nothing({ body }: { body: string }) {
   return (
-    <div className="rounded-[16px] border border-dashed border-[#E2E8F0] px-6 py-12 text-center">
+    <div className="rounded-xl border border-dashed border-line px-6 py-12 text-center">
       <div className="font-display text-[18px]">Nothing prepared yet.</div>
       <p className="mx-auto mt-2 max-w-sm text-[13px] text-dim">{body}</p>
     </div>

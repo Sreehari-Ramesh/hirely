@@ -23,7 +23,7 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
       <defs>
         <linearGradient id={gid} x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#4A6CFF" />
-          <stop offset="1" stopColor="#1F3FC4" />
+          <stop offset="1" stopColor="var(--brand)" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="18" fill={`url(#${gid})`} />
@@ -45,9 +45,9 @@ export function GithubIcon({ size = 16, className }: { size?: number; className?
 /** Mark + "Hirely" lettering. `size` is roughly the cap height in px. */
 export function Wordmark({ className, size = 22 }: { className?: string; size?: number }) {
   return (
-    <span className={cn("inline-flex shrink-0 select-none items-center", className)} style={{ gap: Math.round(size * 0.4) }}>
+    <span className={cn("inline-flex shrink-0 select-none items-center", className)} style={{ gap: Math.round(size * 0.45) }}>
       <LogoMark size={Math.round(size * 1.35)} />
-      <span className="font-semibold tracking-[-0.035em] text-[#0F172A]" style={{ fontSize: Math.round(size * 1.05), lineHeight: 1 }}>
+      <span className="font-display font-semibold text-foreground" style={{ fontSize: Math.round(size * 1.05), lineHeight: 1 }}>
         Hirely
       </span>
     </span>
@@ -72,42 +72,32 @@ export function SectionLabel({ children, right, className }: { children: ReactNo
   );
 }
 
-export function PageHeader({ eyebrow, title, sub, actions }: { eyebrow?: string; title: ReactNode; sub?: ReactNode; actions?: ReactNode }) {
+/** The mobile app bar already shows the page name, so the heading is screen-reader only there. */
+export function PageHeader({ title, sub, actions }: { title: ReactNode; sub?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 pb-6 pt-1 md:flex-row md:items-end md:justify-between md:gap-5 md:pb-8 md:pt-2 hr-rise">
+    <div className="flex flex-col gap-4 pb-5 md:flex-row md:items-end md:justify-between md:gap-8 md:pb-6">
       <div className="min-w-0">
-        {eyebrow && <div className="eyebrow mb-3 hidden lg:block">{eyebrow}</div>}
-        <h1 className="text-[24px] leading-[1.2] text-text md:text-[30px] md:leading-[1.15]">{title}</h1>
-        {sub && <p className="mt-2 max-w-xl text-[13.5px] text-dim md:mt-3 md:text-[14px]">{sub}</p>}
+        <h1 className="text-[26px] leading-[1.2] max-lg:sr-only">{title}</h1>
+        {sub && <p className="max-w-[68ch] text-pretty text-[14px] text-dim lg:mt-1.5">{sub}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2 max-md:[&>*]:flex-1">{actions}</div>}
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2 max-md:[&>*]:flex-1">{actions}</div>}
     </div>
   );
 }
 
-export function ScoreRing({ score, size = 52, stroke = 4, color }: { score: number; size?: number; stroke?: number; color?: string }) {
-  const r = (size - stroke) / 2;
-  const c = 2 * Math.PI * r;
-  const tone = color ?? scoreTone(score);
+/** Score gauge: one lit segment per step, read like an instrument. */
+export function ScoreRing({ score, size = 52, stroke, color }: { score: number; size?: number; stroke?: number; color?: string }) {
+  const w = stroke ?? Math.max(4, Math.round(size * 0.1));
+  const n = size >= 72 ? 40 : 24;
+  const lit = Math.round((Math.max(0, Math.min(100, score)) / 100) * n);
+  const ring = { cx: size / 2, cy: size / 2, r: (size - w) / 2, strokeWidth: w, fill: "none", pathLength: n };
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} data-testid="score-ring">
-      <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#EEF2F6" strokeWidth={stroke} fill="none" />
-        <motion.circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          stroke={tone}
-          strokeWidth={stroke}
-          strokeLinecap="round"
-          fill="none"
-          strokeDasharray={c}
-          initial={{ strokeDashoffset: c }}
-          animate={{ strokeDashoffset: c * (1 - Math.max(0, Math.min(100, score)) / 100) }}
-          transition={{ type: "spring", stiffness: 140, damping: 22 }}
-        />
+      <svg width={size} height={size} className="-rotate-90" aria-hidden>
+        <circle {...ring} stroke="var(--track)" strokeDasharray="0.6 0.4" />
+        {lit > 0 && <circle {...ring} stroke={color ?? scoreTone(score)} strokeDasharray={`${Array(lit).fill("0.6 0.4").join(" ")} 0 ${n}`} />}
       </svg>
-      <span className="mono absolute inset-0 grid place-items-center font-medium" style={{ color: tone, fontSize: size * 0.3 }}>
+      <span className="readout absolute inset-0 grid place-items-center text-foreground" style={{ fontSize: size * 0.34 }}>
         {score > 0 ? Math.round(score) : <span aria-label="Not scored yet">–</span>}
       </span>
     </div>
@@ -120,8 +110,8 @@ export function RunRing({ size = 44, label }: { size?: number; label?: ReactNode
   return (
     <div className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="absolute inset-0 hr-spin">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#EEF2F6" strokeWidth={3} fill="none" />
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#2B50E8" strokeWidth={3} strokeLinecap="round" fill="none" strokeDasharray={`${c * 0.3} ${c}`} />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--track)" strokeWidth={3} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--brand)" strokeWidth={3} strokeLinecap="round" fill="none" strokeDasharray={`${c * 0.3} ${c}`} />
       </svg>
       {label}
     </div>
@@ -134,7 +124,7 @@ export function CheckBurst({ size = 44 }: { size?: number }) {
       initial={{ scale: 0.5, opacity: 0, rotate: -20 }}
       animate={{ scale: 1, opacity: 1, rotate: 0 }}
       transition={{ type: "spring", stiffness: 420, damping: 20 }}
-      className="grid place-items-center rounded-full bg-mint-soft text-mint"
+      className="grid place-items-center rounded-full bg-ok-soft text-ok"
       style={{ width: size, height: size }}
     >
       <Check size={size * 0.48} strokeWidth={2.4} />
@@ -144,7 +134,7 @@ export function CheckBurst({ size = 44 }: { size?: number }) {
 
 export function Chip({ children, tone, bg, className, testId }: { children: ReactNode; tone?: string; bg?: string; className?: string; testId?: string }) {
   return (
-    <Badge className={className} style={tone || bg ? { color: tone, background: bg ?? (tone ? tone + "18" : undefined) } : undefined} data-testid={testId}>
+    <Badge className={className} style={tone || bg ? { color: tone, background: bg ?? (tone ? `color-mix(in oklab, ${tone} 14%, transparent)` : undefined) } : undefined} data-testid={testId}>
       {children}
     </Badge>
   );
@@ -161,11 +151,11 @@ export function BucketBadge({ bucket, className }: { bucket: string; className?:
 
 export function Empty({ title, body, action, icon }: { title: string; body?: ReactNode; action?: ReactNode; icon?: ReactNode }) {
   return (
-    <Card className="hr-rise" data-testid="empty-state">
-      <EmptyRoot className="gap-5 py-14">
+    <Card data-testid="empty-state">
+      <EmptyRoot className="gap-5 py-12">
         <EmptyHeader className="max-w-md">
-          {icon && <EmptyMedia className="grid size-14 place-items-center rounded-2xl bg-pink-soft text-pink-deep">{icon}</EmptyMedia>}
-          <EmptyTitle className="text-[20px] font-semibold leading-tight md:text-[22px]">{title}</EmptyTitle>
+          {icon && <EmptyMedia className="grid size-12 place-items-center rounded-lg border border-line bg-well text-soft">{icon}</EmptyMedia>}
+          <EmptyTitle className="font-display text-[19px] font-semibold leading-tight">{title}</EmptyTitle>
           {body && <EmptyDescription className="text-[13.5px]">{body}</EmptyDescription>}
         </EmptyHeader>
         {action && <EmptyContent>{action}</EmptyContent>}
@@ -177,7 +167,7 @@ export function Empty({ title, body, action, icon }: { title: string; body?: Rea
 export function ErrorState({ onRetry, message }: { onRetry?: () => void; message?: string }) {
   return (
     <Card className="flex flex-col items-center gap-3 px-6 py-12 text-center" role="alert" data-testid="error-state">
-      <span className="grid h-11 w-11 place-items-center rounded-full bg-[#FEF3C7] text-amber"><AlertTriangle size={20} /></span>
+      <span className="grid h-11 w-11 place-items-center rounded-full bg-warn-soft text-warn"><AlertTriangle size={20} /></span>
       <div className="text-[15px] font-medium">That did not load.</div>
       <p className="max-w-sm text-[13px] text-dim">{message ?? "Your agent is fine; this view could not reach it. Try again in a moment."}</p>
       {onRetry && (
@@ -261,11 +251,11 @@ export function TagInput({ value, onChange, placeholder, suggestions, testId }: 
   const rest = (suggestions ?? []).filter((s) => !value.includes(s));
   return (
     <div>
-      <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-lg border border-input bg-card px-3 py-2 shadow-xs transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/12">
+      <div className="flex min-h-11 flex-wrap items-center gap-1.5 rounded-md border border-input bg-well px-3 py-2 transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-4 focus-within:ring-ring/12">
         {value.map((t) => (
-          <span key={t} className="inline-flex items-center gap-1 rounded-full bg-pink-soft py-0.5 pl-2.5 pr-1 text-[12.5px] text-[#1E2F7A]">
+          <span key={t} className="inline-flex items-center gap-1 rounded-sm bg-brand-soft py-0.5 pl-2 pr-1 text-[12.5px] text-brand-ink">
             {t}
-            <button type="button" aria-label={`Remove ${t}`} className="grid size-5 place-items-center rounded-full hover:bg-[#D6E0FF]" onClick={() => onChange(value.filter((x) => x !== t))}>
+            <button type="button" aria-label={`Remove ${t}`} className="grid size-5 place-items-center rounded-full hover:bg-brand-line" onClick={() => onChange(value.filter((x) => x !== t))}>
               <X size={10} />
             </button>
           </span>
@@ -273,7 +263,7 @@ export function TagInput({ value, onChange, placeholder, suggestions, testId }: 
         <input
           data-testid={testId}
           aria-label={placeholder ?? "Add an item"}
-          className="min-w-[120px] flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#94A3B8]"
+          className="min-w-[120px] flex-1 bg-transparent text-[14px] outline-none placeholder:text-dim"
           value={draft}
           placeholder={value.length ? "" : placeholder}
           onChange={(e) => setDraft(e.target.value)}
@@ -297,7 +287,7 @@ export function TagInput({ value, onChange, placeholder, suggestions, testId }: 
       {rest.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {rest.map((s) => (
-            <button type="button" key={s} onClick={() => add(s)} className="rounded-full border border-dashed border-[#CBD5E1] px-2.5 py-0.5 text-[12px] text-dim transition-colors hover:border-pink-deep hover:text-pink-deep">
+            <button type="button" key={s} onClick={() => add(s)} className="rounded-full border border-dashed border-input px-2.5 py-0.5 text-[12px] text-dim transition-colors hover:border-primary hover:text-brand">
               + {s}
             </button>
           ))}
@@ -309,16 +299,16 @@ export function TagInput({ value, onChange, placeholder, suggestions, testId }: 
 
 export function Segmented<T extends string>({ options, value, onChange, testId }: { options: { value: NoInfer<T>; label: ReactNode }[]; value: T; onChange: (v: NoInfer<T>) => void; testId?: string }) {
   return (
-    <ToggleGroup type="single" value={value} onValueChange={(v) => v && onChange(v as T)} className="inline-flex flex-wrap justify-start gap-1 rounded-lg bg-well p-1" data-testid={testId}>
+    <ToggleGroup type="single" value={value} onValueChange={(v) => v && onChange(v as T)} className="inline-flex flex-wrap justify-start gap-0.5 rounded-lg border border-line bg-well p-[3px]" data-testid={testId}>
       {options.map((o) => (
         <ToggleGroupItem
           key={o.value}
           value={o.value}
           data-testid={`${testId ?? "seg"}-${o.value}`}
-          className={cn("relative h-8 min-w-0 rounded-md bg-transparent px-3 text-[12.5px] font-medium shadow-none transition-colors hover:bg-transparent data-[state=on]:bg-transparent max-lg:h-9", value === o.value ? "text-text" : "text-dim hover:text-text")}
+          className={cn("relative h-8 min-w-0 rounded-md bg-transparent px-3 text-[12.5px] font-medium shadow-none transition-colors hover:bg-transparent data-[state=on]:bg-transparent max-lg:h-9", value === o.value ? "text-foreground" : "text-dim hover:text-foreground")}
         >
           {value === o.value && (
-            <motion.span layoutId={`seg-${testId ?? "x"}`} className="absolute inset-0 rounded-md bg-white shadow-[0_1px_3px_rgba(15,23,42,.12)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />
+            <motion.span layoutId={`seg-${testId ?? "x"}`} className="absolute inset-0 rounded-md bg-card ring-1 ring-input" transition={{ type: "spring", stiffness: 500, damping: 38 }} />
           )}
           <span className="relative flex items-center gap-1.5">{o.label}</span>
         </ToggleGroupItem>
@@ -351,17 +341,17 @@ export function useElapsed(active: boolean) {
 export function AiProgress({ steps, elapsed, typical = "10 to 40 seconds", testId }: { steps: string[]; elapsed: number; typical?: string; testId?: string }) {
   const idx = Math.min(steps.length - 1, Math.floor(elapsed / 4));
   return (
-    <div className="rounded-[16px] bg-[#F8FAFC] p-5" data-testid={testId ?? "ai-progress"}>
-      <div className="h-1 overflow-hidden rounded-full bg-[#EEF2F6]"><div className="hr-indet h-full w-full rounded-full bg-pink-deep" /></div>
+    <div className="rounded-xl bg-well p-5" data-testid={testId ?? "ai-progress"}>
+      <div className="h-1 overflow-hidden rounded-full bg-track"><div className="hr-indet h-full w-full rounded-full bg-primary" /></div>
       <div className="mt-5 grid gap-2.5">
         {steps.map((t, i) => (
           <div key={t} className={cn("flex items-center gap-2.5 text-[13px] transition-opacity duration-300", i <= idx ? "opacity-100" : "opacity-35")}>
-            {i < idx ? <Check size={14} className="text-mint" /> : i === idx ? <span className="h-2 w-2 rounded-full bg-pink-deep hr-pulse" /> : <span className="h-2 w-2 rounded-full bg-[#E2E8F0]" />}
+            {i < idx ? <Check size={14} className="text-ok" /> : i === idx ? <span className="h-2 w-2 rounded-full bg-primary hr-pulse" /> : <span className="h-2 w-2 rounded-full bg-track" />}
             {t}
           </div>
         ))}
       </div>
-      <p className="mt-5 text-[11px] text-dim">{elapsed}s elapsed · usually {typical} · please keep this tab open</p>
+      <p className="mt-5 text-[12px] text-dim">{elapsed}s elapsed · usually {typical} · please keep this tab open</p>
     </div>
   );
 }
@@ -381,25 +371,15 @@ export function CopyButton({ text, label = "Copy", testId, onCopied }: { text: s
         })
       }
     >
-      {done ? <Check size={12} className="text-mint" /> : <Copy size={12} />} {done ? "Copied" : label}
+      {done ? <Check size={12} className="text-ok" /> : <Copy size={12} />} {done ? "Copied" : label}
     </Button>
   );
 }
 
 export function CompanyBadge({ name, size = 40 }: { name: string; size?: number }) {
-  const palette = [
-    ["#EAF0FF", "#1E2F7A"],
-    ["#E3F7EE", "#047857"],
-    ["#EEF2F6", "#1E293B"],
-    ["#FEF3C7", "#92400E"],
-    ["#EAF0FF", "#1E2F7A"],
-  ];
-  let h = 0;
-  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const [bg, fg] = palette[h % palette.length];
   const ini = name.replace(/[^\p{L}\p{N}& ]/gu, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "·";
   return (
-    <div className="mono grid shrink-0 place-items-center rounded-full font-semibold" style={{ width: size, height: size, background: bg, color: fg, fontSize: size * 0.3 }}>
+    <div className="grid shrink-0 place-items-center rounded-md border border-line bg-well font-medium text-soft" style={{ width: size, height: size, fontSize: size * 0.32 }} aria-hidden>
       {ini}
     </div>
   );

@@ -94,7 +94,7 @@ function AnswerRow({ a }: { a: Answer }) {
             <div className="flex gap-1">
               <Button variant="ghost" size="sm" onClick={() => setEdit(true)} data-testid={`button-edit-answer-${a.id}`} aria-label="Edit"><Pencil size={13} /></Button>
               <Button
-                variant="ghost" size="sm" className="hover:!text-rose"
+                variant="ghost" size="sm" className="hover:!text-bad"
                 disabled={del.isPending}
                 onClick={() => del.mutate({ id: a.id }, { onSuccess: () => refresh("answers"), onError: (e) => toast({ title: "Could not delete", description: errMsg(e) }) })}
                 data-testid={`button-delete-answer-${a.id}`}
@@ -105,8 +105,8 @@ function AnswerRow({ a }: { a: Answer }) {
             </div>
           </div>
           <div className="mt-3 text-[13.5px] font-medium">{a.question}</div>
-          <p className="mt-1.5 text-[13px] text-[#334155]">{a.answer}</p>
-          <div className="mt-3 text-[11px] text-dim">Used <span className="mono">{a.timesUsed}</span> times · updated {ago(a.updatedAt)}</div>
+          <p className="mt-1.5 text-[13px] text-soft">{a.answer}</p>
+          <div className="mt-3 text-[12px] text-dim">Used <span className="mono">{a.timesUsed}</span> times · updated {ago(a.updatedAt)}</div>
         </>
       )}
     </motion.div>

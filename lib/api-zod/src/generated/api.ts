@@ -1510,7 +1510,7 @@ export const ListMatchesResponseItem = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -1550,7 +1550,7 @@ export const GetMatchResponse = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -1658,7 +1658,7 @@ export const TailorMatchResponse = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -1766,7 +1766,7 @@ export const BuildApplicationKitResponse = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -1874,7 +1874,7 @@ export const PrepareInterviewResponse = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -1983,7 +1983,7 @@ export const ApproveMatchResponse = zod.object({
   "matchId": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -2019,7 +2019,7 @@ export const SkipMatchResponse = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -2126,7 +2126,7 @@ export const ListJobsResponse = zod.object({
   "items": zod.array(zod.object({
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -2175,7 +2175,7 @@ export const CreateJobBody = zod.object({
 export const CreateJobResponse = zod.object({
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -2204,7 +2204,7 @@ export const GetJobResponse = zod.object({
   "listing": zod.object({
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -2246,7 +2246,7 @@ export const TrackJobResponse = zod.object({
   "matchId": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -2278,7 +2278,7 @@ export const ScoreJobResponse = zod.object({
   "id": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -2314,7 +2314,7 @@ export const ListApplicationsResponseItem = zod.object({
   "matchId": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -2354,7 +2354,7 @@ export const UpdateApplicationResponse = zod.object({
   "matchId": zod.int(),
   "job": zod.object({
   "id": zod.int(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "company": zod.string(),
   "title": zod.string(),
   "location": zod.string(),
@@ -3067,7 +3067,7 @@ export const GetInsightsResponse = zod.object({
  * @summary Portals and channels with status and today's usage
  */
 export const ListConnectionsResponseItem = zod.object({
-  "key": zod.enum(['company_sites', 'gmail', 'outlook', 'indeed', 'naukrigulf', 'bayt', 'linkedin', 'whatsapp']),
+  "key": zod.enum(['company_sites', 'workable', 'gmail', 'outlook', 'indeed', 'naukrigulf', 'bayt', 'linkedin', 'whatsapp']),
   "name": zod.string(),
   "description": zod.string(),
   "state": zod.enum(['active', 'available_soon', 'connected', 'disconnected', 'needs_reauth', 'not_configured', 'error']),
@@ -3085,12 +3085,75 @@ export const ListConnectionsResponse = zod.array(ListConnectionsResponseItem)
 export const ListEmployersResponseItem = zod.object({
   "id": zod.int(),
   "name": zod.string(),
-  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
   "careersUrl": zod.string(),
   "uaeOpenings": zod.int(),
-  "lastScannedAt": zod.coerce.date().nullable()
+  "lastScannedAt": zod.coerce.date().nullable(),
+  "addedByMe": zod.boolean()
 })
 export const ListEmployersResponse = zod.array(ListEmployersResponseItem)
+
+
+/**
+ * @summary Add an employer job board to every scan
+ */
+export const addEmployerBodySlugMax = 80;
+
+
+export const addEmployerBodySlugRegExp = new RegExp('^[A-Za-z0-9][A-Za-z0-9._ -]*$');
+export const addEmployerBodyNameMax = 80;
+
+
+
+export const AddEmployerBody = zod.object({
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors']),
+  "slug": zod.string().max(addEmployerBodySlugMax).regex(addEmployerBodySlugRegExp),
+  "name": zod.string().min(1).max(addEmployerBodyNameMax)
+})
+
+export const AddEmployerResponse = zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors', 'workable', 'linkedin', 'indeed', 'naukrigulf', 'bayt', 'manual']),
+  "careersUrl": zod.string(),
+  "uaeOpenings": zod.int(),
+  "lastScannedAt": zod.coerce.date().nullable(),
+  "addedByMe": zod.boolean()
+})
+
+
+/**
+ * @summary Find the job board behind a careers link. Saves nothing.
+ */
+export const checkEmployerLinkBodyUrlMin = 3;
+export const checkEmployerLinkBodyUrlMax = 2000;
+
+
+
+export const CheckEmployerLinkBody = zod.object({
+  "url": zod.string().min(checkEmployerLinkBodyUrlMin).max(checkEmployerLinkBodyUrlMax)
+})
+
+export const CheckEmployerLinkResponse = zod.object({
+  "source": zod.enum(['greenhouse', 'lever', 'ashby', 'successfactors']),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "careersUrl": zod.string(),
+  "uaeOpenings": zod.int(),
+  "sampleTitles": zod.array(zod.string()),
+  "guessed": zod.boolean().describe('Matched on the web address alone. The user should confirm it.'),
+  "alreadyTracked": zod.boolean()
+})
+
+
+/**
+ * @summary Remove an employer this user added
+ */
+export const DeleteEmployerParams = zod.object({
+  "id": zod.coerce.number().int()
+})
+
+export const DeleteEmployerResponse = zod.void()
 
 
 /**

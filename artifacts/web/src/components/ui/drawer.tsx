@@ -25,7 +25,7 @@ const DrawerOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DrawerPrimitive.Overlay
     ref={ref}
-    className={cn('fixed inset-0 z-50 bg-foreground/40', className)}
+    className={cn('fixed inset-0 z-50 bg-(--scrim)', className)}
     {...props}
   />
 ));
@@ -45,7 +45,7 @@ const DrawerContent = React.forwardRef<
       )}
       {...props}
     >
-      <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-[#CBD5E1]" />
+      <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-track" />
       {children}
     </DrawerPrimitive.Content>
   </DrawerPortal>

@@ -13,8 +13,7 @@ export default function Pending() {
   return (
     <div>
       <PageHeader
-        eyebrow="Questions"
-        title={<>A few things <span className="serif text-sand">only you know</span>.</>}
+        title="Questions"
         sub="Answer once. Save it to your bank and the agent reuses it word for word, without guessing."
         actions={<Button asChild variant="outline" size="sm"><Link href="/app/profile" data-testid="link-answers-bank">Answers bank</Link></Button>}
       />

@@ -55,8 +55,7 @@ export default function Applications() {
   return (
     <div>
       <PageHeader
-        eyebrow="Applications"
-        title={<>From ready to <span className="serif">offer</span>.</>}
+        title="Applications"
         sub="Apply on the company's site, then move the card along. Notes are private to you."
         actions={
           <>
@@ -66,11 +65,11 @@ export default function Applications() {
         }
       />
       {due.length > 0 && (
-        <section className="mb-6 rounded-[14px] border border-[#FDE68A] bg-[#FFFBEB] p-4 md:p-5" aria-labelledby="follow-ups" data-testid="section-follow-ups">
-          <h2 id="follow-ups" className="flex items-center gap-2 text-[14.5px] font-semibold"><BellRing size={16} className="text-[#92400E]" /> Time to follow up</h2>
+        <section className="mb-6 rounded-xl border border-warn-line bg-warn-soft p-4 md:p-5" aria-labelledby="follow-ups" data-testid="section-follow-ups">
+          <h2 id="follow-ups" className="flex items-center gap-2 text-[14.5px] font-semibold"><BellRing size={16} className="text-warn" /> Time to follow up</h2>
           <ul className="mt-3 grid gap-2">
             {due.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-[#FDE68A] bg-white px-3.5 py-2.5">
+              <li key={a.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-warn-line bg-card px-3.5 py-2.5">
                 <span className="min-w-0 flex-1 basis-52 truncate text-[13.5px]"><span className="font-medium">{a.job.title}</span> <span className="text-dim">· {a.job.company}{a.submittedAt ? ` · sent ${ago(a.submittedAt)}` : ""}</span></span>
                 <Button size="sm" onClick={() => setFollowFor(a)} data-testid={`button-follow-up-${a.id}`}><Mail /> Write follow-up</Button>
                 <Button size="sm" variant="ghost" onClick={() => save(a, { followUpAt: inDays(3) }, "Reminder moved 3 days")} data-testid={`button-snooze-${a.id}`}>Later</Button>
@@ -125,10 +124,10 @@ function Board({ apps, ...item }: { apps: Application[] } & ItemProps) {
         const single = c.statuses.length === 1 ? c.statuses[0] : null;
         return (
           <section key={c.key} aria-label={`${c.label}, ${cards.length}`} {...(single ? zone(single) : {})} data-testid={`column-${c.key}`}
-            className={cn("flex min-h-64 min-w-0 w-[250px] shrink-0 snap-start flex-col rounded-[14px] border border-transparent bg-well/70 p-2 transition-colors xl:w-auto", single && over === single && "border-primary/40 bg-accent")}>
-            <h2 className="flex items-center gap-2 px-1.5 pb-2 pt-1 text-[13px] font-semibold tracking-normal">
+            className={cn("flex min-h-64 min-w-0 w-[250px] shrink-0 snap-start flex-col rounded-xl border border-line bg-card/50 p-2 transition-colors xl:w-auto", single && over === single && "border-primary/40 bg-accent")}>
+            <h2 className="flex items-center gap-2 px-1.5 pb-2.5 pt-1 text-[14px] font-semibold">
               <span className="size-2 rounded-full" style={{ background: statusMeta[c.statuses[0]].dot }} /> {c.label}
-              <span className="ml-auto text-[12px] font-medium text-dim">{cards.length}</span>
+              <span className="readout ml-auto text-[15px] text-dim">{cards.length}</span>
             </h2>
             {!single && dragging !== null && (
               <div className="mb-2 grid gap-2">
@@ -152,18 +151,18 @@ function Board({ apps, ...item }: { apps: Application[] } & ItemProps) {
 
 function BoardCard({ a, dim, save, onNotes, onFollowUp, ...drag }: { a: Application; dim: boolean; onDragStart: (e: DragEvent) => void; onDragEnd: () => void } & ItemProps) {
   return (
-    <Card draggable {...drag} className={cn("cursor-grab p-3 transition-[opacity,box-shadow] hover:shadow-md active:cursor-grabbing", dim && "opacity-40")} data-testid={`card-application-${a.id}`}>
+    <Card draggable {...drag} className={cn("cursor-grab p-3 bg-well transition-[opacity,border-color] hover:border-input active:cursor-grabbing", dim && "opacity-40")} data-testid={`card-application-${a.id}`}>
       <Link href={`/app/matches/${a.matchId}`} draggable={false} className="line-clamp-2 text-[13.5px] font-medium leading-snug hover:text-primary">{a.job.title}</Link>
       <p className="mt-0.5 flex items-center gap-1 text-[12px] text-dim">
         <span className="truncate">{a.job.company}</span>
-        {a.job.url && <a href={a.job.url} target="_blank" rel="noreferrer" draggable={false} className="grid size-6 shrink-0 place-items-center rounded-md hover:bg-secondary hover:text-text" aria-label="Open the job posting" title="Open the job posting" data-testid={`link-apply-${a.id}`}><ExternalLink size={12} /></a>}
+        {a.job.url && <a href={a.job.url} target="_blank" rel="noreferrer" draggable={false} className="grid size-6 shrink-0 place-items-center rounded-md hover:bg-secondary hover:text-foreground" aria-label="Open the job posting" title="Open the job posting" data-testid={`link-apply-${a.id}`}><ExternalLink size={12} /></a>}
       </p>
       <div className="mt-2 flex flex-wrap gap-1.5 empty:hidden">
         {a.score > 0 && <Badge>{a.score}</Badge>}
         {a.status === "rejected" || a.status === "withdrawn" ? <Badge style={{ background: statusMeta[a.status].bg, color: statusMeta[a.status].fg }}>{statusMeta[a.status].label}</Badge> : null}
         <FollowUpBadge a={a} />
       </div>
-      {a.notes && <p className="mt-2 line-clamp-2 text-[12px] text-[#475569]">{a.notes}</p>}
+      {a.notes && <p className="mt-2 line-clamp-2 text-[12px] text-soft">{a.notes}</p>}
       <div className="-mx-1 mt-3 flex items-center border-t pt-2 [&>button]:shrink-0">
         <StatusSelect a={a} save={save} className="mr-auto h-7 w-auto gap-0.5 rounded-md border-transparent bg-transparent px-1 text-[12px] shadow-none hover:bg-secondary" />
         <ItemActions a={a} compact save={save} onNotes={onNotes} onFollowUp={onFollowUp} />
@@ -188,7 +187,7 @@ function AppRow({ a, ...item }: { a: Application } & ItemProps) {
           <ItemActions a={a} {...item} />
         </div>
       </div>
-      {a.notes && <p className="mt-3 border-t pt-3 text-[13px] text-[#334155]">{a.notes}</p>}
+      {a.notes && <p className="mt-3 border-t pt-3 text-[13px] text-soft">{a.notes}</p>}
     </Card>
   );
 }

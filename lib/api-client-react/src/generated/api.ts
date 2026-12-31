@@ -41,6 +41,9 @@ import type {
   EmailSummary,
   EmailUpdate,
   Employer,
+  EmployerInput,
+  EmployerLink,
+  EmployerPreview,
   ErrorResponse,
   HealthStatus,
   Insights,
@@ -5516,6 +5519,250 @@ export function useListEmployers<TData = Awaited<ReturnType<typeof listEmployers
 
 
 
+
+export const getAddEmployerUrl = () => {
+
+
+
+
+  return `/api/employers`
+}
+
+/**
+ * @summary Add an employer job board to every scan
+ */
+export const addEmployer = async (employerInput: EmployerInput, options?: Parameters<typeof customFetch>[1]): Promise<Employer> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Employer>(getAddEmployerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(employerInput)
+  }
+);}
+
+
+
+
+
+export const getAddEmployerMutationKey = () => ['addEmployer'] as const;
+
+export const getAddEmployerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addEmployer>>, TError,AddEmployerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addEmployer>>, TError,AddEmployerMutationVariables, TContext> => {
+
+const mutationKey = getAddEmployerMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addEmployer>>, AddEmployerMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  addEmployer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddEmployerMutationResult = NonNullable<Awaited<ReturnType<typeof addEmployer>>>
+    export type AddEmployerMutationBody = BodyType<EmployerInput>
+    export type AddEmployerMutationError = ErrorType<unknown>
+    export type AddEmployerMutationVariables = {data: BodyType<EmployerInput>}
+
+    /** @summary Add an employer job board to every scan */
+export const useAddEmployer = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addEmployer>>, TError,AddEmployerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addEmployer>>,
+        TError,
+        AddEmployerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddEmployerMutationOptions(options), queryClient);
+    }
+
+export const getCheckEmployerLinkUrl = () => {
+
+
+
+
+  return `/api/employers/check`
+}
+
+/**
+ * @summary Find the job board behind a careers link. Saves nothing.
+ */
+export const checkEmployerLink = async (employerLink: EmployerLink, options?: Parameters<typeof customFetch>[1]): Promise<EmployerPreview> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<EmployerPreview>(getCheckEmployerLinkUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(employerLink)
+  }
+);}
+
+
+
+
+
+export const getCheckEmployerLinkMutationKey = () => ['checkEmployerLink'] as const;
+
+export const getCheckEmployerLinkMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkEmployerLink>>, TError,CheckEmployerLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof checkEmployerLink>>, TError,CheckEmployerLinkMutationVariables, TContext> => {
+
+const mutationKey = getCheckEmployerLinkMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof checkEmployerLink>>, CheckEmployerLinkMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  checkEmployerLink(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CheckEmployerLinkMutationResult = NonNullable<Awaited<ReturnType<typeof checkEmployerLink>>>
+    export type CheckEmployerLinkMutationBody = BodyType<EmployerLink>
+    export type CheckEmployerLinkMutationError = ErrorType<unknown>
+    export type CheckEmployerLinkMutationVariables = {data: BodyType<EmployerLink>}
+
+    /** @summary Find the job board behind a careers link. Saves nothing. */
+export const useCheckEmployerLink = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof checkEmployerLink>>, TError,CheckEmployerLinkMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof checkEmployerLink>>,
+        TError,
+        CheckEmployerLinkMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCheckEmployerLinkMutationOptions(options), queryClient);
+    }
+
+export const getDeleteEmployerUrl = (id: number,) => {
+
+
+
+
+  return `/api/employers/${id}`
+}
+
+/**
+ * @summary Remove an employer this user added
+ */
+export const deleteEmployer = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteEmployerUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteEmployerMutationKey = () => ['deleteEmployer'] as const;
+
+export const getDeleteEmployerMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteEmployer>>, TError,DeleteEmployerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteEmployer>>, TError,DeleteEmployerMutationVariables, TContext> => {
+
+const mutationKey = getDeleteEmployerMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteEmployer>>, DeleteEmployerMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteEmployer(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteEmployerMutationResult = NonNullable<Awaited<ReturnType<typeof deleteEmployer>>>
+
+    export type DeleteEmployerMutationError = ErrorType<unknown>
+    export type DeleteEmployerMutationVariables = {id: number}
+
+    /** @summary Remove an employer this user added */
+export const useDeleteEmployer = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteEmployer>>, TError,DeleteEmployerMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteEmployer>>,
+        TError,
+        DeleteEmployerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteEmployerMutationOptions(options), queryClient);
+    }
 
 export const getGetDashboardSummaryUrl = () => {
 

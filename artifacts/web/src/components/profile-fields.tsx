@@ -182,7 +182,7 @@ export function ProfileFields({ value: d, onChange }: { value: ProfileDraft; onC
           {(["09:00", "18:00"] as const).map((slot) => {
             const on = d.scheduleSlots.includes(slot);
             return (
-              <label key={slot} className="flex items-center justify-between gap-3 rounded-[12px] border border-line bg-white px-4 py-3">
+              <label key={slot} className="flex items-center justify-between gap-3 rounded-lg border border-line bg-card px-4 py-3">
                 <span>
                   <span className="block text-[14px] font-medium">{slot} Gulf time</span>
                   <span className="text-[12px] text-dim">{slot === "09:00" ? "Morning scan of employer career sites." : "Evening scan of employer career sites."}</span>
