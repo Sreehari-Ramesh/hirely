@@ -88,7 +88,9 @@ The smoke test needs a separate database whose name ends in `_test`; create its 
 
 Upgrading an existing database: run `pnpm --filter @workspace/db run push`, or apply the new files in `docs/migrations` in order.
 
-Local preview without signing in: `pnpm dev --preview`, then open http://localhost:5174. It uses the account with id 1; set `LOCAL_PREVIEW_USER_ID` to use another. It only answers requests from this machine and never runs in production.
+Local preview without signing in: `pnpm dev --preview`, then open http://localhost:5174. It uses the account with id 1; set `LOCAL_PREVIEW_USER_ID` to use another. It never runs in production.
+
+**Anyone on the same network can open the preview** while it runs, through your computer's network address, and see that account's CV, profile and matches without signing in. Only run it on a network you trust, and stop it with Ctrl+C when you are done.
 
 ## License
 

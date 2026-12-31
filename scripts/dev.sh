@@ -1,7 +1,7 @@
 #!/bin/sh
 # Starts the API and the web app together. Ctrl+C stops both.
 #   pnpm dev            sign in as usual     http://localhost:5175
-#   pnpm dev --preview  also a no-sign-in copy on http://localhost:5174 (this machine only)
+#   pnpm dev --preview  also a no-sign-in copy on http://localhost:5174 (open to your network)
 cd "$(dirname "$0")/.." || exit 1
 [ -f .env ] || { echo "No .env file. Run: cp .env.example .env"; exit 1; }
 set -a; . ./.env; set +a
