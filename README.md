@@ -1,13 +1,14 @@
 # Hirely
 
-Hirely is an AI job agent for job seekers in the UAE. Twice a day, at 09:00 and 18:00 Gulf time, it reads public Greenhouse, Lever and Ashby career boards, scores every opening against your real CV, and prepares a tailored application for the ones worth your time. It never invents experience: every line it writes traces back to your CV, your profile or an answer you gave.
+Hirely is an AI job agent for job seekers in the UAE. Twice a day, at 09:00 and 18:00 Gulf time, it reads public Greenhouse, Lever, Ashby and SuccessFactors career sites, searches Workable for your target titles, scores every opening against your real CV, and prepares a tailored application for the ones worth your time. It never invents experience: every line it writes traces back to your CV, your profile or an answer you gave.
 
 Scoring is met / partial / gap per requirement, with the evidence quoted from your CV. Must-haves weigh 70%, nice-to-haves 30%.
 
 ## What it does
 
-- **Browse jobs.** Every open UAE role from the career boards in one searchable list, sorted by how well it fits your targets.
+- **Browse jobs.** Every open UAE role it found, in one searchable list, sorted by how well it fits your targets.
 - **Add any job.** Paste one from LinkedIn, Bayt or WhatsApp. It stays private to you, and can be scored, tailored and tracked like the rest.
+- **Add any company.** Paste a careers link on Connections. If it runs on Greenhouse, Lever, Ashby or SuccessFactors, it joins every scan.
 - **Track applications.** A board from Ready to Offer, with notes and CSV export. A week after you submit, Hirely reminds you to follow up and writes the message.
 - **Write, never send without you.** Tailored CVs, cover letters and email drafts you review first. Unattended sending exists but is off by default.
 - **Prepare.** Interview practice, skill-gap insights and a portfolio built from your own facts.

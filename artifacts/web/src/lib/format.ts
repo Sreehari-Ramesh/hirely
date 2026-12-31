@@ -52,10 +52,10 @@ export function initials(name?: string | null): string {
 }
 
 export function scoreTone(score: number): string {
-  if (score >= 80) return "#059669";
-  if (score >= 65) return "#2B50E8";
-  if (score >= 50) return "#B45309";
-  return "#8A94A6";
+  if (score >= 80) return "var(--ok)";
+  if (score >= 65) return "var(--brand)";
+  if (score >= 50) return "var(--warn)";
+  return "var(--dim)";
 }
 
 export const workModeLabel: Record<string, string> = { onsite: "On-site", hybrid: "Hybrid", remote: "Remote" };
@@ -71,6 +71,8 @@ export const sourceLabel: Record<string, string> = {
   greenhouse: "Greenhouse",
   lever: "Lever",
   ashby: "Ashby",
+  successfactors: "SuccessFactors",
+  workable: "Workable",
   linkedin: "LinkedIn",
   indeed: "Indeed",
   naukrigulf: "Naukrigulf",
@@ -87,18 +89,18 @@ export const answerCategoryLabel: Record<string, string> = {
 export const aed = (n?: number | null) => (n == null ? "—" : `AED ${n.toLocaleString("en-US")}`);
 
 export const bucketMeta: Record<string, { label: string; short: string; range: string; bg: string; fg: string }> = {
-  apply_now: { label: "Apply now", short: "Apply", range: "80+", bg: "#E3F7EE", fg: "#047857" },
-  tailor: { label: "Tailor first", short: "Tailor", range: "65-79", bg: "#EAF0FF", fg: "#1E2F7A" },
-  stretch: { label: "Stretch", short: "Stretch", range: "50-64", bg: "#FEF3C7", fg: "#92400E" },
-  skip: { label: "Skip", short: "Skip", range: "<50", bg: "#EEF2F6", fg: "#5B6577" },
+  apply_now: { label: "Apply now", short: "Apply", range: "80+", bg: "var(--ok-soft)", fg: "var(--ok)" },
+  tailor: { label: "Tailor first", short: "Tailor", range: "65-79", bg: "var(--brand-soft)", fg: "var(--brand-ink)" },
+  stretch: { label: "Stretch", short: "Stretch", range: "50-64", bg: "var(--warn-soft)", fg: "var(--warn)" },
+  skip: { label: "Skip", short: "Skip", range: "<50", bg: "var(--track)", fg: "var(--dim)" },
 };
 
 export const applicationStatuses = ["ready", "submitted", "interview", "offer", "rejected", "withdrawn"] as const;
 export const statusMeta: Record<(typeof applicationStatuses)[number], { label: string; hint: string; bg: string; fg: string; dot: string }> = {
-  ready: { label: "Ready", hint: "Approved, not sent yet", bg: "#EAF0FF", fg: "#1E2F7A", dot: "#2B50E8" },
-  submitted: { label: "Submitted", hint: "Waiting for a reply", bg: "#E0F2FE", fg: "#075985", dot: "#0284C7" },
-  interview: { label: "Interview", hint: "They want to talk", bg: "#F3E8FF", fg: "#6B21A8", dot: "#7C3AED" },
-  offer: { label: "Offer", hint: "Well done", bg: "#E3F7EE", fg: "#047857", dot: "#059669" },
-  rejected: { label: "Rejected", hint: "Not this time", bg: "#FFE4E9", fg: "#9F1239", dot: "#E11D48" },
-  withdrawn: { label: "Withdrawn", hint: "You stepped back", bg: "#EEF2F6", fg: "#475569", dot: "#64748B" },
+  ready: { label: "Ready", hint: "Approved, not sent yet", bg: "var(--brand-soft)", fg: "var(--brand-ink)", dot: "var(--brand)" },
+  submitted: { label: "Submitted", hint: "Waiting for a reply", bg: "var(--sky-soft)", fg: "var(--sky)", dot: "var(--sky)" },
+  interview: { label: "Interview", hint: "They want to talk", bg: "var(--violet-soft)", fg: "var(--violet)", dot: "var(--violet)" },
+  offer: { label: "Offer", hint: "Well done", bg: "var(--ok-soft)", fg: "var(--ok)", dot: "var(--ok)" },
+  rejected: { label: "Rejected", hint: "Not this time", bg: "var(--bad-soft)", fg: "var(--bad)", dot: "var(--bad)" },
+  withdrawn: { label: "Withdrawn", hint: "You stepped back", bg: "var(--track)", fg: "var(--soft)", dot: "var(--dim)" },
 };

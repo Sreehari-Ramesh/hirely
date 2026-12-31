@@ -20,7 +20,8 @@ import { batchProcess, isTransientError } from "@workspace/integrations-openai-a
 import { scoreJob } from "./ai";
 import { reviewDecision } from "./fitGate";
 import { releaseAutoSkipped } from "./releaseAutoSkipped";
-import { refreshEmployers } from "./employers";
+import { countOpenJobs, refreshEmployers } from "./employers";
+import { searchWorkableFor } from "./workable";
 import { logActivity } from "./activity";
 import { logger } from "./logger";
 import { autoPrepare } from "./prepare";
@@ -203,7 +204,8 @@ async function executeRun(userId: number, runId: number, trigger: "manual" | "sc
     const answers = await db.select().from(answersTable).where(eq(answersTable.userId, userId));
     await releaseAutoSkipped(userId);
 
-    jobsScanned = await refreshEmployers();
+    await Promise.all([refreshEmployers(), searchWorkableFor(user, cvs.flatMap((c) => c.titles))]);
+    jobsScanned = await countOpenJobs();
 
     const activeJobs = await db.select().from(jobsTable).where(and(eq(jobsTable.active, true), visibleJobs(userId)));
     const existing = await db

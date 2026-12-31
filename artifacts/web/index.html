@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -12,11 +12,20 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Hirely" />
     <meta name="twitter:description" content="Your truthful AI job agent for Dubai, Abu Dhabi and Sharjah." />
-    <meta name="theme-color" content="#F6F8FB" />
+    <meta name="theme-color" content="#0c0f15" />
+    <script>
+      // Dark by default. Runs before first paint so a saved light theme never flashes.
+      try {
+        if (localStorage.getItem("hirely-theme") === "light") {
+          document.documentElement.classList.remove("dark");
+          document.querySelector('meta[name="theme-color"]').content = "#f3f4f7";
+        }
+      } catch (e) {}
+    </script>
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Hirely" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%hirely-mark.svg" />

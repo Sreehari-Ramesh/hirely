@@ -27,7 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 const LANGS: InterviewSessionInputLanguage[] = ["English", "Arabic", "Hindi", "French", "Spanish"];
 const CATS = ["Behavioral", "Technical", "Situational", "Company", "AI literacy", "Closing"] as const;
-const DIFF_TONE: Record<string, string> = { Foundation: "bg-mint-soft text-[#047857]", Intermediate: "bg-pink-soft text-[#1E2F7A]", Advanced: "bg-[#FEF3C7] text-[#92400E]" };
+const DIFF_TONE: Record<string, string> = { Foundation: "bg-ok-soft text-ok", Intermediate: "bg-brand-soft text-brand-ink", Advanced: "bg-warn-soft text-warn" };
 const STEPS = ["Reading the role and job description", "Researching current interview practice on the web", "Checking what UAE employers ask for this role", "Writing 50 questions across six categories", "Adding answer guides and follow-ups", "Saving your preparation pack"];
 
 const fmtDate = (s: string) => new Date(s).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -39,8 +39,8 @@ function ProgressRing({ value, total, size = 56 }: { value: number; total: numbe
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#EEF2F6" strokeWidth={5} fill="none" />
-        <circle cx={size / 2} cy={size / 2} r={r} stroke="#2B50E8" strokeWidth={5} fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} style={{ transition: "stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1)" }} />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--track)" strokeWidth={5} fill="none" />
+        <circle cx={size / 2} cy={size / 2} r={r} stroke="var(--brand)" strokeWidth={5} fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - pct)} style={{ transition: "stroke-dashoffset .5s cubic-bezier(.2,.8,.2,1)" }} />
       </svg>
       <span className="mono absolute inset-0 grid place-items-center text-[12px] font-medium">{value}</span>
     </div>
@@ -82,26 +82,26 @@ function NewPackForm({ onCreated }: { onCreated: (s: InterviewSession) => void }
     return (
       <Card className="p-5 md:p-6" data-testid="card-generating">
         <div className="mb-4 flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-pink-soft text-pink-deep"><Mic size={18} /></span>
+          <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-soft text-brand"><Mic size={18} /></span>
           <div>
             <div className="text-[16px] font-medium">Building your pack for {role.trim()}</div>
             <div className="text-[12.5px] text-dim">Live web research runs first, so this takes a little longer.</div>
           </div>
         </div>
-        <div className="rounded-[16px] bg-[#F8FAFC] p-5" data-testid="progress-interview">
-          <div className="h-1 overflow-hidden rounded-full bg-[#EEF2F6]"><div className="hr-indet h-full w-full rounded-full bg-pink-deep" /></div>
+        <div className="rounded-xl bg-well p-5" data-testid="progress-interview">
+          <div className="h-1 overflow-hidden rounded-full bg-track"><div className="hr-indet h-full w-full rounded-full bg-primary" /></div>
           <div className="mt-5 grid gap-2.5">
             {STEPS.map((t, i) => {
               const idx = Math.min(STEPS.length - 1, Math.floor(elapsed / 20));
               return (
                 <div key={t} className={cn("flex items-center gap-2.5 text-[13px] transition-opacity duration-300", i <= idx ? "opacity-100" : "opacity-35")}>
-                  {i < idx ? <Check size={14} className="text-mint" /> : i === idx ? <span className="h-2 w-2 rounded-full bg-pink-deep hr-pulse" /> : <span className="h-2 w-2 rounded-full bg-[#E2E8F0]" />}
+                  {i < idx ? <Check size={14} className="text-ok" /> : i === idx ? <span className="h-2 w-2 rounded-full bg-primary hr-pulse" /> : <span className="h-2 w-2 rounded-full bg-track" />}
                   {t}
                 </div>
               );
             })}
           </div>
-          <p className="mono mt-5 text-[11px] text-dim">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")} elapsed · usually 1 to 3 minutes · keep this tab open</p>
+          <p className="mono mt-5 text-[12px] text-dim">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")} elapsed · usually 1 to 3 minutes · keep this tab open</p>
         </div>
       </Card>
     );
@@ -109,7 +109,7 @@ function NewPackForm({ onCreated }: { onCreated: (s: InterviewSession) => void }
 
   return (
     <Card className="p-5 md:p-6" data-testid="form-new-pack">
-      <div className="mb-5 flex items-center gap-2 text-[16px] font-medium"><Plus size={16} className="text-pink-deep" /> New preparation pack</div>
+      <div className="mb-5 flex items-center gap-2 text-[16px] font-medium"><Plus size={16} className="text-brand" /> New preparation pack</div>
       <div className="grid gap-4">
         <Field label="Role" hint={role && !roleOk ? "Between 2 and 160 characters." : undefined}>
           <Input value={role} maxLength={160} onChange={(e) => setRole(e.target.value)} placeholder="Senior Product Designer" data-testid="input-role" />
@@ -121,11 +121,11 @@ function NewPackForm({ onCreated }: { onCreated: (s: InterviewSession) => void }
         <Field label="Language">
           <Segmented options={LANGS.map((l) => ({ value: l, label: l }))} value={language} onChange={setLanguage} testId="seg-language" />
         </Field>
-        <Field label="Job description" hint={<span className={cn("mono", jd.length > 0 && !jdOk && "text-[#B45309]")}>{jd.trim().length.toLocaleString()} / 16,000 · at least 50 characters</span>}>
+        <Field label="Job description" hint={<span className={cn("mono", jd.length > 0 && !jdOk && "text-warn")}>{jd.trim().length.toLocaleString()} / 16,000 · at least 50 characters</span>}>
           <Textarea className="min-h-[180px]" value={jd} maxLength={16000} onChange={(e) => setJd(e.target.value)} placeholder="Paste the full job description. Responsibilities and requirements give the best questions." data-testid="input-job-description" />
         </Field>
         {error && (
-          <div className="flex flex-col gap-3 rounded-[12px] border border-[#FFD5D3] bg-[#FFF4F3] p-4 text-[13px] sm:flex-row sm:items-center" data-testid="text-create-error">
+          <div className="flex flex-col gap-3 rounded-lg border border-bad-line bg-bad-soft p-4 text-[13px] sm:flex-row sm:items-center" data-testid="text-create-error">
             <span className="flex-1">{error}</span>
             <Button variant="outline" size="sm" onClick={submit} disabled={!roleOk || !jdOk} data-testid="button-retry-create"><RotateCw size={13} /> Try again</Button>
           </div>
@@ -133,7 +133,7 @@ function NewPackForm({ onCreated }: { onCreated: (s: InterviewSession) => void }
         <Button size="lg" disabled={!roleOk || !jdOk} onClick={submit} data-testid="button-generate-pack">
           Generate 50 questions <ArrowRight size={15} />
         </Button>
-        <p className="text-[11.5px] leading-5 text-dim">Hirely researches current interview practice, then writes questions and answer guides. Guides point you to your own real examples; they never script experience you do not have.</p>
+        <p className="text-[12px] leading-5 text-dim">Hirely researches current interview practice, then writes questions and answer guides. Guides point you to your own real examples; they never script experience you do not have.</p>
       </div>
     </Card>
   );
@@ -142,28 +142,28 @@ function NewPackForm({ onCreated }: { onCreated: (s: InterviewSession) => void }
 function QuestionRow({ q, open, onToggle, practiced, onPractice, rtl }: { q: CoachQuestion; open: boolean; onToggle: () => void; practiced: boolean; onPractice: () => void; rtl: boolean }) {
   const reduce = useReducedMotion();
   return (
-    <div className={cn("rounded-[14px] border bg-white transition-colors", practiced ? "border-[#BFE9CF]" : "border-[#EEF2F6]")} data-testid={`row-question-${q.id}`}>
+    <div className={cn("rounded-xl border bg-card transition-colors", practiced ? "border-ok-line" : "border-line")} data-testid={`row-question-${q.id}`}>
       <div className="flex items-start gap-3 p-4">
-        <button type="button" onClick={onPractice} aria-pressed={practiced} aria-label={practiced ? "Mark as not practiced" : "Mark as practiced"} className={cn("mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-[7px] border transition-colors", practiced ? "border-mint bg-mint text-white" : "border-[#CBD5E1] hover:border-pink-deep")} data-testid={`button-practice-${q.id}`}>
+        <button type="button" onClick={onPractice} aria-pressed={practiced} aria-label={practiced ? "Mark as not practiced" : "Mark as practiced"} className={cn("mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-md border transition-colors", practiced ? "border-ok bg-ok text-white" : "border-input hover:border-primary")} data-testid={`button-practice-${q.id}`}>
           {practiced && <motion.span initial={reduce ? false : { scale: 0.4 }} animate={{ scale: 1 }}><Check size={14} strokeWidth={3} /></motion.span>}
         </button>
         <button type="button" className="min-w-0 flex-1 text-left" onClick={onToggle} aria-expanded={open} data-testid={`button-expand-${q.id}`}>
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-            <span className="mono text-[11px] text-dim">Q{String(q.id).padStart(2, "0")}</span>
-            <Badge className="!py-0.5 !text-[11px]">{q.category}</Badge>
-            <Badge className={cn("!py-0.5 !text-[11px]", DIFF_TONE[q.difficulty])}>{q.difficulty}</Badge>
+            <span className="mono text-[12px] text-dim">Q{String(q.id).padStart(2, "0")}</span>
+            <Badge className="!py-0.5 !text-[12px]">{q.category}</Badge>
+            <Badge className={cn("!py-0.5 !text-[12px]", DIFF_TONE[q.difficulty])}>{q.difficulty}</Badge>
           </div>
-          <div dir={rtl ? "rtl" : undefined} className={cn("text-[14.5px] leading-6", practiced ? "text-[#5B6577]" : "text-text")}>{q.question}</div>
+          <div dir={rtl ? "rtl" : undefined} className={cn("text-[14.5px] leading-6", practiced ? "text-dim" : "text-foreground")}>{q.question}</div>
         </button>
         <ChevronDown size={16} className={cn("mt-1 shrink-0 text-dim transition-transform", open && "rotate-180")} />
       </div>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div initial={reduce ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-            <div dir={rtl ? "rtl" : undefined} className="grid gap-3 border-t border-[#F1F5F9] px-4 pb-4 pt-3 md:pl-[52px]">
-              <div><div className="eyebrow mb-1 !text-[10.5px]">Why they ask</div><p className="text-[13.5px] leading-6 text-[#334155]">{q.whyAsked}</p></div>
-              <div className="rounded-[12px] bg-[#F5F8FF] p-3"><div className="eyebrow mb-1 !text-[10.5px] !text-pink-deep">Answer guide</div><p className="whitespace-pre-line text-[13.5px] leading-6 text-[#172463]">{q.answerGuide}</p></div>
-              <div><div className="eyebrow mb-1 !text-[10.5px]">Likely follow-up</div><p className="text-[13.5px] leading-6 text-[#334155]">{q.followUp}</p></div>
+            <div dir={rtl ? "rtl" : undefined} className="grid gap-3 border-t border-line px-4 pb-4 pt-3 md:pl-[52px]">
+              <div><div className="eyebrow mb-1 !text-[12px]">Why they ask</div><p className="text-[13.5px] leading-6 text-soft">{q.whyAsked}</p></div>
+              <div className="rounded-lg bg-brand-soft p-3"><div className="eyebrow mb-1 !text-[12px] !text-brand">Answer guide</div><p className="whitespace-pre-line text-[13.5px] leading-6 text-brand-ink">{q.answerGuide}</p></div>
+              <div><div className="eyebrow mb-1 !text-[12px]">Likely follow-up</div><p className="text-[13.5px] leading-6 text-soft">{q.followUp}</p></div>
             </div>
           </motion.div>
         )}
@@ -181,12 +181,12 @@ function Drill({ questions, practiced, onPractice, rtl, onExit }: { questions: C
   if (!q) return null;
   const go = (d: number) => setI((x) => Math.min(questions.length - 1, Math.max(0, x + d)));
   return (
-    <div className="rounded-[20px] border border-[#E2E8F0] bg-white p-5 md:p-8" data-testid="panel-drill">
+    <div className="rounded-xl border border-line bg-card p-5 md:p-8" data-testid="panel-drill">
       <div className="flex items-center justify-between gap-3">
         <span className="mono text-[12px] text-dim">{i + 1} / {questions.length}</span>
         <Button variant="ghost" size="sm" onClick={onExit} data-testid="button-exit-drill">Back to list</Button>
       </div>
-      <div className="mt-3 h-1 overflow-hidden rounded-full bg-[#EEF2F6]"><div className="h-full rounded-full bg-pink-deep transition-[width] duration-300" style={{ width: `${((i + 1) / questions.length) * 100}%` }} /></div>
+      <div className="mt-3 h-1 overflow-hidden rounded-full bg-track"><div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${((i + 1) / questions.length) * 100}%` }} /></div>
       <AnimatePresence mode="wait">
         <motion.div key={q.id} initial={reduce ? false : { opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? { opacity: 0 } : { opacity: 0, x: -16 }} transition={{ duration: 0.2 }} className="mt-6">
           <div className="mb-3 flex flex-wrap gap-1.5"><Badge>{q.category}</Badge><Badge className={DIFF_TONE[q.difficulty]}>{q.difficulty}</Badge></div>
@@ -194,8 +194,8 @@ function Drill({ questions, practiced, onPractice, rtl, onExit }: { questions: C
           <p className="mt-4 text-[13px] text-dim">Answer out loud first. Then compare with the guide.</p>
           {reveal ? (
             <div dir={rtl ? "rtl" : undefined} className="mt-5 grid gap-3">
-              <div className="rounded-[12px] bg-[#F5F8FF] p-4"><div className="eyebrow mb-1 !text-[10.5px] !text-pink-deep">Answer guide</div><p className="whitespace-pre-line text-[14px] leading-6 text-[#172463]">{q.answerGuide}</p></div>
-              <div className="rounded-[12px] bg-[#F8FAFC] p-4"><div className="eyebrow mb-1 !text-[10.5px]">Likely follow-up</div><p className="text-[14px] leading-6">{q.followUp}</p></div>
+              <div className="rounded-lg bg-brand-soft p-4"><div className="eyebrow mb-1 !text-[12px] !text-brand">Answer guide</div><p className="whitespace-pre-line text-[14px] leading-6 text-brand-ink">{q.answerGuide}</p></div>
+              <div className="rounded-lg bg-well p-4"><div className="eyebrow mb-1 !text-[12px]">Likely follow-up</div><p className="text-[14px] leading-6">{q.followUp}</p></div>
             </div>
           ) : (
             <Button variant="outline" className="mt-5" onClick={() => setReveal(true)} data-testid="button-reveal-guide">Show answer guide</Button>
@@ -299,17 +299,17 @@ function PackDetail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
             <h2 className="text-[22px] leading-tight md:text-[26px]" data-testid="text-pack-role">{s.role}</h2>
             <p className="mt-1 text-[13px] text-dim">{[s.company, s.location, s.language].filter(Boolean).join(" · ")} · {done} of {s.questions.length} practiced</p>
           </div>
-          <Button variant="ghost" size="sm" className="!px-2 text-[#E11D48]" onClick={() => setConfirm(true)} aria-label="Delete pack" data-testid="button-delete-pack"><Trash2 size={15} /></Button>
+          <Button variant="ghost" size="sm" className="!px-2 text-bad" onClick={() => setConfirm(true)} aria-label="Delete pack" data-testid="button-delete-pack"><Trash2 size={15} /></Button>
         </div>
-        {s.summary && <p className="mt-4 text-[14px] leading-6 text-[#334155]">{s.summary}</p>}
+        {s.summary && <p className="mt-4 text-[14px] leading-6 text-soft">{s.summary}</p>}
         {(s.researchNote || s.sources.length > 0) && (
-          <div className="mt-4 rounded-[14px] bg-[#F8FAFC] p-4">
-            <div className="eyebrow mb-1.5 flex items-center gap-1.5 !text-[10.5px]"><Search size={11} /> Current interview trends · researched {fmtDate(s.researchedAt)}</div>
-            {s.researchNote && <p className="text-[13px] leading-6 text-[#334155]">{s.researchNote}</p>}
+          <div className="mt-4 rounded-xl bg-well p-4">
+            <div className="eyebrow mb-1.5 flex items-center gap-1.5 !text-[12px]"><Search size={11} /> Current interview trends · researched {fmtDate(s.researchedAt)}</div>
+            {s.researchNote && <p className="text-[13px] leading-6 text-soft">{s.researchNote}</p>}
             {s.sources.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {s.sources.map((src, i) => (
-                  <a key={i} href={src.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 rounded-full border border-[#E2E8F0] bg-white px-2.5 py-1 text-[11.5px] text-[#334155] hover:border-pink-deep hover:text-pink-deep" data-testid={`link-source-${i}`}>
+                  <a key={i} href={src.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-card px-2.5 py-1 text-[12px] text-soft hover:border-primary hover:text-brand" data-testid={`link-source-${i}`}>
                     <ExternalLink size={11} /> <span className="truncate">{src.title}</span>
                   </a>
                 ))}
@@ -325,7 +325,7 @@ function PackDetail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
         <>
           <div className="hr-scroll-x -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             {(["all", ...CATS] as string[]).map((c) => (
-              <button key={c} onClick={() => setCat(c)} className={cn("hr-tap shrink-0 rounded-full border px-3 py-1.5 text-[12.5px] transition-colors", cat === c ? "border-pink-deep bg-pink-deep text-white" : "border-[#E2E8F0] bg-white text-[#334155] hover:border-[#94A3B8]")} data-testid={`filter-category-${c.replace(/\s/g, "-").toLowerCase()}`}>
+              <button key={c} onClick={() => setCat(c)} className={cn("hr-tap shrink-0 rounded-full border px-3 py-1.5 text-[12.5px] transition-colors", cat === c ? "border-primary bg-primary text-primary-foreground" : "border-line bg-card text-soft hover:border-dim")} data-testid={`filter-category-${c.replace(/\s/g, "-").toLowerCase()}`}>
                 {c === "all" ? "All" : c} <span className="mono ml-1 opacity-70">{c === "all" ? s.questions.length : counts[c] ?? 0}</span>
               </button>
             ))}
@@ -342,10 +342,10 @@ function PackDetail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
             <Button variant="outline" size="sm" onClick={() => setOpen(allOpen ? new Set() : new Set(visible.map((x) => x.id)))} disabled={!visible.length} data-testid="button-expand-all-questions">
               <Layers size={13} /> {allOpen ? "Collapse all" : "Expand all"}
             </Button>
-            <span className="mono ml-auto text-[11.5px] text-dim">{visible.length} shown</span>
+            <span className="mono ml-auto text-[12px] text-dim">{visible.length} shown</span>
           </div>
           {visible.length === 0 ? (
-            <div className="rounded-[16px] border border-dashed border-[#CBD5E1] p-8 text-center text-[13.5px] text-dim" data-testid="empty-questions">No questions match these filters.</div>
+            <div className="rounded-xl border border-dashed border-input p-8 text-center text-[13.5px] text-dim" data-testid="empty-questions">No questions match these filters.</div>
           ) : (
             <div className="grid gap-2">
               {visible.map((x) => (
@@ -357,14 +357,14 @@ function PackDetail({ id, onDeleted }: { id: number; onDeleted: () => void }) {
       )}
 
       <AlertDialog open={confirm} onOpenChange={setConfirm}>
-        <AlertDialogContent className="rounded-[20px]">
+        <AlertDialogContent className="rounded-xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this preparation pack?</AlertDialogTitle>
             <AlertDialogDescription>The 50 questions, answer guides and your practice progress for {s.role} will be removed. This cannot be undone.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel data-testid="button-cancel-delete">Keep it</AlertDialogCancel>
-            <AlertDialogAction className="bg-[#E11D48] hover:bg-[#BE123C]" onClick={(e) => { e.preventDefault(); void remove(); }} disabled={del.isPending} data-testid="button-confirm-delete">
+            <AlertDialogAction className="bg-destructive hover:bg-destructive" onClick={(e) => { e.preventDefault(); void remove(); }} disabled={del.isPending} data-testid="button-confirm-delete">
               {del.isPending ? "Deleting" : "Delete pack"}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -391,8 +391,7 @@ export default function InterviewCoach() {
   return (
     <div>
       <PageHeader
-        eyebrow="Interview Coach"
-        title={<>Walk in <span className="serif">already rehearsed</span></>}
+        title="Interview coach"
         sub="Paste a job description. Hirely researches how this role is interviewed right now and builds 50 questions with answer guides and follow-ups. Your progress is saved per pack."
         actions={sessions.length > 0 && !creating ? <Button onClick={() => { setCreating(true); setSelected(null); }} data-testid="button-new-pack"><Plus size={15} /> New pack</Button> : undefined}
       />
@@ -404,19 +403,19 @@ export default function InterviewCoach() {
           ) : list.isError ? (
             <ErrorState onRetry={() => list.refetch()} message={errMsg(list.error)} />
           ) : sessions.length === 0 ? (
-            <div className="rounded-[16px] border border-dashed border-[#CBD5E1] bg-white/60 p-5 text-[13px] leading-6 text-dim">No packs yet. Your first one appears here, with practice progress you can return to.</div>
+            <div className="rounded-xl border border-dashed border-input p-5 text-[13px] leading-6 text-dim">No packs yet. Your first one appears here, with practice progress you can return to.</div>
           ) : (
             <div className="grid gap-2">
               {sessions.map((x) => {
                 const pct = x.questions.length ? (x.practicedQuestionIds.length / x.questions.length) * 100 : 0;
                 const active = !creating && selected === x.id;
                 return (
-                  <button key={x.id} onClick={() => { setCreating(false); setSelected(x.id); }} className={cn("hr-hover rounded-[14px] border bg-white p-3.5 text-left", active ? "border-pink-deep shadow-[0_0_0_3px_#2B50E81F]" : "border-[#E2E8F0]")} data-testid={`card-pack-${x.id}`}>
+                  <button key={x.id} onClick={() => { setCreating(false); setSelected(x.id); }} className={cn("hr-hover rounded-xl border bg-card p-3.5 text-left", active ? "border-primary bg-brand-soft" : "border-line")} data-testid={`card-pack-${x.id}`}>
                     <div className="truncate text-[14px] font-medium">{x.role}</div>
                     <div className="mt-0.5 truncate text-[12px] text-dim">{[x.company, x.language, fmtDate(x.createdAt)].filter(Boolean).join(" · ")}</div>
                     <div className="mt-2.5 flex items-center gap-2">
-                      <div className="h-1 flex-1 overflow-hidden rounded-full bg-[#EEF2F6]"><div className="h-full rounded-full bg-mint transition-[width] duration-500" style={{ width: `${pct}%` }} /></div>
-                      <span className="mono text-[10.5px] text-dim">{x.practicedQuestionIds.length}/{x.questions.length}</span>
+                      <div className="h-1 flex-1 overflow-hidden rounded-full bg-track"><div className="h-full rounded-full bg-ok transition-[width] duration-500" style={{ width: `${pct}%` }} /></div>
+                      <span className="mono text-[12px] text-dim">{x.practicedQuestionIds.length}/{x.questions.length}</span>
                     </div>
                   </button>
                 );

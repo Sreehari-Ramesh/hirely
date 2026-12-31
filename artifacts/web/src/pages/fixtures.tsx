@@ -51,7 +51,7 @@ export default function FixturesPage() {
   return (
     <div className="mx-auto max-w-3xl px-5 py-8">
       <Wordmark />
-      <div className="mt-6 rounded-[16px] border border-[#E7B008] bg-[#FFF8E8] px-4 py-3 text-[13.5px]" role="status">
+      <div className="mt-6 rounded-xl border border-warn-line bg-warn-soft px-4 py-3 text-[13.5px]" role="status">
         Test fixture. Not a customer session. Clerk is not configured, so customer sign-in stays closed. This page does not impersonate a Clerk user.
       </div>
       <h1 className="mt-6 text-[32px] leading-tight">Public status</h1>
@@ -73,21 +73,21 @@ export default function FixturesPage() {
         <Button asChild variant="outline"><Link href="/">Back to the public page</Link></Button>
       </div>
       {fixtureUser && <p className="mt-3 text-[13px]">{fixtureUser}</p>}
-      {error && <p className="mt-3 text-[13px] text-[#9A3412]">{error}</p>}
-      <div className="mx-auto mt-10 w-full max-w-[390px] rounded-[28px] border border-[#1E293B] bg-[#0B1220] p-5 text-[#F6F8FB]" data-testid="mobile-fixture-frame">
-        <div className="text-[12px] text-[#D6F25C]">Mobile fixture</div>
+      {error && <p className="mt-3 text-[13px] text-warn">{error}</p>}
+      <div className="mx-auto mt-10 w-full max-w-[390px] rounded-xl border border-foreground bg-foreground p-5 text-foreground" data-testid="mobile-fixture-frame">
+        <div className="text-[12px] text-brand-ink">Mobile fixture</div>
         <h2 className="mt-2 text-[28px] font-semibold tracking-tight">Mailbox</h2>
-        <p className="mt-2 text-[13px] text-[#A0AABB]">Connect stays disabled until Google or Microsoft credentials exist. Nothing on this screen is a customer login.</p>
+        <p className="mt-2 text-[13px] text-dim">Connect stays disabled until Google or Microsoft credentials exist. Nothing on this screen is a customer login.</p>
         {(status?.mailboxes ? [
           ["Gmail", status.mailboxes.gmail],
           ["Outlook", status.mailboxes.outlook],
         ] : [["Gmail", undefined], ["Outlook", undefined]]).map(([name, row]) => (
-          <div key={String(name)} className="mt-3 rounded-2xl border border-[#273449] bg-[#111827] p-4">
+          <div key={String(name)} className="mt-3 rounded-2xl border border-foreground bg-foreground p-4">
             <div className="text-[16px] font-medium">{String(name)}</div>
-            <div className="mt-1 text-[13px] text-[#A0AABB]">
+            <div className="mt-1 text-[13px] text-dim">
               {row && typeof row === "object" && "configured" in row && row.configured ? "Authorized only after a real consent." : "Not configured"}
             </div>
-            <button className="mt-3 rounded-xl bg-[#273449] px-3 py-2 text-[13px] text-[#A0AABB]" type="button" disabled>Connect unavailable</button>
+            <button className="mt-3 rounded-xl bg-foreground px-3 py-2 text-[13px] text-dim" type="button" disabled>Connect unavailable</button>
           </div>
         ))}
       </div>

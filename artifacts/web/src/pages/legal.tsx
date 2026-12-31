@@ -9,13 +9,13 @@ function LegalFrame({ title, updated, intro, children, other }: { title: string;
     <div className="min-h-[100dvh] px-4 pb-16 pt-5 md:px-8 md:pt-8">
       <div className="mx-auto mb-8 flex max-w-[780px] items-center justify-between">
         <Link href="/" data-testid="link-legal-home"><Wordmark size={24} /></Link>
-        <Link href={other.href} className="text-[13px] text-dim hover:text-text" data-testid="link-legal-other">{other.label}</Link>
+        <Link href={other.href} className="text-[13px] text-dim hover:text-foreground" data-testid="link-legal-other">{other.label}</Link>
       </div>
       <article className="hr-card mx-auto max-w-[780px] px-5 py-8 md:px-12 md:py-12">
-        <Link href="/" className="mb-6 inline-flex items-center gap-1 text-[13px] text-dim hover:text-text" data-testid="link-legal-back"><ArrowLeft size={14} /> Hirely</Link>
+        <Link href="/" className="mb-6 inline-flex items-center gap-1 text-[13px] text-dim hover:text-foreground" data-testid="link-legal-back"><ArrowLeft size={14} /> Hirely</Link>
         <h1 className="text-[32px] leading-tight md:text-[42px]">{title}</h1>
-        <p className="mono mt-2 text-[11.5px] text-dim">Last updated {updated}</p>
-        <p className="mt-6 text-[15px] leading-7 text-[#334155]">{intro}</p>
+        <p className="mono mt-2 text-[12px] text-dim">Last updated {updated}</p>
+        <p className="mt-6 text-[15px] leading-7 text-soft">{intro}</p>
         <div className="legal mt-8 grid gap-8">{children}</div>
       </article>
     </div>
@@ -25,8 +25,8 @@ function LegalFrame({ title, updated, intro, children, other }: { title: string;
 function S({ h, children }: { h: string; children: ReactNode }) {
   return (
     <section>
-      <h2 className="mb-3 text-[19px] font-medium text-text">{h}</h2>
-      <div className="grid gap-3 text-[14.5px] leading-7 text-[#334155] [&_li]:ml-5 [&_li]:list-disc [&_ul]:grid [&_ul]:gap-1.5">{children}</div>
+      <h2 className="mb-3 text-[19px] font-medium text-foreground">{h}</h2>
+      <div className="grid gap-3 text-[14.5px] leading-7 text-soft [&_li]:ml-5 [&_li]:list-disc [&_ul]:grid [&_ul]:gap-1.5">{children}</div>
     </section>
   );
 }

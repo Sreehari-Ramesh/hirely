@@ -62,23 +62,22 @@ export default function JobsPage() {
   return (
     <div>
       <PageHeader
-        eyebrow="Browse jobs"
-        title={<>Every open UAE role, <span className="serif">in one place</span>.</>}
-        sub="Live from company career sites, sorted by how well they fit your targets. Found one elsewhere? Add it."
+        title="Browse jobs"
+        sub="Live from company career sites and Workable, sorted by how well they fit your targets. Found one elsewhere? Add it."
         actions={<Button onClick={() => go("/app/jobs?add=1")} data-testid="button-add-job"><Plus /> Add a job</Button>}
       />
-      <Card className="mb-4 grid gap-3 p-3 md:p-4">
+      <div className="mb-3 grid gap-2 xl:grid-cols-[minmax(260px,1.4fr)_3fr]">
         <div className="relative">
-          <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-dim" />
-          <Input type="search" className="pl-10" value={text} onChange={(e) => setText(e.target.value)} placeholder="Job title, company or skill" aria-label="Search jobs" data-testid="input-job-search" />
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-dim" />
+          <Input type="search" className="pl-9" value={text} onChange={(e) => setText(e.target.value)} placeholder="Job title, company or skill" aria-label="Search jobs" data-testid="input-job-search" />
         </div>
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
           <OptionSelect label="City" testId="select-job-city" value={city} onChange={setCity} options={[{ value: "", label: "Any city" }, ...CITIES.map((c) => ({ value: c, label: c }))]} />
           <OptionSelect<WorkMode | ""> label="Work mode" testId="select-job-mode" value={workMode} onChange={setWorkMode} options={[{ value: "", label: "Any work mode" }, ...MODES]} />
           <OptionSelect label="Company" testId="select-job-company" value={company} onChange={setCompany} options={[{ value: "", label: "Any company" }, ...(jobs.data?.companies ?? []).map((c) => ({ value: c, label: c }))]} />
           <OptionSelect<ListJobsSort> label="Sort" testId="select-job-sort" value={sort} onChange={setSort} options={[{ value: "fit", label: "Best fit first" }, { value: "newest", label: "Newest first" }]} />
         </div>
-      </Card>
+      </div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Segmented<ListJobsView> testId="tabs-jobs" value={view} onChange={setView} options={[{ value: "all", label: "All" }, { value: "untracked", label: "Not reviewed" }, { value: "mine", label: "Added by me" }]} />
         <div className="flex items-center gap-2 text-[12.5px] text-dim">
@@ -91,9 +90,9 @@ export default function JobsPage() {
           ? <Empty icon={<BookmarkPlus size={24} />} title="Nothing added yet" body="Saw a job on LinkedIn, Bayt or a friend's message? Paste it here and Hirely scores it against your CV like any other." action={<Button onClick={() => go("/app/jobs?add=1")}><Plus /> Add a job</Button>} />
           : <Empty icon={<Search size={24} />} title="No jobs match" body="Try fewer words or a wider filter." action={filtered ? <Button variant="outline" onClick={clear}>Clear filters</Button> : undefined} />
       ) : (
-        <div className="grid gap-2.5" aria-busy={jobs.isFetching}>
+        <Card className="divide-y divide-line overflow-hidden" aria-busy={jobs.isFetching}>
           {jobs.data.items.map((x) => <JobRow key={x.job.id} x={x} onOpen={() => open(x.job.id)} />)}
-        </div>
+        </Card>
       )}
       {pages > 1 && (
         <nav className="mt-6 flex items-center justify-center gap-3" aria-label="Pages">
@@ -119,12 +118,12 @@ function FitBadge({ x }: { x: JobListing }) {
 function JobRow({ x, onOpen }: { x: JobListing; onOpen: () => void }) {
   const { job } = x;
   return (
-    <button type="button" onClick={onOpen} className="hr-card hr-hover flex w-full cursor-pointer items-center gap-4 p-4 text-left" data-testid={`row-job-${job.id}`}>
-      <CompanyBadge name={job.company} />
+    <button type="button" onClick={onOpen} className="hr-row flex w-full cursor-pointer items-center gap-4 px-4 py-3 text-left -outline-offset-2" data-testid={`row-job-${job.id}`}>
+      <CompanyBadge name={job.company} size={36} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-medium">{job.title}</span>
+        <span className="block truncate text-[14.5px] font-medium">{job.title}</span>
         <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-dim">
-          <span className="font-medium text-[#334155]">{job.company}</span>
+          <span className="font-medium text-soft">{job.company}</span>
           <span className="inline-flex items-center gap-1"><MapPin size={11} /> {job.location}</span>
           {job.workMode && <span>{workModeLabel[job.workMode]}</span>}
           <span>{job.postedAt ? `posted ${ago(job.postedAt)}` : `seen ${ago(x.firstSeenAt)}`}</span>
@@ -132,7 +131,7 @@ function JobRow({ x, onOpen }: { x: JobListing; onOpen: () => void }) {
         <span className="mt-2 flex flex-wrap gap-1.5 empty:hidden sm:hidden"><FitBadge x={x} />{x.mine && <Badge variant="outline">Added by you</Badge>}</span>
       </span>
       <span className="hidden shrink-0 items-center gap-1.5 sm:flex">{x.mine && <Badge variant="outline">Added by you</Badge>}<FitBadge x={x} /></span>
-      <ChevronRight size={16} className="shrink-0 text-[#94A3B8]" />
+      <ChevronRight size={16} className="shrink-0 text-dim" />
     </button>
   );
 }
@@ -170,7 +169,7 @@ function JobSheet({ id, onClose }: { id: number | null; onClose: () => void }) {
             </div>
             <div className="flex-1 overflow-y-auto p-6">
               {score.isPending ? <AiProgress steps={["Reading the posting", "Listing the real requirements", "Checking each one against your CV", "Working out the score"]} elapsed={elapsed} /> : (
-                <div className="whitespace-pre-line text-[13.5px] leading-relaxed text-[#334155]" data-testid="text-job-description">{q.data?.description || "No description saved. Open the posting to read it."}</div>
+                <div className="whitespace-pre-line text-[13.5px] leading-relaxed text-soft" data-testid="text-job-description">{q.data?.description || "No description saved. Open the posting to read it."}</div>
               )}
             </div>
             <div className="hr-safe-bottom flex flex-wrap items-center gap-2 border-t bg-card p-4">
@@ -186,10 +185,10 @@ function JobSheet({ id, onClose }: { id: number | null; onClose: () => void }) {
               {x.job.url && <Button asChild variant="ghost"><a href={x.job.url} target="_blank" rel="noreferrer" data-testid="link-job-posting">Posting <ExternalLink /></a></Button>}
               {x.mine && (
                 <AlertDialog>
-                  <AlertDialogTrigger asChild><Button variant="ghost" size="icon" className="ml-auto hover:text-rose" aria-label="Delete job" disabled={busy} data-testid="button-delete-job"><Trash2 /></Button></AlertDialogTrigger>
+                  <AlertDialogTrigger asChild><Button variant="ghost" size="icon" className="ml-auto hover:text-bad" aria-label="Delete job" disabled={busy} data-testid="button-delete-job"><Trash2 /></Button></AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader><AlertDialogTitle>Delete this job?</AlertDialogTitle><AlertDialogDescription>Its score, application and notes are deleted too. This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                    <AlertDialogFooter><AlertDialogCancel>Keep it</AlertDialogCancel><AlertDialogAction className="border-destructive bg-destructive hover:bg-[#BE123C]" onClick={() => del.mutate({ id: x.job.id }, { onSuccess: () => { onClose(); synced(); toast({ title: "Job deleted" }); }, onError: (e) => toast({ title: "Could not delete", description: errMsg(e) }) })} data-testid="button-confirm-delete-job">Delete</AlertDialogAction></AlertDialogFooter>
+                    <AlertDialogFooter><AlertDialogCancel>Keep it</AlertDialogCancel><AlertDialogAction className="border-destructive bg-destructive hover:bg-destructive" onClick={() => del.mutate({ id: x.job.id }, { onSuccess: () => { onClose(); synced(); toast({ title: "Job deleted" }); }, onError: (e) => toast({ title: "Could not delete", description: errMsg(e) }) })} data-testid="button-confirm-delete-job">Delete</AlertDialogAction></AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
               )}

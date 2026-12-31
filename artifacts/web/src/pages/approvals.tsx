@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { AnimatePresence } from "framer-motion";
 import { Inbox } from "lucide-react";
 import { useListMatches, getListMatchesQueryKey, type MatchBucket, type MatchStatus } from "@workspace/api-client-react";
-import { Empty, ErrorState, PageHeader, Segmented, SkelCards } from "@/components/hr";
+import { Card, Empty, ErrorState, PageHeader, Segmented, SkelCards } from "@/components/hr";
 import { MatchCard } from "@/components/match-card";
 import { bucketMeta } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -31,7 +31,7 @@ export default function Approvals() {
 
   return (
     <div>
-      <PageHeader eyebrow="Matches" title={<>Ready <span className="serif">when you are</span>.</>} sub="Every requirement checked against your CV. Nothing goes anywhere without your say." />
+      <PageHeader title="Matches" sub="Every requirement checked against your CV. Nothing goes anywhere without your say." />
       <div className="mb-4 overflow-x-auto">
         <Segmented
           testId="tabs-status"
@@ -46,26 +46,22 @@ export default function Approvals() {
         />
       </div>
       {q.data && q.data.length > 0 && (
-        <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4" data-testid="filter-buckets">
+        <Card className="mb-4 grid grid-cols-2 gap-px overflow-hidden bg-line sm:grid-cols-4" data-testid="filter-buckets">
           {BUCKETS.map((b) => {
             const meta = bucketMeta[b];
             const active = bucket === b;
             return (
-              <button
-                key={b}
-                onClick={() => setBucket(active ? "all" : b)}
-                className={cn("hr-card flex items-center justify-between gap-2 px-4 py-3 text-left transition-all", active ? "!border-text shadow-[0_0_0_1px_#0F172A]" : "hover:border-[#CBD5E1]")}
-                data-testid={`button-bucket-${b}`}
-              >
+              <button key={b} type="button" aria-pressed={active} onClick={() => setBucket(active ? "all" : b)} className={cn("hr-row relative flex cursor-pointer items-center justify-between gap-3 bg-card px-4 py-3 text-left -outline-offset-2", active && "bg-well")} data-testid={`button-bucket-${b}`}>
+                {active && <span className="absolute inset-x-0 top-0 h-0.5" style={{ background: meta.fg }} />}
                 <span>
-                  <span className="block text-[10.5px]" style={{ color: meta.fg }}>{meta.label}</span>
-                  <span className="text-[11.5px] text-dim">score {meta.range}</span>
+                  <span className="flex items-center gap-2 text-[13.5px] font-medium"><span className="size-2 rounded-full" style={{ background: meta.fg }} /> {meta.label}</span>
+                  <span className="text-[12px] text-dim">Score {meta.range}</span>
                 </span>
-                <span className="mono grid h-9 min-w-9 place-items-center rounded-full px-2 text-[15px]" style={{ background: meta.bg, color: meta.fg }}>{counts[b] ?? 0}</span>
+                <span className="readout text-[24px] leading-none">{counts[b] ?? 0}</span>
               </button>
             );
           })}
-        </div>
+        </Card>
       )}
       {q.isLoading ? (
         <SkelCards n={3} h="h-52" />

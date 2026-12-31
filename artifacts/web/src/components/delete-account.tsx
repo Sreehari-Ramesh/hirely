@@ -23,12 +23,12 @@ export function DeleteAccount() {
       onError: (e) => toast({ title: "Could not delete your account", description: errMsg(e) }),
     });
   return (
-    <Card className="border-[#FECDD3] p-6" data-testid="card-delete-account">
-      <h2 className="text-[15px] font-medium">Delete account</h2>
+    <Card className="border-bad-line p-6" data-testid="card-delete-account">
+      <h2 className="text-[16px]">Delete account</h2>
       <p className="mt-1 text-[12.5px] text-dim">Removes your profile, CVs, matches, applications, drafts and portfolio for good. This cannot be undone.</p>
       <AlertDialog onOpenChange={() => setTyped("")}>
         <AlertDialogTrigger asChild>
-          <Button variant="outline" size="sm" className="mt-4 text-[#BE123C]" disabled={preview} data-testid="button-delete-account"><Trash2 /> Delete my account</Button>
+          <Button variant="outline" size="sm" className="mt-4 text-bad" disabled={preview} data-testid="button-delete-account"><Trash2 /> Delete my account</Button>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>

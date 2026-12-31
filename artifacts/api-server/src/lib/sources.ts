@@ -1,111 +1,17 @@
 import type { EmployerRow } from "@workspace/db";
+import { getJson, htmlToText, isUaeLocation, normaliseWorkMode, type FetchedJob } from "./sourceKit";
+import { fetchSuccessFactors } from "./successFactors";
 
-export type JobSource = "greenhouse" | "lever" | "ashby";
+export * from "./sourceKit";
 
-export interface FetchedJob {
-  externalId: string;
-  title: string;
-  location: string;
-  department: string | null;
-  workMode: "onsite" | "hybrid" | "remote" | null;
-  url: string;
-  description: string;
-  postedAt: Date | null;
-}
-
-const UAE_KEYWORDS = [
-  "dubai",
-  "abu dhabi",
-  "abudhabi",
-  "sharjah",
-  "ajman",
-  "ras al khaimah",
-  "fujairah",
-  "umm al quwain",
-  "united arab emirates",
-  "uae",
-];
-
-export function isUaeLocation(text: string): boolean {
-  const t = text.toLowerCase();
-  return UAE_KEYWORDS.some((k) =>
-    k === "uae" ? /\buae\b/.test(t) : t.includes(k),
-  );
-}
-
-const ENTITIES: Record<string, string> = {
-  "&amp;": "&",
-  "&lt;": "<",
-  "&gt;": ">",
-  "&quot;": '"',
-  "&#39;": "'",
-  "&nbsp;": " ",
-  "&rsquo;": "'",
-  "&lsquo;": "'",
-  "&ldquo;": '"',
-  "&rdquo;": '"',
-  "&ndash;": "-",
-  "&mdash;": "-",
-  "&bull;": "-",
-};
-
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&[a-z#0-9]+;/gi, (m) => ENTITIES[m.toLowerCase()] ?? " ")
-    .replace(/&#(\d+);/g, (_m, d) => String.fromCharCode(Number(d)));
-}
-
-export function htmlToText(html: string): string {
-  // Greenhouse content is HTML-escaped once, so decode first, then strip tags.
-  const decoded = decodeEntities(html);
-  return decodeEntities(
-    decoded
-      .replace(/<(br|\/p|\/li|\/h[1-6]|\/div)[^>]*>/gi, "\n")
-      .replace(/<li[^>]*>/gi, "\n- ")
-      .replace(/<[^>]+>/g, " "),
-  )
-    .replace(/[ \t]+/g, " ")
-    .replace(/\n\s*\n\s*\n+/g, "\n\n")
-    .trim();
-}
-
-function normaliseWorkMode(v: unknown): FetchedJob["workMode"] {
-  const s = String(v ?? "").toLowerCase();
-  if (s.includes("remote")) return "remote";
-  if (s.includes("hybrid")) return "hybrid";
-  if (s.includes("onsite") || s.includes("on-site") || s.includes("in office"))
-    return "onsite";
-  return null;
-}
-
-class HttpStatusError extends Error {
-  constructor(readonly status: number, host: string) {
-    super(`${status} from ${host}`);
-  }
-}
-
-/** Fetches JSON, retrying once (after a short backoff) on 5xx or network errors. */
-async function getJson(url: string, attempts = 2): Promise<unknown> {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const res = await fetch(url, {
-        headers: { "User-Agent": "Hirely/1.0 (+job discovery)" },
-        signal: AbortSignal.timeout(20000),
-      });
-      if (!res.ok) throw new HttpStatusError(res.status, new URL(url).host);
-      return await res.json();
-    } catch (err) {
-      const retryable = !(err instanceof HttpStatusError) || err.status >= 500;
-      if (!retryable || attempt >= attempts) throw err;
-      await new Promise((r) => setTimeout(r, 1000 * attempt));
-    }
-  }
-}
+/** Job-board systems Hirely can read company by company. */
+export const BOARD_SOURCES = ["greenhouse", "lever", "ashby", "successfactors"] as const;
+export type BoardSource = (typeof BOARD_SOURCES)[number];
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 async function fetchGreenhouse(slug: string): Promise<FetchedJob[]> {
   const data = (await getJson(
-    `https://boards-api.greenhouse.io/v1/boards/${slug}/jobs?content=true`,
+    `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs?content=true`,
   )) as any;
   const jobs: any[] = Array.isArray(data?.jobs) ? data.jobs : [];
   return jobs
@@ -128,7 +34,7 @@ async function fetchGreenhouse(slug: string): Promise<FetchedJob[]> {
 
 async function fetchLever(slug: string): Promise<FetchedJob[]> {
   const data = (await getJson(
-    `https://api.lever.co/v0/postings/${slug}?mode=json`,
+    `https://api.lever.co/v0/postings/${encodeURIComponent(slug)}?mode=json`,
   )) as any;
   const jobs: any[] = Array.isArray(data) ? data : [];
   return jobs
@@ -169,7 +75,7 @@ async function fetchLever(slug: string): Promise<FetchedJob[]> {
 
 async function fetchAshby(slug: string): Promise<FetchedJob[]> {
   const data = (await getJson(
-    `https://api.ashbyhq.com/posting-api/job-board/${slug}`,
+    `https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}`,
   )) as any;
   const jobs: any[] = Array.isArray(data?.jobs) ? data.jobs : [];
   return jobs
@@ -200,13 +106,15 @@ async function fetchAshby(slug: string): Promise<FetchedJob[]> {
 export async function fetchEmployerJobs(
   employer: Pick<EmployerRow, "source" | "slug">,
 ): Promise<FetchedJob[]> {
-  switch (employer.source as JobSource) {
+  switch (employer.source as BoardSource) {
     case "greenhouse":
       return fetchGreenhouse(employer.slug);
     case "lever":
       return fetchLever(employer.slug);
     case "ashby":
       return fetchAshby(employer.slug);
+    case "successfactors":
+      return fetchSuccessFactors(employer.slug);
     default:
       throw new Error(`Unknown source ${employer.source}`);
   }

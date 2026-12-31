@@ -92,6 +92,8 @@ export const employersTable = pgTable(
     careersUrl: text("careers_url").notNull(),
     lastScannedAt: timestamp("last_scanned_at", { withTimezone: true }),
     lastError: text("last_error"),
+    /** Set when a user added the employer; they may remove it again. Null for the built-in list. */
+    addedByUserId: integer("added_by_user_id").references(() => usersTable.id, { onDelete: "set null" }),
   },
   (t) => [uniqueIndex("employers_source_slug_idx").on(t.source, t.slug)],
 );

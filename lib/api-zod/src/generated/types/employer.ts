@@ -15,4 +15,5 @@ export interface Employer {
   uaeOpenings: number;
   /** @nullable */
   lastScannedAt: Date | null;
+  addedByMe: boolean;
 }

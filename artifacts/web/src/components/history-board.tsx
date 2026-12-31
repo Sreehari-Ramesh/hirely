@@ -80,7 +80,7 @@ export function HistoryBoard() {
           <article key={item.jobId} className="hr-card flex flex-wrap items-center gap-3 p-4" data-testid={`history-${item.jobId}`}>
             <CompanyBadge name={item.company} />
             <div className="min-w-0 flex-1">
-              <Link href={`/app/matches/${item.matchId}`} className="block truncate text-[15px] font-medium hover:text-indigo-soft">{item.title}</Link>
+              <Link href={`/app/matches/${item.matchId}`} className="block truncate text-[15px] font-medium hover:text-brand">{item.title}</Link>
               <div className="mt-0.5 truncate text-[12px] text-dim">
                 {item.company} · {item.location} · {item.dateFound ?? "date not logged"} · {item.handledBy}
               </div>
@@ -105,8 +105,8 @@ export function HistoryBoard() {
 
 function chip(on: boolean) {
   return on
-    ? "rounded-full bg-[#0F172A] px-3 py-1.5 text-[12px] text-white"
-    : "rounded-full bg-[#F8FAFC] px-3 py-1.5 text-[12px] text-[#334155]";
+    ? "rounded-full bg-foreground px-3 py-1.5 text-[12px] text-background"
+    : "rounded-full bg-well px-3 py-1.5 text-[12px] text-soft";
 }
 
 export function HistoryNote({ matchId }: { matchId: number }) {
@@ -114,7 +114,7 @@ export function HistoryNote({ matchId }: { matchId: number }) {
   const item = data?.items[0];
   if (!item) return null;
   return (
-    <div className="mb-4 rounded-[16px] border border-line bg-white p-4 text-[13px]" data-testid="history-note">
+    <div className="mb-4 rounded-xl border border-line bg-card p-4 text-[13px]" data-testid="history-note">
       <div className="font-medium">{item.status}</div>
       <div className="mt-1 text-dim">Handled by {item.handledBy}{item.dateFound ? ` · found ${item.dateFound}` : ""}{item.score != null ? ` · tracker score ${item.score}` : ""}</div>
       {(item.blocker || item.skipReason) && <p className="mt-2 text-dim">{item.blocker || item.skipReason}</p>}

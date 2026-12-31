@@ -18,7 +18,6 @@ import {
   ListActivityQueryParams,
   ListActivityResponse,
   ListConnectionsResponse,
-  ListEmployersResponse,
   ListRunsResponse,
   StartRunResponse,
 } from "@workspace/api-zod";
@@ -28,6 +27,7 @@ import { catchUpMissedRun } from "../lib/schedule";
 import { drizzleMailboxStore } from "../lib/mailbox/drizzleStore";
 import { publicMailboxes } from "../lib/mailbox/service";
 import { LINKEDIN_AUTO_DM_WARNING, readLinkedInConfig } from "../lib/linkedinPosts";
+import { workableSearchEnabled } from "../lib/workableParse";
 import { nextRunAt as nextSlotAt, readScheduleSlots } from "../lib/scheduleSlots";
 
 const router: IRouter = Router();
@@ -73,6 +73,10 @@ router.get("/connections", async (req, res) => {
     if (row.status === "error") return "error" as const;
     return "disconnected" as const;
   };
+  const [{ n: workableToday }] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(jobsTable)
+    .where(and(eq(jobsTable.source, "workable"), gte(jobsTable.firstSeenAt, startOfGulfDay())));
   const data = [
     {
       key: "company_sites",
@@ -82,6 +86,16 @@ router.get("/connections", async (req, res) => {
       stage: 1,
       mode: "discover",
       usedToday: sitesToday,
+      dailyLimit: null,
+    },
+    {
+      key: "workable",
+      name: "Workable",
+      description: "UAE openings from employers of every kind, searched with your target titles on each scan. Only the titles are sent.",
+      state: workableSearchEnabled() ? "active" : "not_configured",
+      stage: 1,
+      mode: "discover",
+      usedToday: workableToday,
       dailyLimit: null,
     },
     {
@@ -158,30 +172,6 @@ router.get("/connections", async (req, res) => {
     },
   ];
   res.json(ListConnectionsResponse.parse(data));
-});
-
-router.get("/employers", async (_req, res) => {
-  const rows = await db
-    .select({
-      e: employersTable,
-      uaeOpenings: sql<number>`count(${jobsTable.id}) filter (where ${jobsTable.active})::int`,
-    })
-    .from(employersTable)
-    .leftJoin(jobsTable, eq(jobsTable.employerId, employersTable.id))
-    .groupBy(employersTable.id)
-    .orderBy(desc(sql`count(${jobsTable.id}) filter (where ${jobsTable.active})`), employersTable.name);
-  res.json(
-    ListEmployersResponse.parse(
-      rows.map((r) => ({
-        id: r.e.id,
-        name: r.e.name,
-        source: r.e.source,
-        careersUrl: r.e.careersUrl,
-        uaeOpenings: r.uaeOpenings,
-        lastScannedAt: r.e.lastScannedAt?.toISOString() ?? null,
-      })),
-    ),
-  );
 });
 
 router.get("/dashboard/summary", async (req, res) => {
@@ -321,10 +311,7 @@ router.get("/runs", async (req, res) => {
 });
 
 router.post("/runs", async (req, res) => {
-  if (req.isLocalPreview) {
-    res.status(409).json({ error: "Local preview does not scan employers or send mail." });
-    return;
-  }
+  // Allowed in local preview too: a manual run never sends mail or messages.
   const run = await startRun(req.user!.id, "manual");
   if (!run) {
     res.status(409).json({ error: "A run is already in progress." });

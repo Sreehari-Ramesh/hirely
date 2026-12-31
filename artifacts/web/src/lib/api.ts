@@ -14,10 +14,10 @@ import {
   getGetInsightsQueryKey,
 } from "@workspace/api-client-react";
 
-export type Area = "matches" | "summary" | "activity" | "applications" | "questions" | "answers" | "cvs" | "profile" | "runs" | "outreach" | "insights" | "match" | "jobs" | "emails";
+export type Area = "matches" | "summary" | "activity" | "applications" | "questions" | "answers" | "cvs" | "profile" | "runs" | "outreach" | "insights" | "match" | "jobs" | "emails" | "employers";
 
 /** Areas made of several queries, matched by URL prefix. */
-const prefixFor = { match: "/api/matches/", jobs: "/api/jobs", emails: "/api/emails" } as const;
+const prefixFor = { match: "/api/matches/", jobs: "/api/jobs", emails: "/api/emails", employers: "/api/employers" } as const;
 
 const keyFor: Record<Exclude<Area, keyof typeof prefixFor>, () => QueryKey> = {
   matches: () => getListMatchesQueryKey(),

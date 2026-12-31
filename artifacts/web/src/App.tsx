@@ -47,49 +47,46 @@ function stripBase(path: string): string {
 const clerkAppearance = {
   cssLayerName: "clerk",
   options: {
-    logoPlacement: "inside" as const,
-    logoLinkUrl: basePath || "/",
-    logoImageUrl: `${window.location.origin}${basePath}/hirely-emblem.png`,
+    logoPlacement: "none" as const,
     socialButtonsVariant: "blockButton" as const,
   },
+  // Theme variables, so sign-in follows the light or dark theme.
   variables: {
-    colorPrimary: "#2B50E8",
-    colorPrimaryForeground: "#FFFFFF",
-    colorForeground: "#0F172A",
-    colorMutedForeground: "#5B6577",
-    colorDanger: "#E11D48",
-    colorSuccess: "#059669",
-    colorBackground: "#FFFFFF",
-    colorInput: "#FFFFFF",
-    colorInputForeground: "#0F172A",
-    colorNeutral: "#0F172A",
-    fontFamily: "'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif",
-    borderRadius: "10px",
+    colorPrimary: "var(--primary)",
+    colorPrimaryForeground: "var(--primary-foreground)",
+    colorForeground: "var(--foreground)",
+    colorMutedForeground: "var(--dim)",
+    colorDanger: "var(--bad)",
+    colorSuccess: "var(--ok)",
+    colorBackground: "var(--card)",
+    colorInput: "var(--well)",
+    colorInputForeground: "var(--foreground)",
+    colorNeutral: "var(--foreground)",
+    fontFamily: "'Geist', ui-sans-serif, system-ui, sans-serif",
+    borderRadius: "6px",
   },
   elements: {
     rootBox: "w-full flex justify-center",
-    cardBox: "bg-white rounded-[16px] w-[440px] max-w-full max-md:w-full overflow-hidden border border-[#E2E8F0] shadow-[0_24px_60px_-30px_rgba(15,23,42,0.28)]",
+    cardBox: "bg-card rounded-xl w-[440px] max-w-full max-md:w-full overflow-hidden border border-line !shadow-none",
     card: "!shadow-none !border-0 !bg-transparent !rounded-none px-6 pt-7 md:px-8 md:pt-8",
-    footer: "!shadow-none !border-0 !bg-[#F8FAFC] !bg-none !rounded-none",
-    headerTitle: "!text-[#0F172A] !text-[22px] !font-semibold !tracking-[-0.02em]",
-    headerSubtitle: "!text-[#5B6577] !text-[13px]",
-    socialButtonsBlockButtonText: "!text-[#0F172A] !font-medium",
-    formFieldLabel: "!text-[#334155] !text-[13px] !font-medium",
-    footerActionLink: "!text-[#2B50E8] !font-medium",
-    footerActionText: "!text-[#5B6577]",
-    dividerText: "!text-[#8A94A6]",
-    identityPreviewEditButton: "!text-[#2B50E8]",
-    formFieldSuccessText: "!text-[#059669]",
-    alertText: "!text-[#0F172A]",
-    logoBox: "!h-11 flex justify-center",
-    logoImage: "!h-11 !w-11",
-    socialButtonsBlockButton: "!bg-white !border !border-[#CBD5E1] !rounded-[10px] !h-11",
-    formButtonPrimary: "!bg-[#2B50E8] !text-white !rounded-[10px] !h-11 !text-[14px] !font-semibold !normal-case !shadow-none !border-0",
-    formFieldInput: "!bg-white !border !border-[#CBD5E1] !text-[#0F172A] !rounded-[10px] !h-11",
+    footer: "!shadow-none !border-0 !bg-well !bg-none !rounded-none",
+    headerTitle: "!text-foreground !font-display !text-[22px] !font-semibold",
+    headerSubtitle: "!text-dim !text-[13.5px]",
+    socialButtonsBlockButtonText: "!text-foreground !font-medium",
+    formFieldLabel: "!text-soft !text-[13px] !font-medium",
+    footerActionLink: "!text-brand !font-medium",
+    footerActionText: "!text-dim",
+    dividerText: "!text-dim",
+    identityPreviewEditButton: "!text-brand",
+    formFieldSuccessText: "!text-ok",
+    alertText: "!text-foreground",
+    socialButtonsBlockButton: "!bg-transparent !border !border-input !rounded-md !h-11 !shadow-none",
+    formButtonPrimary: "!bg-primary !text-primary-foreground !rounded-md !h-11 !text-[14px] !font-semibold !normal-case !shadow-none !border-0",
+    formFieldInput: "!bg-well !border !border-input !text-foreground !rounded-md !h-11 !shadow-none",
     footerAction: "!bg-transparent !py-4 justify-center",
-    dividerLine: "!bg-[#EEF2F6]",
-    alert: "!bg-[#FFF4F3] !border !border-[#FFD5D3] !rounded-[12px]",
-    otpCodeFieldInput: "!bg-white !border !border-[#CBD5E1] !text-[#0F172A]",
+    dividerLine: "!bg-line",
+    alert: "!bg-bad-soft !border !border-bad-line !rounded-lg",
+    otpCodeFieldInput: "!bg-well !border !border-input !text-foreground",
     formFieldRow: "!mb-1",
     main: "!gap-5",
   },
@@ -98,15 +95,14 @@ const clerkAppearance = {
 function AuthFrame({ children }: { children: ReactNode }) {
   return (
     <div className="hr-safe-top relative flex min-h-[100dvh] flex-col items-center px-4 pb-[calc(env(safe-area-inset-bottom)+32px)] pt-4 md:pb-12 md:pt-6">
-      <a href={basePath || "/"} className="mb-6 mt-2 self-center md:mb-14 md:mt-0" data-testid="link-auth-home"><Wordmark /></a>
+      <a href={basePath || "/"} className="mb-6 mt-4 self-center md:mb-10 md:mt-12" data-testid="link-auth-home"><Wordmark /></a>
       <div className="relative w-full max-w-[440px]">{children}</div>
       <div className="mt-6 flex max-w-md flex-wrap items-center justify-center gap-x-5 gap-y-2 text-center text-[12.5px] text-dim md:mt-8">
         {["Never invents experience", "Auto-send off by default", "Scans 09:00 & 18:00 GST"].map((t) => (
-          <span key={t} className="inline-flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />{t}</span>
+          <span key={t}>{t}</span>
         ))}
       </div>
-      <p className="mt-4 max-w-sm text-center text-[12.5px] text-dim">Hirely only writes what your CV or you can back up.</p>
-      <p className="mt-2 text-center text-[12px] text-dim">By continuing you agree to the <a href={`${basePath}/terms`} className="underline hover:text-text" data-testid="link-auth-terms">Terms</a> and <a href={`${basePath}/privacy`} className="underline hover:text-text" data-testid="link-auth-privacy">Privacy notice</a>.</p>
+      <p className="mt-2 text-center text-[12px] text-dim">By continuing you agree to the <a href={`${basePath}/terms`} className="underline hover:text-foreground" data-testid="link-auth-terms">Terms</a> and <a href={`${basePath}/privacy`} className="underline hover:text-foreground" data-testid="link-auth-privacy">Privacy notice</a>.</p>
     </div>
   );
 }
@@ -174,7 +170,7 @@ function ClerkStatusScreen({
   return (
     <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center" data-testid={testId}>
       <LogoMark size={40} />
-      <h1 className="text-[22px] text-text">{title}</h1>
+      <h1 className="text-[22px] text-foreground">{title}</h1>
       <p className="max-w-sm text-[14px] leading-6 text-dim">{detail}</p>
       {reload ? (
         <Button variant="dark" onClick={() => window.location.reload()}>

@@ -13,6 +13,8 @@ export const JobSource = {
   greenhouse: 'greenhouse',
   lever: 'lever',
   ashby: 'ashby',
+  successfactors: 'successfactors',
+  workable: 'workable',
   linkedin: 'linkedin',
   indeed: 'indeed',
   naukrigulf: 'naukrigulf',

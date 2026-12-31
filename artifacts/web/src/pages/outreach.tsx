@@ -67,7 +67,7 @@ export default function OutreachPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Outreach" title={<>Reach out, <span className="serif">without the spin</span>.</>} sub="Two tools for the jobs that never reach a careers page. Scored against your real CV first; drafted only when the fit is honest." />
+      <PageHeader title="Outreach" sub="Two tools for the jobs that never reach a careers page. Scored against your real CV first; drafted only when the fit is honest." />
 
       <div className="hr-shell">
         <Card className="p-5 md:p-7">
@@ -75,8 +75,8 @@ export default function OutreachPage() {
             {(Object.keys(kinds) as OutreachKind[]).map((k) => {
               const Icon = kinds[k].icon;
               return (
-                <button key={k} type="button" onClick={() => setKind(k)} disabled={create.isPending} className={cn("flex items-start gap-3 rounded-[16px] p-4 text-left transition-colors", kind === k ? "bg-pink-soft shadow-[0_0_0_1.5px_#0F172A]" : "bg-[#F8FAFC] hover:bg-[#EEF2F6]")} data-testid={`button-kind-${k}`}>
-                  <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", kind === k ? "bg-indigo text-white" : "bg-white text-dim")}><Icon size={16} /></span>
+                <button key={k} type="button" onClick={() => setKind(k)} disabled={create.isPending} className={cn("flex items-start gap-3 rounded-xl p-4 text-left transition-colors", kind === k ? "bg-brand-soft !border-primary !bg-brand-soft" : "bg-well hover:bg-track")} data-testid={`button-kind-${k}`}>
+                  <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full", kind === k ? "bg-primary text-primary-foreground" : "bg-card text-dim")}><Icon size={16} /></span>
                   <span>
                     <span className="font-display block text-[14.5px]">{kinds[k].title}</span>
                     <span className="mt-0.5 block text-[12px] text-dim">{k === "hiring_post" ? "Fit out of 100 · email or DM" : "Rating 1 to 10 · proposal at 7+"}</span>
@@ -108,7 +108,7 @@ export default function OutreachPage() {
 
       <div className="mt-4">
         {q.isLoading ? (
-          <div className="grid gap-3 lg:grid-cols-[360px_1fr]"><div className="grid gap-2">{[0, 1, 2].map((i) => <Skel key={i} className="h-20" />)}</div><Skel className="h-80 rounded-[18px]" /></div>
+          <div className="grid gap-3 lg:grid-cols-[360px_1fr]"><div className="grid gap-2">{[0, 1, 2].map((i) => <Skel key={i} className="h-20" />)}</div><Skel className="h-80 rounded-xl" /></div>
         ) : q.isError ? (
           <ErrorState onRetry={() => q.refetch()} />
         ) : !list.length ? (
@@ -125,13 +125,13 @@ export default function OutreachPage() {
                     animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i, 8) * 0.03 } }}
                     exit={{ opacity: 0, scale: 0.97 }}
                     onClick={() => setSelected(o.id)}
-                    className={cn("hr-card flex items-center gap-3 p-3.5 text-left transition-shadow", current?.id === o.id ? "shadow-[0_0_0_1.5px_#0F172A]" : "hover:border-[#CBD5E1]")}
+                    className={cn("hr-card flex items-center gap-3 p-3.5 text-left transition-shadow", current?.id === o.id ? "!border-primary !bg-brand-soft" : "hover:border-input")}
                     data-testid={`row-outreach-${o.id}`}
                   >
                     <OutreachScore o={o} size={44} />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[13.5px] font-medium">{o.role}</div>
-                      <div className="truncate text-[11.5px] text-dim">{o.company ?? (o.kind === "freelance" ? "Freelance client" : "Hiring post")} · {ago(o.createdAt)}</div>
+                      <div className="truncate text-[12px] text-dim">{o.company ?? (o.kind === "freelance" ? "Freelance client" : "Hiring post")} · {ago(o.createdAt)}</div>
                     </div>
                     <OutreachStatusChip status={o.status} />
                   </motion.button>
@@ -142,7 +142,7 @@ export default function OutreachPage() {
               {current ? (
                 <OutreachDetail o={current} onDeleted={() => setSelected(null)} />
               ) : (
-                <div className="grid h-full min-h-[240px] place-items-center rounded-[18px] border border-dashed border-[#E2E8F0] p-8 text-center text-[13px] text-dim" data-testid="text-outreach-pick">
+                <div className="grid h-full min-h-[240px] place-items-center rounded-xl border border-dashed border-line p-8 text-center text-[13px] text-dim" data-testid="text-outreach-pick">
                   Pick an item on the left to see its score, draft and prep.
                 </div>
               )}

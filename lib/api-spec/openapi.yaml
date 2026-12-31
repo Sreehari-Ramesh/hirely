@@ -1013,6 +1013,51 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/Employer"
+    post:
+      operationId: addEmployer
+      tags: [employers]
+      summary: Add an employer job board to every scan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployerInput"
+      responses:
+        "201":
+          description: Added employer, already scanned once
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Employer"
+  /employers/check:
+    post:
+      operationId: checkEmployerLink
+      tags: [employers]
+      summary: Find the job board behind a careers link. Saves nothing.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmployerLink"
+      responses:
+        "200":
+          description: The board that was found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EmployerPreview"
+  /employers/{id}:
+    parameters:
+      - $ref: "#/components/parameters/IdParam"
+    delete:
+      operationId: deleteEmployer
+      tags: [employers]
+      summary: Remove an employer this user added
+      responses:
+        "204":
+          description: Removed
 
   /dashboard/summary:
     get:
@@ -1416,7 +1461,7 @@ components:
 
     JobSource:
       type: string
-      enum: [greenhouse, lever, ashby, linkedin, indeed, naukrigulf, bayt, manual]
+      enum: [greenhouse, lever, ashby, successfactors, workable, linkedin, indeed, naukrigulf, bayt, manual]
     Job:
       type: object
       properties:
@@ -1856,7 +1901,7 @@ components:
     Connection:
       type: object
       properties:
-        key: { type: string, enum: [company_sites, gmail, outlook, indeed, naukrigulf, bayt, linkedin, whatsapp] }
+        key: { type: string, enum: [company_sites, workable, gmail, outlook, indeed, naukrigulf, bayt, linkedin, whatsapp] }
         name: { type: string }
         description: { type: string }
         state: { type: string, enum: [active, available_soon, connected, disconnected, needs_reauth, not_configured, error] }
@@ -1875,7 +1920,35 @@ components:
         careersUrl: { type: string }
         uaeOpenings: { type: integer }
         lastScannedAt: { type: [string, "null"], format: date-time }
-      required: [id, name, source, careersUrl, uaeOpenings, lastScannedAt]
+        addedByMe: { type: boolean }
+      required: [id, name, source, careersUrl, uaeOpenings, lastScannedAt, addedByMe]
+    BoardSource:
+      type: string
+      enum: [greenhouse, lever, ashby, successfactors]
+    EmployerLink:
+      type: object
+      properties:
+        url: { type: string, minLength: 3, maxLength: 2000 }
+      required: [url]
+    EmployerInput:
+      type: object
+      properties:
+        source: { $ref: "#/components/schemas/BoardSource" }
+        slug: { type: string, maxLength: 80, pattern: "^[A-Za-z0-9][A-Za-z0-9._ -]*$" }
+        name: { type: string, minLength: 1, maxLength: 80 }
+      required: [source, slug, name]
+    EmployerPreview:
+      type: object
+      properties:
+        source: { $ref: "#/components/schemas/BoardSource" }
+        slug: { type: string }
+        name: { type: string }
+        careersUrl: { type: string }
+        uaeOpenings: { type: integer }
+        sampleTitles: { type: array, items: { type: string } }
+        guessed: { type: boolean, description: Matched on the web address alone. The user should confirm it. }
+        alreadyTracked: { type: boolean }
+      required: [source, slug, name, careersUrl, uaeOpenings, sampleTitles, guessed, alreadyTracked]
 
     DashboardSummary:
       type: object

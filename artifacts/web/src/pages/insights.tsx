@@ -8,9 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 const statusMeta = {
-  met: { label: "On your CV", bg: "#E3F7EE", fg: "#047857" },
-  partial: { label: "Partly shown", bg: "#FEF3C7", fg: "#92400E" },
-  gap: { label: "Not on your CV", bg: "#EAF0FF", fg: "#1E2F7A" },
+  met: { label: "On your CV", bg: "var(--ok-soft)", fg: "var(--ok)" },
+  partial: { label: "Partly shown", bg: "var(--warn-soft)", fg: "var(--warn)" },
+  gap: { label: "Not on your CV", bg: "var(--track)", fg: "var(--dim)" },
 } as const;
 
 export default function InsightsPage() {
@@ -19,9 +19,9 @@ export default function InsightsPage() {
 
   return (
     <div>
-      <PageHeader eyebrow="Insights" title={<>What the market <span className="serif">keeps asking for</span>.</>} sub="Built from every job Hirely has scored for you. Use it to sharpen your CV, never to pad it." actions={<Button asChild><Link href="/app/profile" data-testid="link-check-cv"><ScanSearch size={14} /> Check CV</Link></Button>} />
+      <PageHeader title="Insights" sub="Built from every job Hirely has scored for you. Use it to sharpen your CV, never to pad it." actions={<Button asChild><Link href="/app/profile" data-testid="link-check-cv"><ScanSearch size={14} /> Check CV</Link></Button>} />
       {q.isLoading ? (
-        <div className="grid gap-4"><Skel className="h-28 rounded-[24px]" /><Skel className="h-96 rounded-[24px]" /></div>
+        <div className="grid gap-4"><Skel className="h-28 rounded-xl" /><Skel className="h-96 rounded-xl" /></div>
       ) : q.isError || !d ? (
         <ErrorState onRetry={() => q.refetch()} />
       ) : d.jobsAnalyzed === 0 ? (
@@ -32,11 +32,11 @@ export default function InsightsPage() {
             <div className="grid gap-2 md:grid-cols-[1fr_2fr]">
               <Card className="p-6">
                 <div className="eyebrow">Jobs analysed</div>
-                <div className="mono mt-2 text-[44px] leading-none" data-testid="text-jobs-analyzed">{d.jobsAnalyzed}</div>
+                <div className="readout mt-3 text-[46px] leading-none" data-testid="text-jobs-analyzed">{d.jobsAnalyzed}</div>
               </Card>
               <Card className="p-6">
                 <div className="eyebrow mb-4">By bucket</div>
-                <div className="flex h-3 overflow-hidden rounded-full bg-[#EEF2F6]">
+                <div className="flex h-3 overflow-hidden rounded-full bg-track">
                   {d.buckets.filter((b) => b.count > 0).map((b) => (
                     <div key={b.bucket} style={{ flexGrow: b.count, background: bucketMeta[b.bucket]?.fg }} />
                   ))}
@@ -51,7 +51,7 @@ export default function InsightsPage() {
           </div>
 
           <Card className="p-5 md:p-7">
-            <div className="mb-1 font-display text-[17px]">Top skills in your matches</div>
+            <div className="mb-1 font-display text-[17px] font-semibold">Top skills in your matches</div>
             <p className="mb-5 text-[12.5px] text-dim">Gaps are shown so you can decide. Add a skill to your CV only if true, and say where you used it.</p>
             {d.topSkills.length === 0 ? <p className="text-[13px] text-dim">No skill data yet.</p> : (
               <div className="grid gap-2">
@@ -61,11 +61,11 @@ export default function InsightsPage() {
                   return (
                     <div key={s.skill} className="grid grid-cols-[1fr_auto] items-center gap-3 md:grid-cols-[200px_1fr_auto]" data-testid={`row-skill-${i}`}>
                       <span className="truncate text-[13.5px] font-medium">{s.skill}</span>
-                      <div className="order-3 col-span-2 h-2 overflow-hidden rounded-full bg-[#EEF2F6] md:order-none md:col-span-1">
+                      <div className="order-3 col-span-2 h-2 overflow-hidden rounded-full bg-track md:order-none md:col-span-1">
                         <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: s.demand / max }} transition={{ delay: i * 0.03, duration: 0.6 }} className="h-full origin-left rounded-full" style={{ background: m.fg }} />
                       </div>
                       <span className="flex items-center gap-2">
-                        <span className="mono text-[11px] text-dim">{s.demand} {s.demand === 1 ? "job" : "jobs"} · {s.mustHave} must</span>
+                        <span className="mono text-[12px] text-dim">{s.demand} {s.demand === 1 ? "job" : "jobs"} · {s.mustHave} must</span>
                         <Badge style={{ background: m.bg, color: m.fg }}>{m.label}</Badge>
                       </span>
                     </div>
@@ -76,17 +76,17 @@ export default function InsightsPage() {
           </Card>
 
           <Card className="p-5 md:p-7">
-            <div className="mb-5 font-display text-[17px]">How each CV performs</div>
+            <div className="mb-5 font-display text-[17px] font-semibold">How each CV performs</div>
             {d.cvPerformance.length === 0 ? <p className="text-[13px] text-dim">Upload a CV to see its performance.</p> : (
               <div className="grid gap-3 md:grid-cols-2">
                 {d.cvPerformance.map((c) => (
-                  <div key={c.cvId} className="flex items-center gap-4 rounded-[16px] bg-[#F8FAFC] p-4" data-testid={`card-cv-performance-${c.cvId}`}>
-                    {c.averageScore != null ? <ScoreRing score={c.averageScore} size={56} /> : <div className="mono grid h-14 w-14 place-items-center rounded-full bg-white text-dim">-</div>}
+                  <div key={c.cvId} className="flex items-center gap-4 rounded-xl bg-well p-4" data-testid={`card-cv-performance-${c.cvId}`}>
+                    {c.averageScore != null ? <ScoreRing score={c.averageScore} size={56} /> : <div className="mono grid h-14 w-14 place-items-center rounded-full bg-card text-dim">-</div>}
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-medium">{c.label}</div>
-                      <div className="mt-1 grid grid-cols-4 gap-1 text-[10.5px] text-dim">
+                      <div className="mt-1 grid grid-cols-4 gap-1 text-[12px] text-dim">
                         {[["Matches", c.matches], ["Applied", c.applications], ["Interview", c.interviews], ["Offers", c.offers]].map(([l, v]) => (
-                          <span key={l}><span className="block text-[15px] text-text">{v}</span>{l}</span>
+                          <span key={l}><span className="block text-[15px] text-foreground">{v}</span>{l}</span>
                         ))}
                       </div>
                     </div>
@@ -94,7 +94,7 @@ export default function InsightsPage() {
                 ))}
               </div>
             )}
-            <Link href="/app/profile" className="mt-5 inline-flex items-center gap-1.5 text-[13px] text-pink-deep underline decoration-pink underline-offset-4" data-testid="link-check-cv-bottom"><ScanSearch size={13} /> Run a CV check in Profile</Link>
+            <Link href="/app/profile" className="mt-5 inline-flex items-center gap-1.5 text-[13px] text-brand underline decoration-brand underline-offset-4" data-testid="link-check-cv-bottom"><ScanSearch size={13} /> Run a CV check in Profile</Link>
           </Card>
         </div>
       )}

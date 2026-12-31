@@ -9,7 +9,7 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "smoke": "pnpm run build && node smoke/run.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsx --test src/lib/mailbox/mailbox.test.ts src/lib/scheduleSlots.test.ts src/lib/dedupeJobs.test.ts src/lib/fitGate.test.ts src/lib/career-tools.test.ts src/lib/unattendedSend.test.ts src/lib/linkedinPosts.test.ts src/lib/aiReliability.test.ts src/lib/followUp.test.ts src/lib/coverLetter.test.ts && pnpm --filter @workspace/clerk-publishable-key test"
+    "test": "tsx --test src/lib/mailbox/mailbox.test.ts src/lib/scheduleSlots.test.ts src/lib/dedupeJobs.test.ts src/lib/fitGate.test.ts src/lib/career-tools.test.ts src/lib/unattendedSend.test.ts src/lib/linkedinPosts.test.ts src/lib/aiReliability.test.ts src/lib/followUp.test.ts src/lib/coverLetter.test.ts src/lib/workable.test.ts src/lib/careerLinks.test.ts src/lib/careerSites.test.ts && pnpm --filter @workspace/clerk-publishable-key test"
   },
   "dependencies": {
     "@clerk/express": "^2.1.85",

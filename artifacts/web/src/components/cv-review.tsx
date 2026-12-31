@@ -31,10 +31,10 @@ export function CvReviewPanel({ cv, defaultOpen = false }: { cv: Cv; defaultOpen
     });
 
   return (
-    <div className="mt-4 rounded-[16px] bg-[#F8FAFC] p-4" data-testid={`panel-cv-review-${cv.id}`}>
+    <div className="mt-4 rounded-xl bg-well p-4" data-testid={`panel-cv-review-${cv.id}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-[13px]">
-          <ScanSearch size={15} className="text-pink-deep" />
+          <ScanSearch size={15} className="text-brand" />
           <span className="font-medium">CV check</span>
           <span className="text-dim">{r && cv.reviewedAt ? `last run ${ago(cv.reviewedAt)}` : "ATS readiness and clarity"}</span>
         </div>
@@ -49,24 +49,24 @@ export function CvReviewPanel({ cv, defaultOpen = false }: { cv: Cv; defaultOpen
           </motion.div>
         ) : r ? (
           <motion.div key="r" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-4 grid gap-4">
-            <div className="flex items-start gap-4 rounded-[14px] bg-white p-4">
+            <div className="flex items-start gap-4 rounded-xl bg-card p-4">
               <ScoreRing score={r.score} size={56} stroke={4} />
               <p className="text-[13.5px] leading-relaxed" data-testid={`text-cv-verdict-${cv.id}`}>{r.verdict}</p>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-[14px] bg-white p-4">
-                <div className="eyebrow mb-2.5 !text-mint">Working well</div>
+              <div className="rounded-xl bg-card p-4">
+                <div className="eyebrow mb-2.5 !text-ok">Working well</div>
                 {r.strengths.length ? (
-                  <ul className="grid gap-1.5 text-[13px]">{r.strengths.map((s) => <li key={s} className="flex gap-2"><Check size={13} className="mt-1 shrink-0 text-mint" />{s}</li>)}</ul>
+                  <ul className="grid gap-1.5 text-[13px]">{r.strengths.map((s) => <li key={s} className="flex gap-2"><Check size={13} className="mt-1 shrink-0 text-ok" />{s}</li>)}</ul>
                 ) : <p className="text-[12.5px] text-dim">Nothing specific noted.</p>}
               </div>
-              <div className="rounded-[14px] bg-white p-4">
-                <div className="eyebrow mb-2.5 !text-pink-deep">Fixes</div>
+              <div className="rounded-xl bg-card p-4">
+                <div className="eyebrow mb-2.5 !text-brand">Fixes</div>
                 {r.fixes.length ? (
                   <ul className="grid gap-3 text-[13px]">
                     {r.fixes.map((f) => (
                       <li key={f.issue} className="flex gap-2">
-                        <Wrench size={13} className="mt-1 shrink-0 text-pink-deep" />
+                        <Wrench size={13} className="mt-1 shrink-0 text-brand" />
                         <span><span className="font-medium">{f.issue}</span><span className="block text-dim">{f.fix}</span></span>
                       </li>
                     ))}
@@ -75,10 +75,10 @@ export function CvReviewPanel({ cv, defaultOpen = false }: { cv: Cv; defaultOpen
               </div>
             </div>
             {r.missingSkills.length > 0 && (
-              <div className="rounded-[14px] border border-dashed border-[#E2E8F0] bg-white p-4">
+              <div className="rounded-xl border border-dashed border-line bg-card p-4">
                 <div className="eyebrow mb-1">In demand, not on this CV</div>
                 <p className="mb-3 text-[12.5px] text-dim">Add only if true. If you have it, say where you used it.</p>
-                <div className="flex flex-wrap gap-1.5">{r.missingSkills.map((s) => <Badge key={s} className="!bg-[#FEF3C7] !text-[#92400E]">{s}</Badge>)}</div>
+                <div className="flex flex-wrap gap-1.5">{r.missingSkills.map((s) => <Badge key={s} className="!bg-warn-soft !text-warn">{s}</Badge>)}</div>
               </div>
             )}
           </motion.div>
