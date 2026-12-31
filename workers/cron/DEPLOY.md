@@ -34,13 +34,13 @@ Secrets, set in the dashboard or with Wrangler, never in git:
 
 ## Create the database and apply the schema
 
-From this directory, with Wrangler logged into the Hirelylabs account:
+From this directory, with Wrangler logged into your own Cloudflare account:
 
 ```bash
 npx wrangler d1 create hirely
 ```
 
-Put the printed UUID into `wrangler.jsonc` as `database_id`.
+Put the printed UUID into `wrangler.jsonc` as `database_id`. The value in the repository is a placeholder.
 
 ```bash
 npx wrangler d1 execute hirely --remote --file=schema.sql
@@ -61,18 +61,14 @@ cd workers/cron
 npx wrangler deploy
 ```
 
-The public Worker on the Hirelylabs account is the real web build plus this module:
+On your Worker's address:
 
-- https://hirely.hirely.workers.dev/ serves the Vite app (`Hirely`, beige landing). Customer sign-in stays closed because no Clerk key is set.
-- https://hirely.hirely.workers.dev/fixtures is the same app. The fixture API returns 404 while `FIXTURE_MODE` is `0`.
-- https://hirely.hirely.workers.dev/api/healthz
-- https://hirely.hirely.workers.dev/api/public/status lists every missing secret by name.
+- `/` serves the web app. Customer sign-in stays closed until Clerk keys are set.
+- `/api/healthz` answers when the Worker is up.
+- `/api/public/status` lists every missing setting by name.
 - Other `/api/*` routes return 401 until Clerk is configured.
-- https://hirely.hirely.workers.dev/api/fixtures/sample.pdf is the labeled static sample.
 
-D1 database `hirely` is `4865141d-51a8-4014-bcc3-5a06571a46f9`. `schema.sql` is applied. Bindings on the live script are `DB` (D1), `ASSETS` (the static site), and plain text `FIXTURE_MODE=0`. Compatibility flag `nodejs_compat` is on. The cron `*/15 * * * *` records a scheduler tick and does not send mail. Unattended email is opt-in on the Node API, not this Worker. Workers.dev subdomain `hirely` is enabled. No paid plan was changed.
-
-`npx wrangler deploy` builds from `src/index.ts`. Do not commit a generated bundle. The live module does not include pdf-lib. Static files are uploaded with the Workers assets upload session, then the script is published with that completion token.
+`npx wrangler deploy` builds from `src/index.ts`. Do not commit a generated bundle.
 
 ## Still not on this Worker
 

@@ -31,7 +31,7 @@ function S({ h, children }: { h: string; children: ReactNode }) {
   );
 }
 
-const UPDATED = "13 December 2026";
+const UPDATED = "31 December 2026";
 
 export function PrivacyPage() {
   usePageMeta("Privacy · Hirely", "What Hirely collects, why, who processes it, what becomes public, and how to delete it.");
@@ -58,7 +58,8 @@ export function PrivacyPage() {
         <p>We instruct our AI features not to invent experience, qualifications or results. AI output can still be wrong, so read everything before you use it.</p>
       </S>
       <S h="Who processes it">
-        <p>We use service providers to run Hirely: hosting and database infrastructure, Clerk for sign-in, AI model providers to generate text, a web search provider for interview research, and Google or Microsoft only when you connect a mailbox. They process data to provide those functions to us. We do not sell your personal data.</p>
+        <p>Hirely is open-source software that anyone can host. "We" in this notice means whoever runs the copy you are using. If you run it yourself, that is you.</p>
+        <p>These service providers are used to run Hirely: hosting and database infrastructure, Clerk for sign-in, AI model providers to generate text (your CV text is sent to them), a web search provider for interview research, Resend when email sending is turned on, and Google or Microsoft only when you connect a mailbox. When searching for jobs, your target job titles may be sent to Workable. They process data to provide those functions to us. We do not sell your personal data.</p>
       </S>
       <S h="What becomes public">
         <p>Nothing is public by default. A Portfolio Vitae page becomes public only when you tick the consent box and publish. The public page shows the snapshot you published, not later private edits. Your email appears only if you added it to the portfolio. Anyone with the link can view, print or save the contact details on that page. You can unpublish or delete it at any time, after which the link shows as unavailable; copies others already saved are outside our control.</p>

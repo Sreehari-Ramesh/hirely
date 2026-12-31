@@ -24,17 +24,20 @@ Scoring is met / partial / gap per requirement, with the evidence quoted from yo
 | `lib/api-spec` | OpenAPI contract, the single source of truth for the API |
 | `lib/api-client-react`, `lib/api-zod` | Generated client hooks and Zod schemas (do not edit by hand) |
 | `lib/db` | PostgreSQL schema (Drizzle ORM) |
-| `workers/cron` | Optional Cloudflare Worker that triggers the scheduled scans |
-| `docs` | Mailbox setup, Android Studio, Cloudflare deploy notes and SQL migrations |
+| `workers/cron` | Optional Cloudflare Worker that hosts the public pages (see its `DEPLOY.md`) |
+| `docs` | Mailbox setup, Android Studio and SQL migrations |
 
 ## Quick start
 
 Requirements: Node 24, pnpm, and PostgreSQL (Docker works fine).
 
 ```bash
+git clone https://github.com/Sreehari-Ramesh/hirely.git
+cd hirely
 pnpm install
 cp .env.example .env          # then fill in the keys below
-docker run -d --name hirely-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=hirely -p 5432:5432 postgres:16
+docker run -d --name hirely-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=hirely -p 127.0.0.1:5432:5432 postgres:16
+set -a; . ./.env; set +a      # load .env so the next command can find the database
 pnpm --filter @workspace/db run push
 ```
 
