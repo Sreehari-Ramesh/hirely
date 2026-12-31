@@ -149,6 +149,7 @@ try {
   await call(B, "GET", "/matches/{id}", m, 404);
   const tailored = await call(A, "POST", "/matches/{id}/tailor", `${m}/tailor`, 200);
   check("tailoring flags the missing keyword", tailored.keywords?.some((k) => k.keyword === "Arabic" && !k.inCv), tailored.keywords);
+  check("the cover letter does not volunteer a gap", tailored.coverNote?.includes("six years") && !/does not state/.test(tailored.coverNote), tailored.coverNote);
   await call(A, "POST", "/matches/{id}/kit", `${m}/kit`, 200);
   await call(A, "POST", "/matches/{id}/interview-prep", `${m}/interview-prep`, 200);
   const qs = await call(A, "GET", "/questions", "/questions?status=open", 200);
